@@ -1,0 +1,375 @@
+"""Single-command orchestrator for 5 closed-loop training rounds + 3 frozen final rounds.
+
+Usage:
+    python run_all.py
+    python run_all.py --mode train
+    python run_all.py --mode final --final-dates 2026-12-29 2026-12-30 2027-01-02
+    python run_all.py --skip-future-final
+    python run_all.py --mode validate-only
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import os
+import sys
+from datetime import date, datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from check_puzzle import validate_puzzle, validate_puzzle_file
+from config import (
+    DEFAULT_FINAL_DATES,
+    DEFAULT_TRAIN_DATES,
+    IMPROVEMENT_LOG_PATH,
+    OUTPUTS_DIR,
+    PERSONA_ORDER,
+    POLICY_PATH,
+    STATE_DIR,
+    TARGET_BAND,
+    build_initial_policy,
+    ensure_runtime_dirs,
+    get_gemini_client,
+)
+from creator_agent import create_puzzle, policy_sha256
+from news_fetcher import (
+    FutureNewsDateError,
+    fetch_daily_news,
+    validate_date_not_future,
+)
+from optimizer import (
+    compute_round_metrics,
+    freeze_policy,
+    load_improvement_log,
+    load_policy,
+    optimize_after_round,
+    save_improvement_log,
+    save_policy_snapshot,
+)
+from player_agent import evaluate_all_personas
+
+logger = logging.getLogger(__name__)
+
+
+def _atomic_write_json(path: Path, payload: Any) -> None:
+    ensure_runtime_dirs()
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    os.replace(tmp, path)
+
+
+def _assert_disjoint_dates(train_dates: list[str], final_dates: list[str]) -> None:
+    if len(set(train_dates)) != len(train_dates):
+        raise ValueError(f"Training dates must be distinct: {train_dates}")
+    if len(set(final_dates)) != len(final_dates):
+        raise ValueError(f"Final dates must be distinct: {final_dates}")
+    overlap = set(train_dates) & set(final_dates)
+    if overlap:
+        raise ValueError(f"Final dates must be strictly unseen (disjoint from train), overlap: {sorted(overlap)}")
+
+
+def _print_summary_table(rows: list[dict[str, Any]]) -> None:
+    header = (
+        f"{'Round':<10} {'Date':<12} {'Policy':<7} {'sports':>6} {'entert':>6} "
+        f"{'curaff':>6} {'InBand':>6} {'BandErr':>7} {'Check':>6}"
+    )
+    print("\n" + "=" * len(header))
+    print(header)
+    print("-" * len(header))
+    for row in rows:
+        scores = row["scores"]
+        print(
+            f"{row['label']:<10} {row['date']:<12} v{row['policy_version']:<6} "
+            f"{scores['sports_fan']:>6} {scores['entertainment_fan']:>6} "
+            f"{scores['current_affairs_fan']:>6} {row['in_band']:>4}/3 "
+            f"{row['band_error']:>7} {row['valid']:>6}"
+        )
+    print("=" * len(header) + "\n")
+
+
+def _run_single_round(
+    *,
+    label: str,
+    date_str: str,
+    policy,
+    force_refresh_news: bool,
+    enable_refinement: bool,
+    client,
+) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
+    """Fetch news, build puzzle, validate pre-play, run frozen player, save output JSON."""
+    daily_news = fetch_daily_news(date_str, force_refresh=force_refresh_news)
+
+    puzzle = create_puzzle(
+        daily_news,
+        policy,
+        puzzle_id=label,
+        round_label=label,
+        enable_refinement=enable_refinement,
+        client=client,
+    )
+
+    pre_report = validate_puzzle(puzzle, news_bundle=daily_news, require_persona_results=False)
+    if not pre_report.valid:
+        raise RuntimeError(
+            f"Pre-play validation failed for {label}:\n{pre_report.format_summary()}"
+        )
+
+    persona_results = evaluate_all_personas(puzzle, daily_news, client=client)
+    metrics = compute_round_metrics(puzzle, persona_results)
+
+    puzzle["persona_results"] = {
+        pname: persona_results[pname].model_dump() for pname in PERSONA_ORDER
+    }
+    puzzle["round_metrics"] = metrics
+    puzzle["generated_at_utc"] = datetime.now(timezone.utc).isoformat()
+
+    out_path = OUTPUTS_DIR / f"{label}.json"
+    _atomic_write_json(out_path, puzzle)
+
+    post_report = validate_puzzle_file(out_path, require_persona_results=True)
+    if not post_report.valid:
+        raise RuntimeError(
+            f"Post-play validation failed for {out_path}:\n{post_report.format_summary()}"
+        )
+
+    logger.info(
+        "[%s] date=%s policy=v%d scores=%s in_band=%d/3 band_err=%d intersections=%d",
+        label,
+        date_str,
+        policy.policy_version,
+        metrics["scores"],
+        metrics["personas_in_band"],
+        metrics["total_band_error"],
+        metrics["intersections"],
+    )
+    return puzzle, persona_results, metrics
+
+
+def run_validation_only() -> int:
+    ensure_runtime_dirs()
+    targets = [
+        *[OUTPUTS_DIR / f"round-{i}.json" for i in range(1, 6)],
+        *[OUTPUTS_DIR / f"final-{i}.json" for i in range(1, 4)],
+    ]
+    existing = [p for p in targets if p.exists()]
+    if not existing:
+        print("No puzzle JSON files found in outputs/ yet.")
+        return 1
+    all_ok = True
+    for path in existing:
+        report = validate_puzzle_file(path, require_persona_results=True)
+        print(report.format_summary())
+        if not report.valid:
+            all_ok = False
+    return 0 if all_ok else 1
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Run the closed-loop Self-Improving Crossword Engine pipeline."
+    )
+    parser.add_argument(
+        "--mode",
+        choices=("all", "train", "final", "validate-only"),
+        default="all",
+        help="Pipeline stage to execute (default: all).",
+    )
+    parser.add_argument(
+        "--train-dates",
+        nargs=5,
+        default=list(DEFAULT_TRAIN_DATES),
+        help="5 distinct YYYY-MM-DD dates for training rounds (round-1..round-5).",
+    )
+    parser.add_argument(
+        "--final-dates",
+        nargs=3,
+        default=list(DEFAULT_FINAL_DATES),
+        help="3 distinct unseen YYYY-MM-DD dates for frozen final runs (default includes 2027-01-02).",
+    )
+    parser.add_argument(
+        "--skip-future-final",
+        action="store_true",
+        help="Skip any final date that is still in the future relative to today's system date.",
+    )
+    parser.add_argument(
+        "--force-refresh-news",
+        action="store_true",
+        help="Re-fetch daily news instead of reading data/news/YYYY-MM-DD.json cache.",
+    )
+    parser.add_argument(
+        "--no-refine",
+        action="store_true",
+        help="Disable Stage 3 clue-refinement pass (faster debugging).",
+    )
+    parser.add_argument(
+        "--verbose",
+        action="store_true",
+        help="Enable debug logging.",
+    )
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
+    logging.basicConfig(
+        level=logging.DEBUG if args.verbose else logging.INFO,
+        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+    )
+
+    if args.mode == "validate-only":
+        return run_validation_only()
+
+    ensure_runtime_dirs()
+    train_dates = list(args.train_dates)
+    final_dates = list(args.final_dates)
+    _assert_disjoint_dates(train_dates, final_dates)
+
+    # Validate dates before starting API spend so future dates never trigger fake news or half runs.
+    if args.mode in ("all", "train"):
+        for d in train_dates:
+            validate_date_not_future(d)
+
+    runnable_final_dates: list[str] = []
+    if args.mode in ("all", "final"):
+        for d in final_dates:
+            try:
+                validate_date_not_future(d)
+                runnable_final_dates.append(d)
+            except FutureNewsDateError as exc:
+                if args.skip_future_final:
+                    logger.warning("Skipping future final date %s (%s)", d, date.today().isoformat())
+                else:
+                    logger.error("%s", exc)
+                    logger.error(
+                        "Tip: re-run on or after %s so real news exists, or pass "
+                        "--skip-future-final / explicit past dates with --final-dates.",
+                        d,
+                    )
+                    return 2
+
+    # Initialize official Google GenAI client once (validates GEMINI_API_KEY).
+    client = get_gemini_client()
+    summary_rows: list[dict[str, Any]] = []
+
+    if args.mode in ("all", "train"):
+        policy = build_initial_policy()
+        save_policy_snapshot(policy, 0)
+        log_entries: list[dict[str, Any]] = []
+        save_improvement_log(log_entries)
+
+        logger.info("Starting 5 closed-loop training rounds (target band=%s)...", TARGET_BAND)
+        for round_num, round_date in enumerate(train_dates, start=1):
+            label = f"round-{round_num}"
+            puzzle, persona_results, metrics = _run_single_round(
+                label=label,
+                date_str=round_date,
+                policy=policy,
+                force_refresh_news=args.force_refresh_news,
+                enable_refinement=not args.no_refine,
+                client=client,
+            )
+            policy, log_entry = optimize_after_round(
+                round_number=round_num,
+                current_policy=policy,
+                puzzle=puzzle,
+                persona_results=persona_results,
+                prior_log=log_entries,
+                client=client,
+            )
+            log_entries.append(log_entry)
+            logger.info(
+                "[optimizer] round=%d policy v%d -> v%d (%d bounded diffs, hold=%s)",
+                round_num,
+                log_entry["policy_version_before"],
+                log_entry["policy_version_after"],
+                log_entry["diff_count"],
+                log_entry["should_hold"],
+            )
+            summary_rows.append(
+                {
+                    "label": label,
+                    "date": round_date,
+                    "policy_version": log_entry["policy_version_before"],
+                    "scores": metrics["scores"],
+                    "in_band": metrics["personas_in_band"],
+                    "band_error": metrics["total_band_error"],
+                    "valid": "PASS",
+                }
+            )
+
+        policy, frozen_hash = freeze_policy(policy)
+        logger.info("Policy FROZEN after round 5: version=v%d hash=%s", policy.policy_version, frozen_hash)
+    else:
+        if not POLICY_PATH.exists():
+            raise FileNotFoundError(
+                f"Expected learned policy at {POLICY_PATH}. Run --mode train first."
+            )
+        policy = load_policy(POLICY_PATH)
+        if not policy.frozen:
+            policy, frozen_hash = freeze_policy(policy)
+            logger.info("Froze loaded policy v%d hash=%s", policy.policy_version, frozen_hash)
+        else:
+            frozen_hash = policy_sha256(policy)
+
+    if args.mode in ("all", "final"):
+        if not runnable_final_dates:
+            logger.warning("No runnable final dates available yet.")
+        for idx, f_date in enumerate(runnable_final_dates, start=1):
+            label = f"final-{idx}"
+            # Verify frozen policy integrity before AND after each unseen evaluation day.
+            before_hash = policy_sha256(load_policy(POLICY_PATH))
+            if before_hash != frozen_hash:
+                raise RuntimeError(
+                    f"Frozen policy hash drifted before {label}: {before_hash} != {frozen_hash}"
+                )
+            _, _, metrics = _run_single_round(
+                label=label,
+                date_str=f_date,
+                policy=policy,
+                force_refresh_news=args.force_refresh_news,
+                enable_refinement=not args.no_refine,
+                client=client,
+            )
+            after_hash = policy_sha256(load_policy(POLICY_PATH))
+            if after_hash != frozen_hash:
+                raise RuntimeError(
+                    f"Frozen policy hash drifted after {label}: {after_hash} != {frozen_hash}"
+                )
+            summary_rows.append(
+                {
+                    "label": label,
+                    "date": f_date,
+                    "policy_version": policy.policy_version,
+                    "scores": metrics["scores"],
+                    "in_band": metrics["personas_in_band"],
+                    "band_error": metrics["total_band_error"],
+                    "valid": "PASS",
+                }
+            )
+
+    if summary_rows:
+        _print_summary_table(summary_rows)
+
+    # Final validation sweep over every generated JSON file.
+    print("Final validation sweep:")
+    sweep_ok = True
+    generated_labels = [row["label"] for row in summary_rows]
+    for label in generated_labels:
+        report = validate_puzzle_file(OUTPUTS_DIR / f"{label}.json", require_persona_results=True)
+        print(f"  {report.format_summary()}")
+        if not report.valid:
+            sweep_ok = False
+
+    if IMPROVEMENT_LOG_PATH.exists():
+        log_count = len(load_improvement_log())
+        print(f"Improvement log entries recorded: {log_count} ({IMPROVEMENT_LOG_PATH})")
+    snapshots = sorted(STATE_DIR.glob("policy_round_*.json"))
+    print(f"Policy snapshots saved: {[p.name for p in snapshots]}")
+
+    return 0 if sweep_ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

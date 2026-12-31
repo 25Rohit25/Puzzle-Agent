@@ -400,7 +400,7 @@ def _create_gemini_proposer(client=None) -> ProposerFn:
 
 
 def _atomic_write_json(path: Path, payload: Any) -> None:
-    ensure_runtime_dirs()
+    path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     os.replace(tmp, path)

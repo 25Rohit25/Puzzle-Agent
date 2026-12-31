@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field
 
 from config import (
     IMPROVEMENT_LOG_PATH,
+    OPTIMIZER_FALLBACK_MODELS,
     OPTIMIZER_MODEL,
     OPTIMIZER_THINKING_LEVEL,
     PERSONA_ORDER,
@@ -28,6 +29,7 @@ from config import (
     ensure_runtime_dirs,
     generate_content_with_retry,
     get_gemini_client,
+    is_thinking_model,
 )
 from creator_agent import policy_sha256
 from player_agent import PersonaPlayResult
@@ -386,18 +388,25 @@ def _create_gemini_proposer(client=None) -> ProposerFn:
     from google.genai import types
 
     genai_client = client if client is not None else get_gemini_client()
-    thinking_cfg = types.ThinkingConfig(thinking_level=OPTIMIZER_THINKING_LEVEL)
+
+    def _cfg_for_model(model_name: str):
+        kwargs: dict[str, Any] = {
+            "response_mime_type": "application/json",
+            "response_schema": OptimizerProposal,
+        }
+        if is_thinking_model(model_name):
+            kwargs["thinking_config"] = types.ThinkingConfig(thinking_level=OPTIMIZER_THINKING_LEVEL)
+        else:
+            kwargs["temperature"] = 0.2
+        return types.GenerateContentConfig(**kwargs)
 
     def _propose(prompt: str) -> OptimizerProposal:
         response = generate_content_with_retry(
             genai_client,
             model=OPTIMIZER_MODEL,
             contents=prompt,
-            config=types.GenerateContentConfig(
-                response_mime_type="application/json",
-                response_schema=OptimizerProposal,
-                thinking_config=thinking_cfg,
-            ),
+            fallback_models=OPTIMIZER_FALLBACK_MODELS,
+            config_for_model=_cfg_for_model,
             label="optimizer_reflect",
         )
         if response.parsed is not None and isinstance(response.parsed, OptimizerProposal):

@@ -1,10 +1,14 @@
 """Single-command orchestrator for 5 closed-loop training rounds + 3 frozen final rounds.
 
+Supports automatic resumable caching in outputs/ so a crash in Round 3 never re-runs
+valid completed Rounds 1-2 (pass --fresh to force a clean restart from Round 0).
+
 Usage:
     python run_all.py
+    python run_all.py --skip-future-final
+    python run_all.py --fresh --skip-future-final
     python run_all.py --mode train
     python run_all.py --mode final --final-dates 2026-12-29 2026-12-30 2027-01-02
-    python run_all.py --skip-future-final
     python run_all.py --mode validate-only
 """
 
@@ -48,7 +52,7 @@ from optimizer import (
     save_improvement_log,
     save_policy_snapshot,
 )
-from player_agent import evaluate_all_personas
+from player_agent import PersonaPlayResult, evaluate_all_personas
 
 logger = logging.getLogger(__name__)
 
@@ -70,10 +74,58 @@ def _assert_disjoint_dates(train_dates: list[str], final_dates: list[str]) -> No
         raise ValueError(f"Final dates must be strictly unseen (disjoint from train), overlap: {sorted(overlap)}")
 
 
+def _format_official_check(label: str, errs: list[str]) -> str:
+    if not errs:
+        return f"PASS {label}"
+    lines = [f"FAIL {label}", *[f"  - {err}" for err in errs]]
+    return "\n".join(lines)
+
+
+def _load_valid_cached_puzzle(
+    label: str,
+    expected_date: str,
+    *,
+    expected_policy_hash: str | None = None,
+) -> dict[str, Any] | None:
+    """Return cached puzzle JSON iff it exists, matches date (+ optional hash), and passes check_puzzle.py."""
+    path = OUTPUTS_DIR / f"{label}.json"
+    if not path.exists():
+        return None
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        logger.warning("[%s] Cached file unreadable (%s); will re-run.", label, exc)
+        return None
+    if data.get("news_date") != expected_date:
+        logger.info("[%s] Cached date %s != requested %s; will re-run.", label, data.get("news_date"), expected_date)
+        return None
+    if expected_policy_hash is not None:
+        actual_hash = data.get("metadata", {}).get("policy_hash")
+        if actual_hash != expected_policy_hash:
+            logger.info("[%s] Cached policy_hash %s != frozen %s; will re-run.", label, actual_hash, expected_policy_hash)
+            return None
+    errs = official_check(data)
+    if errs:
+        logger.warning("[%s] Cached puzzle failed official check (%d errors); will re-run.", label, len(errs))
+        return None
+    return data
+
+
+def _reconstruct_persona_results(cached_puzzle: dict[str, Any]) -> dict[str, PersonaPlayResult] | None:
+    diag = cached_puzzle.get("metadata", {}).get("play_diagnostics")
+    if not isinstance(diag, dict):
+        return None
+    try:
+        return {pname: PersonaPlayResult.model_validate(diag[pname]) for pname in PERSONA_ORDER}
+    except Exception as exc:
+        logger.warning("Could not reconstruct play_diagnostics from cache (%s)", exc)
+        return None
+
+
 def _print_summary_table(rows: list[dict[str, Any]]) -> None:
     header = (
         f"{'Round':<10} {'Date':<12} {'Policy':<7} {'sports':>6} {'entert':>6} "
-        f"{'curaff':>6} {'InBand':>6} {'BandErr':>7} {'Check':>6}"
+        f"{'curaff':>6} {'InBand':>6} {'BandErr':>7} {'Check':>6} {'Src':<6}"
     )
     print("\n" + "=" * len(header))
     print(header)
@@ -84,16 +136,9 @@ def _print_summary_table(rows: list[dict[str, Any]]) -> None:
             f"{row['label']:<10} {row['date']:<12} v{row['policy_version']:<6} "
             f"{scores['sports_fan']:>6} {scores['entertainment_fan']:>6} "
             f"{scores['current_affairs_fan']:>6} {row['in_band']:>4}/3 "
-            f"{row['band_error']:>7} {row['valid']:>6}"
+            f"{row['band_error']:>7} {row['valid']:>6} {row.get('src', 'live'):<6}"
         )
     print("=" * len(header) + "\n")
-
-
-def _format_official_check(label: str, errs: list[str]) -> str:
-    if not errs:
-        return f"PASS {label}"
-    lines = [f"FAIL {label}", *[f"  - {err}" for err in errs]]
-    return "\n".join(lines)
 
 
 def _run_single_round(
@@ -198,6 +243,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Skip any final date that is still in the future relative to today's system date.",
     )
     parser.add_argument(
+        "--fresh",
+        action="store_true",
+        help="Ignore cached round JSONs / policy snapshots and re-run cleanly from Round 0.",
+    )
+    parser.add_argument(
         "--force-refresh-news",
         action="store_true",
         help="Re-fetch daily news instead of reading data/news/YYYY-MM-DD.json cache.",
@@ -253,36 +303,93 @@ def main(argv: list[str] | None = None) -> int:
                     )
                     return 2
 
-    # Initialize official Google GenAI client once (validates GEMINI_API_KEY).
     client = get_gemini_client()
     summary_rows: list[dict[str, Any]] = []
 
     if args.mode in ("all", "train"):
-        policy = build_initial_policy()
-        save_policy_snapshot(policy, 0)
-        log_entries: list[dict[str, Any]] = []
-        save_improvement_log(log_entries)
+        policy_round_0 = STATE_DIR / "policy_round_0.json"
+        if args.fresh or not policy_round_0.exists():
+            policy = build_initial_policy()
+            save_policy_snapshot(policy, 0)
+            log_entries: list[dict[str, Any]] = []
+            save_improvement_log(log_entries)
+        else:
+            policy = load_policy(policy_round_0)
+            log_entries = load_improvement_log()
 
-        logger.info("Starting 5 closed-loop training rounds (target band=%s)...", TARGET_BAND)
+        log_by_round = {int(e["round_number"]): e for e in log_entries if "round_number" in e}
+
+        logger.info(
+            "Starting 5 closed-loop training rounds (target band=%s, resume=%s)...",
+            TARGET_BAND,
+            not args.fresh,
+        )
         for round_num, round_date in enumerate(train_dates, start=1):
             label = f"round-{round_num}"
-            puzzle, persona_results, metrics = _run_single_round(
-                label=label,
-                date_str=round_date,
-                policy=policy,
-                force_refresh_news=args.force_refresh_news,
-                enable_refinement=not args.no_refine,
-                client=client,
-            )
+            snap_path = STATE_DIR / f"policy_round_{round_num}.json"
+            cached_puzzle = None if args.fresh else _load_valid_cached_puzzle(label, round_date)
+            cached_log = None if args.fresh else log_by_round.get(round_num)
+
+            # Fast resume Case A: puzzle + policy snapshot + improvement log entry all valid!
+            if cached_puzzle is not None and snap_path.exists() and cached_log is not None:
+                next_policy = load_policy(snap_path)
+                metrics = cached_puzzle.get("metadata", {}).get("round_metrics") or cached_log["metrics"]
+                logger.info(
+                    "[%s] RESUMED from valid cached outputs/%s.json (policy v%d -> v%d, scores=%s)",
+                    label,
+                    label,
+                    policy.policy_version,
+                    next_policy.policy_version,
+                    metrics["scores"],
+                )
+                policy = next_policy
+                summary_rows.append(
+                    {
+                        "label": label,
+                        "date": round_date,
+                        "policy_version": cached_log["policy_version_before"],
+                        "scores": metrics["scores"],
+                        "in_band": metrics["personas_in_band"],
+                        "band_error": metrics["total_band_error"],
+                        "valid": "PASS",
+                        "src": "cache",
+                    }
+                )
+                continue
+
+            # Fast resume Case B: puzzle finished & passed check_puzzle.py, only optimizer step missing!
+            reconstructed = _reconstruct_persona_results(cached_puzzle) if cached_puzzle is not None else None
+            if cached_puzzle is not None and reconstructed is not None:
+                logger.info(
+                    "[%s] RESUMED puzzle from outputs/%s.json — running missing optimizer step only",
+                    label,
+                    label,
+                )
+                puzzle = cached_puzzle
+                persona_results = reconstructed
+                metrics = puzzle.get("metadata", {}).get("round_metrics") or compute_round_metrics(puzzle, persona_results)
+            else:
+                puzzle, persona_results, metrics = _run_single_round(
+                    label=label,
+                    date_str=round_date,
+                    policy=policy,
+                    force_refresh_news=args.force_refresh_news,
+                    enable_refinement=not args.no_refine,
+                    client=client,
+                )
+
+            # Keep log cleanly ordered without duplicate round_number entries.
+            prior_log = [e for e in log_entries if int(e.get("round_number", -1)) < round_num]
             policy, log_entry = optimize_after_round(
                 round_number=round_num,
                 current_policy=policy,
                 puzzle=puzzle,
                 persona_results=persona_results,
-                prior_log=log_entries,
+                prior_log=prior_log,
                 client=client,
             )
-            log_entries.append(log_entry)
+            log_entries = [*prior_log, log_entry]
+            log_by_round[round_num] = log_entry
             logger.info(
                 "[optimizer] round=%d policy v%d -> v%d (%d bounded diffs, hold=%s)",
                 round_num,
@@ -300,6 +407,7 @@ def main(argv: list[str] | None = None) -> int:
                     "in_band": metrics["personas_in_band"],
                     "band_error": metrics["total_band_error"],
                     "valid": "PASS",
+                    "src": "live" if cached_puzzle is None else "opt",
                 }
             )
 
@@ -322,20 +430,37 @@ def main(argv: list[str] | None = None) -> int:
             logger.warning("No runnable final dates available yet.")
         for idx, f_date in enumerate(runnable_final_dates, start=1):
             label = f"final-{idx}"
-            # Verify frozen policy integrity before AND after each unseen evaluation day.
             before_hash = policy_sha256(load_policy(POLICY_PATH))
             if before_hash != frozen_hash:
                 raise RuntimeError(
                     f"Frozen policy hash drifted before {label}: {before_hash} != {frozen_hash}"
                 )
-            _, _, metrics = _run_single_round(
-                label=label,
-                date_str=f_date,
-                policy=policy,
-                force_refresh_news=args.force_refresh_news,
-                enable_refinement=not args.no_refine,
-                client=client,
+
+            cached_final = (
+                None
+                if args.fresh
+                else _load_valid_cached_puzzle(label, f_date, expected_policy_hash=frozen_hash)
             )
+            if cached_final is not None:
+                metrics = cached_final["metadata"]["round_metrics"]
+                logger.info(
+                    "[%s] RESUMED from valid cached outputs/%s.json (frozen hash matched, scores=%s)",
+                    label,
+                    label,
+                    metrics["scores"],
+                )
+                src = "cache"
+            else:
+                _, _, metrics = _run_single_round(
+                    label=label,
+                    date_str=f_date,
+                    policy=policy,
+                    force_refresh_news=args.force_refresh_news,
+                    enable_refinement=not args.no_refine,
+                    client=client,
+                )
+                src = "live"
+
             after_hash = policy_sha256(load_policy(POLICY_PATH))
             if after_hash != frozen_hash:
                 raise RuntimeError(
@@ -350,13 +475,13 @@ def main(argv: list[str] | None = None) -> int:
                     "in_band": metrics["personas_in_band"],
                     "band_error": metrics["total_band_error"],
                     "valid": "PASS",
+                    "src": src,
                 }
             )
 
     if summary_rows:
         _print_summary_table(summary_rows)
 
-    # Final validation sweep over every generated JSON file using verbatim check_puzzle.py.
     print("Final validation sweep (official check_puzzle.py):")
     sweep_ok = True
     generated_labels = [row["label"] for row in summary_rows]

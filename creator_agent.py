@@ -17,6 +17,7 @@ from typing import Any, Callable
 from pydantic import BaseModel, Field
 
 from config import (
+    CREATOR_FALLBACK_MODELS,
     CREATOR_MODEL,
     CREATOR_THINKING_LEVEL,
     MAX_WORD_LENGTH,
@@ -26,6 +27,7 @@ from config import (
     CreatorPolicy,
     generate_content_with_retry,
     get_gemini_client,
+    is_thinking_model,
 )
 from grid_builder import (
     CrosswordCandidate,
@@ -316,18 +318,28 @@ def _make_gemini_helpers(client=None):
     from google.genai import types
 
     genai_client = client if client is not None else get_gemini_client()
-    thinking_cfg = types.ThinkingConfig(thinking_level=CREATOR_THINKING_LEVEL)
+
+    def _cfg_for_model(schema):
+        def _build(model_name: str):
+            kwargs: dict[str, Any] = {
+                "response_mime_type": "application/json",
+                "response_schema": schema,
+            }
+            if is_thinking_model(model_name):
+                kwargs["thinking_config"] = types.ThinkingConfig(thinking_level=CREATOR_THINKING_LEVEL)
+            else:
+                kwargs["temperature"] = 0.2
+            return types.GenerateContentConfig(**kwargs)
+
+        return _build
 
     def _gen_candidates(prompt: str, _prev: CandidateBatch | None = None) -> CandidateBatch:
         response = generate_content_with_retry(
             genai_client,
             model=CREATOR_MODEL,
             contents=prompt,
-            config=types.GenerateContentConfig(
-                response_mime_type="application/json",
-                response_schema=CandidateBatch,
-                thinking_config=thinking_cfg,
-            ),
+            fallback_models=CREATOR_FALLBACK_MODELS,
+            config_for_model=_cfg_for_model(CandidateBatch),
             label="creator_extract",
         )
         if response.parsed is not None and isinstance(response.parsed, CandidateBatch):
@@ -339,11 +351,8 @@ def _make_gemini_helpers(client=None):
             genai_client,
             model=CREATOR_MODEL,
             contents=prompt,
-            config=types.GenerateContentConfig(
-                response_mime_type="application/json",
-                response_schema=RefinedClueBatch,
-                thinking_config=thinking_cfg,
-            ),
+            fallback_models=CREATOR_FALLBACK_MODELS,
+            config_for_model=_cfg_for_model(RefinedClueBatch),
             label="creator_refine",
         )
         if response.parsed is not None and isinstance(response.parsed, RefinedClueBatch):

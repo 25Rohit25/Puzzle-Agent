@@ -19,13 +19,16 @@ from config import (
     GRID_SIZE,
     PERSONA_ORDER,
     PERSONAS,
+    PLAYER_FALLBACK_MODELS,
     PLAYER_MODEL,
     PLAYER_TEMPERATURE,
+    PLAYER_THINKING_LEVEL,
     TARGET_BAND,
     TOPICS,
     PersonaRule,
     generate_content_with_retry,
     get_gemini_client,
+    is_thinking_model,
 )
 from news_fetcher import DailyNewsBundle, filter_news_for_topics, format_articles_digest
 
@@ -152,6 +155,17 @@ def _create_gemini_guesser(client=None) -> GuessCallable:
 
     genai_client = client if client is not None else get_gemini_client()
 
+    def _cfg_for_model(model_name: str):
+        kwargs: dict[str, Any] = {
+            "response_mime_type": "application/json",
+            "response_schema": ClueGuess,
+        }
+        if is_thinking_model(model_name):
+            kwargs["thinking_config"] = types.ThinkingConfig(thinking_level=PLAYER_THINKING_LEVEL)
+        else:
+            kwargs["temperature"] = PLAYER_TEMPERATURE
+        return types.GenerateContentConfig(**kwargs)
+
     def _guess(
         persona: PersonaRule,
         sanitized_clue: dict[str, Any],
@@ -163,11 +177,8 @@ def _create_gemini_guesser(client=None) -> GuessCallable:
             genai_client,
             model=PLAYER_MODEL,
             contents=prompt,
-            config=types.GenerateContentConfig(
-                temperature=PLAYER_TEMPERATURE,
-                response_mime_type="application/json",
-                response_schema=ClueGuess,
-            ),
+            fallback_models=PLAYER_FALLBACK_MODELS,
+            config_for_model=_cfg_for_model,
             label=f"player_{persona.name}_{sanitized_clue['id']}",
         )
         if response.parsed is not None and isinstance(response.parsed, ClueGuess):

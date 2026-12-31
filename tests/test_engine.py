@@ -286,6 +286,83 @@ def test_gemini_retry_backoff_and_fail_fast():
     assert fail_calls["n"] == 1
 
 
+def test_gemini_fallback_model_on_503_504():
+    seen_models: list[str] = []
+    seen_configs: list[str] = []
+
+    class _FallbackModels:
+        def generate_content(self, *, model, **_kwargs):
+            seen_models.append(model)
+            if model == "gemini-helium":
+                raise RuntimeError("503 UNAVAILABLE: high demand")
+            if model == "gemini-4-helium":
+                raise RuntimeError("504 DEADLINE_EXCEEDED: gateway timeout")
+            return type("Resp", (), {"text": "OK"})()
+
+    fake_client = type("Client", (), {"models": _FallbackModels()})()
+    resp = generate_content_with_retry(
+        fake_client,
+        model="gemini-helium",
+        contents="OK",
+        fallback_models=("gemini-4-helium", "gemini-3.8-flash"),
+        config_for_model=lambda m: (seen_configs.append(m) or {"model": m}),
+        label="test_fallback",
+        primary_attempts=2,
+        fallback_attempts=1,
+        backoff_base_s=0.0,
+        backoff_max_s=0.0,
+        sleep_fn=lambda _s: None,
+    )
+    assert resp.text == "OK"
+    assert seen_models == ["gemini-helium", "gemini-helium", "gemini-4-helium", "gemini-3.8-flash"]
+    assert seen_configs == ["gemini-helium", "gemini-4-helium", "gemini-3.8-flash"]
+
+
+def test_resumable_round_cache_validation(tmp_path: Path, monkeypatch):
+    import run_all as ra
+
+    outputs_dir = tmp_path / "outputs"
+    outputs_dir.mkdir(parents=True, exist_ok=True)
+    monkeypatch.setattr(ra, "OUTPUTS_DIR", outputs_dir)
+
+    news = _make_sample_news("2026-12-23")
+    policy = build_initial_policy()
+    result = build_crossword_grid(_make_sample_candidates(news), policy, seed=11)
+    words = [
+        {
+            "id": e["id"],
+            "direction": e["direction"],
+            "row": e["row"],
+            "col": e["col"],
+            "answer": e["answer"],
+            "clue": e["clue"],
+            "topic": e["topic"],
+            "source": e["source"],
+        }
+        for e in result.entries
+    ]
+    puzzle = {
+        "puzzle_id": "round-1",
+        "news_date": "2026-12-23",
+        "grid": result.grid,
+        "words": words,
+        "plays": _empty_plays_stub(words),
+        "metadata": {"policy_hash": "abc123"},
+    }
+    (outputs_dir / "round-1.json").write_text(json.dumps(puzzle), encoding="utf-8")
+
+    # Matching valid cache hits cleanly.
+    assert ra._load_valid_cached_puzzle("round-1", "2026-12-23") is not None
+    assert ra._load_valid_cached_puzzle("round-1", "2026-12-23", expected_policy_hash="abc123") is not None
+    # Mismatched date or policy hash invalidates cache safely.
+    assert ra._load_valid_cached_puzzle("round-1", "2026-12-24") is None
+    assert ra._load_valid_cached_puzzle("round-1", "2026-12-23", expected_policy_hash="different") is None
+    # Corrupted puzzle JSON fails official check and invalidates cache.
+    bad = dict(puzzle, words=puzzle["words"][:3])
+    (outputs_dir / "round-2.json").write_text(json.dumps(bad), encoding="utf-8")
+    assert ra._load_valid_cached_puzzle("round-2", "2026-12-23") is None
+
+
 def test_future_date_refused():
     tomorrow = (date.today() + timedelta(days=1)).isoformat()
     with pytest.raises(FutureNewsDateError):

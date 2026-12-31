@@ -54,25 +54,32 @@ TOPIC_SEARCH_QUERIES: dict[Topic, tuple[str, ...]] = {
     ),
 }
 
-# Fallback RSS feeds used only when fetching today's/recent news and search yields few items.
-FALLBACK_TOPIC_FEEDS: dict[Topic, tuple[str, ...]] = {
+# Primary direct publisher RSS feeds provide real publisher URLs for trafilatura full-text extraction.
+PRIMARY_TOPIC_FEEDS: dict[Topic, tuple[str, ...]] = {
     "sports": (
         "https://feeds.bbci.co.uk/sport/rss.xml",
+        "https://www.theguardian.com/sport/rss",
         "https://www.espn.com/espn/rss/news",
     ),
     "entertainment": (
         "https://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml",
+        "https://www.theguardian.com/culture/rss",
         "https://variety.com/feed/",
     ),
     "current_affairs": (
         "https://feeds.bbci.co.uk/news/world/rss.xml",
+        "https://www.theguardian.com/world/rss",
         "https://feeds.npr.org/1004/rss.xml",
     ),
     "other": (
         "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml",
         "https://feeds.bbci.co.uk/news/technology/rss.xml",
+        "https://www.theguardian.com/science/rss",
     ),
 }
+
+# Process-local RSS cache avoids re-downloading the same publisher feed across multi-day runs.
+_FEED_CACHE: dict[str, list[dict]] = {}
 
 _HTML_TAG_RE = re.compile(r"<[^>]+>")
 _WS_RE = re.compile(r"\s+")
@@ -115,16 +122,36 @@ def _strip_html(raw: str) -> str:
     return _WS_RE.sub(" ", cleaned).strip()
 
 
-def _clean_headline(title: str) -> str:
+def _source_from_url(url: str) -> str:
+    low = url.lower()
+    if "bbc." in low:
+        return "BBC"
+    if "theguardian.com" in low:
+        return "The Guardian"
+    if "espn.com" in low:
+        return "ESPN"
+    if "npr.org" in low:
+        return "NPR"
+    if "variety.com" in low:
+        return "Variety"
+    return ""
+
+
+def _clean_headline(title: str, *, is_google_news: bool = False) -> str:
     text = _strip_html(title)
-    # Google News appends " - Publisher" to RSS titles; keep concise headline form.
-    return _SOURCE_SUFFIX_RE.sub("", text).strip() or text
+    # Only Google News RSS appends " - Publisher" to RSS titles.
+    if is_google_news:
+        return _SOURCE_SUFFIX_RE.sub("", text).strip() or text
+    return text
 
 
-def _extract_source(entry: dict, fallback_title: str) -> str:
+def _extract_source(entry: dict, fallback_title: str, url: str = "") -> str:
     source_obj = entry.get("source")
     if isinstance(source_obj, dict) and source_obj.get("title"):
         return _strip_html(str(source_obj["title"]))
+    by_url = _source_from_url(url)
+    if by_url:
+        return by_url
     match = _SOURCE_SUFFIX_RE.search(_strip_html(fallback_title))
     if match:
         return match.group(0).lstrip(" -").strip()
@@ -198,7 +225,9 @@ def _build_google_news_rss_url(query: str, target_date: str) -> str:
     )
 
 
-def _fetch_feed_entries(url: str) -> list[dict]:
+def _fetch_feed_entries(url: str, *, use_cache: bool = True) -> list[dict]:
+    if use_cache and url in _FEED_CACHE:
+        return list(_FEED_CACHE[url])
     try:
         resp = requests.get(
             url,
@@ -207,7 +236,10 @@ def _fetch_feed_entries(url: str) -> list[dict]:
         )
         resp.raise_for_status()
         parsed = feedparser.parse(resp.content)
-        return list(parsed.entries or [])
+        entries = list(parsed.entries or [])
+        if use_cache:
+            _FEED_CACHE[url] = entries
+        return list(entries)
     except Exception as exc:
         logger.warning("Failed fetching RSS feed %s: %s", url, exc)
         return []
@@ -242,78 +274,84 @@ def _fetch_topic_articles(
     seen_urls: set[str],
     seen_titles: set[str],
 ) -> list[NewsArticle]:
-    candidates: list[dict] = []
-    for query in TOPIC_SEARCH_QUERIES[topic]:
-        rss_url = _build_google_news_rss_url(query, target_date)
-        candidates.extend(_fetch_feed_entries(rss_url))
-
-    # For very recent dates (within 2 days of today), top up from direct publisher RSS feeds.
-    if (date.today() - target_date_obj).days <= 2:
-        for feed_url in FALLBACK_TOPIC_FEEDS[topic]:
-            candidates.extend(_fetch_feed_entries(feed_url))
+    # 1. Prefer direct publisher RSS feeds so trafilatura extracts real full article bodies.
+    direct_candidates: list[dict] = []
+    for feed_url in PRIMARY_TOPIC_FEEDS[topic]:
+        direct_candidates.extend(_fetch_feed_entries(feed_url, use_cache=True))
 
     collected: list[NewsArticle] = []
-    # Prefer entries whose parsed publish date matches target_date first, then adjacent day.
-    def _sort_key(entry: dict) -> tuple[int, str]:
-        pub = _parse_entry_date(entry, target_date)
-        if pub == target_date:
-            return (0, pub)
-        return (1, pub)
 
-    candidates.sort(key=_sort_key)
+    def _consume_candidates(items: list[dict], *, allow_google_fallback: bool) -> None:
+        def _sort_key(entry: dict) -> tuple[int, str]:
+            pub = _parse_entry_date(entry, target_date)
+            return (0, pub) if pub == target_date else (1, pub)
 
-    for entry in candidates:
-        if len(collected) >= max_articles:
-            break
-        raw_url = str(entry.get("link") or "").strip()
-        raw_title = str(entry.get("title") or "").strip()
-        if not raw_url or not raw_title:
-            continue
+        items.sort(key=_sort_key)
 
-        headline = _clean_headline(raw_title)
-        title_key = _normalize_key(headline)
-        url_key = raw_url.split("?")[0].rstrip("/").lower()
-        if not title_key or title_key in seen_titles or url_key in seen_urls:
-            continue
-
-        pub_date = _parse_entry_date(entry, target_date)
-        # Keep strict proximity: within +/- 1 day to account for UTC/publisher timezone shifts.
-        try:
-            pub_obj = datetime.strptime(pub_date, "%Y-%m-%d").date()
-            if abs((pub_obj - target_date_obj).days) > 1:
+        for entry in items:
+            if len(collected) >= max_articles:
+                break
+            raw_url = str(entry.get("link") or "").strip()
+            raw_title = str(entry.get("title") or "").strip()
+            if not raw_url or not raw_title:
                 continue
-        except ValueError:
-            pub_date = target_date
+            if not allow_google_fallback and "news.google.com" in raw_url:
+                continue
 
-        rss_summary = str(entry.get("summary") or entry.get("description") or "")
-        full_text, method = _extract_full_text(raw_url, rss_summary, headline)
+            headline = _clean_headline(raw_title, is_google_news="news.google.com" in raw_url)
+            title_key = _normalize_key(headline)
+            url_key = raw_url.split("?")[0].rstrip("/").lower()
+            if not title_key or title_key in seen_titles or url_key in seen_urls:
+                continue
 
-        # Skip ultra-thin headline-only items when we still have ample candidates to try.
-        if len(full_text) < 40 and len(candidates) > max_articles * 2:
-            continue
+            pub_date = _parse_entry_date(entry, target_date)
+            try:
+                pub_obj = datetime.strptime(pub_date, "%Y-%m-%d").date()
+                # Exact match first; allow +/- 1 day for UTC/publisher timezone differences.
+                if abs((pub_obj - target_date_obj).days) > 1:
+                    continue
+            except ValueError:
+                continue
 
-        source = _extract_source(entry, raw_title)
-        article = NewsArticle(
-            article_id=_make_article_id(raw_url),
-            title=_strip_html(raw_title),
-            url=raw_url,
-            published_date=pub_date,
-            topic=topic,
-            headline=headline,
-            full_text=full_text,
-            source=source,
-            extraction_method=method,
-        )
-        seen_urls.add(url_key)
-        seen_titles.add(title_key)
-        collected.append(article)
+            rss_summary = str(entry.get("summary") or entry.get("description") or "")
+            full_text, method = _extract_full_text(raw_url, rss_summary, headline)
+
+            if len(full_text) < 40 and len(items) > max_articles * 2:
+                continue
+
+            source = _extract_source(entry, raw_title, raw_url)
+
+            article = NewsArticle(
+                article_id=_make_article_id(raw_url),
+                title=_strip_html(raw_title),
+                url=raw_url,
+                published_date=pub_date,
+                topic=topic,
+                headline=headline,
+                full_text=full_text,
+                source=source,
+                extraction_method=method,
+            )
+            seen_urls.add(url_key)
+            seen_titles.add(title_key)
+            collected.append(article)
+
+    _consume_candidates(direct_candidates, allow_google_fallback=False)
+
+    # 2. Fall back to date-windowed Google News RSS for historical dates that rotated off direct feeds.
+    if len(collected) < max(4, max_articles // 2 + 1):
+        search_candidates: list[dict] = []
+        for query in TOPIC_SEARCH_QUERIES[topic]:
+            rss_url = _build_google_news_rss_url(query, target_date)
+            search_candidates.extend(_fetch_feed_entries(rss_url, use_cache=False))
+        _consume_candidates(search_candidates, allow_google_fallback=True)
 
     return collected
 
 
 def save_daily_news(bundle: DailyNewsBundle) -> Path:
-    ensure_runtime_dirs()
     path = get_cache_path(bundle.date)
+    path.parent.mkdir(parents=True, exist_ok=True)
     tmp_path = path.with_suffix(".json.tmp")
     tmp_path.write_text(bundle.model_dump_json(indent=2), encoding="utf-8")
     os.replace(tmp_path, path)

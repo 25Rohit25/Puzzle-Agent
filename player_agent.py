@@ -24,6 +24,7 @@ from config import (
     TARGET_BAND,
     TOPICS,
     PersonaRule,
+    generate_content_with_retry,
     get_gemini_client,
 )
 from news_fetcher import DailyNewsBundle, filter_news_for_topics, format_articles_digest
@@ -158,7 +159,8 @@ def _create_gemini_guesser(client=None) -> GuessCallable:
         news_digest: str,
     ) -> ClueGuess:
         prompt = _build_player_prompt(persona, sanitized_clue, pattern, news_digest)
-        response = genai_client.models.generate_content(
+        response = generate_content_with_retry(
+            genai_client,
             model=PLAYER_MODEL,
             contents=prompt,
             config=types.GenerateContentConfig(
@@ -166,6 +168,7 @@ def _create_gemini_guesser(client=None) -> GuessCallable:
                 response_mime_type="application/json",
                 response_schema=ClueGuess,
             ),
+            label=f"player_{persona.name}_{sanitized_clue['id']}",
         )
         if response.parsed is not None and isinstance(response.parsed, ClueGuess):
             return response.parsed

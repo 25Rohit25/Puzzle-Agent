@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import logging
 import os
+import random
+import time
 from dataclasses import dataclass
 from pathlib import Path
 from types import MappingProxyType
@@ -10,6 +13,8 @@ from typing import Literal
 
 from dotenv import load_dotenv
 from pydantic import BaseModel, Field, field_validator, model_validator
+
+logger = logging.getLogger(__name__)
 
 # Load .env once at import time without overriding explicit environment variables.
 BASE_DIR = Path(__file__).resolve().parent
@@ -42,6 +47,12 @@ PLAYER_TEMPERATURE = 0.0  # Fixed deterministic Player Agent
 CREATOR_THINKING_LEVEL = os.getenv("CREATOR_THINKING_LEVEL", "HIGH")
 OPTIMIZER_THINKING_LEVEL = os.getenv("OPTIMIZER_THINKING_LEVEL", "HIGH")
 NEWS_HTTP_TIMEOUT = int(os.getenv("NEWS_HTTP_TIMEOUT", "15"))
+
+# Bounded Gemini API resilience (timeout is in milliseconds per google-genai HttpOptions).
+GEMINI_TIMEOUT_MS = int(os.getenv("GEMINI_TIMEOUT_MS", "90000"))
+GEMINI_MAX_RETRIES = int(os.getenv("GEMINI_MAX_RETRIES", "5"))
+GEMINI_BACKOFF_BASE_S = float(os.getenv("GEMINI_BACKOFF_BASE_S", "3.0"))
+GEMINI_BACKOFF_MAX_S = float(os.getenv("GEMINI_BACKOFF_MAX_S", "30.0"))
 
 # Default dates (disjoint: 5 training rounds + 3 unseen final rounds incl. 2027-01-02)
 DEFAULT_TRAIN_DATES: tuple[str, ...] = (
@@ -300,7 +311,124 @@ def require_gemini_api_key() -> str:
 
 
 def get_gemini_client():
-    """Instantiate the official google-genai Client using GEMINI_API_KEY."""
+    """Instantiate google-genai Client with explicit timeout and no hidden silent retries."""
     from google import genai
+    from google.genai import types
 
-    return genai.Client(api_key=require_gemini_api_key())
+    return genai.Client(
+        api_key=require_gemini_api_key(),
+        http_options=types.HttpOptions(
+            timeout=GEMINI_TIMEOUT_MS,
+            retry_options=types.HttpRetryOptions(attempts=1),
+        ),
+    )
+
+
+_RETRYABLE_ERROR_MARKERS = (
+    "503",
+    "500",
+    "504",
+    "429",
+    "unavailable",
+    "resource_exhausted",
+    "deadline_exceeded",
+    "internal",
+    "overloaded",
+    "high demand",
+    "timed out",
+    "timeout",
+    "connection reset",
+    "connection error",
+    "temporarily",
+)
+
+_NON_RETRYABLE_MARKERS = (
+    "400",
+    "401",
+    "403",
+    "404",
+    "permission_denied",
+    "consumer_suspended",
+    "invalid_argument",
+    "unauthenticated",
+    "api_key_invalid",
+)
+
+
+def _is_retryable_gemini_error(exc: Exception) -> bool:
+    if isinstance(exc, (TimeoutError, ConnectionError)):
+        return True
+    msg = f"{type(exc).__name__}: {exc}".lower()
+    if any(marker in msg for marker in _NON_RETRYABLE_MARKERS):
+        return False
+    return any(marker in msg for marker in _RETRYABLE_ERROR_MARKERS)
+
+
+def generate_content_with_retry(
+    client,
+    *,
+    model: str,
+    contents: str,
+    config,
+    label: str = "gemini",
+    max_retries: int | None = None,
+    backoff_base_s: float | None = None,
+    backoff_max_s: float | None = None,
+    sleep_fn=time.sleep,
+):
+    """Call Gemini generate_content with explicit logging and bounded exponential backoff."""
+    retries = GEMINI_MAX_RETRIES if max_retries is None else max_retries
+    base = GEMINI_BACKOFF_BASE_S if backoff_base_s is None else backoff_base_s
+    cap = GEMINI_BACKOFF_MAX_S if backoff_max_s is None else backoff_max_s
+    total_attempts = max(1, retries + 1)
+
+    last_exc: Exception | None = None
+    for attempt in range(1, total_attempts + 1):
+        started = time.monotonic()
+        logger.info(
+            "[gemini] %s model=%s attempt=%d/%d (timeout=%.0fs)...",
+            label,
+            model,
+            attempt,
+            total_attempts,
+            GEMINI_TIMEOUT_MS / 1000.0,
+        )
+        try:
+            response = client.models.generate_content(
+                model=model,
+                contents=contents,
+                config=config,
+            )
+            elapsed = time.monotonic() - started
+            logger.info("[gemini] %s model=%s OK in %.1fs", label, model, elapsed)
+            return response
+        except Exception as exc:
+            elapsed = time.monotonic() - started
+            last_exc = exc
+            if not _is_retryable_gemini_error(exc) or attempt >= total_attempts:
+                logger.error(
+                    "[gemini] %s model=%s FAILED after %.1fs (attempt %d/%d): %s: %s",
+                    label,
+                    model,
+                    elapsed,
+                    attempt,
+                    total_attempts,
+                    type(exc).__name__,
+                    str(exc)[:260],
+                )
+                raise
+            delay = min(cap, base * (2 ** (attempt - 1))) + random.uniform(0.0, 1.0)
+            logger.warning(
+                "[gemini] %s model=%s transient error after %.1fs (attempt %d/%d): %s — retrying in %.1fs",
+                label,
+                model,
+                elapsed,
+                attempt,
+                total_attempts,
+                str(exc)[:180].replace("\n", " "),
+                delay,
+            )
+            sleep_fn(delay)
+
+    assert last_exc is not None
+    raise last_exc

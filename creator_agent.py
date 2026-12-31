@@ -24,6 +24,7 @@ from config import (
     TOPICS,
     WORD_COUNT,
     CreatorPolicy,
+    generate_content_with_retry,
     get_gemini_client,
 )
 from grid_builder import (
@@ -318,7 +319,8 @@ def _make_gemini_helpers(client=None):
     thinking_cfg = types.ThinkingConfig(thinking_level=CREATOR_THINKING_LEVEL)
 
     def _gen_candidates(prompt: str, _prev: CandidateBatch | None = None) -> CandidateBatch:
-        response = genai_client.models.generate_content(
+        response = generate_content_with_retry(
+            genai_client,
             model=CREATOR_MODEL,
             contents=prompt,
             config=types.GenerateContentConfig(
@@ -326,13 +328,15 @@ def _make_gemini_helpers(client=None):
                 response_schema=CandidateBatch,
                 thinking_config=thinking_cfg,
             ),
+            label="creator_extract",
         )
         if response.parsed is not None and isinstance(response.parsed, CandidateBatch):
             return response.parsed
         return CandidateBatch.model_validate_json(response.text)
 
     def _refine_clues(prompt: str) -> RefinedClueBatch:
-        response = genai_client.models.generate_content(
+        response = generate_content_with_retry(
+            genai_client,
             model=CREATOR_MODEL,
             contents=prompt,
             config=types.GenerateContentConfig(
@@ -340,6 +344,7 @@ def _make_gemini_helpers(client=None):
                 response_schema=RefinedClueBatch,
                 thinking_config=thinking_cfg,
             ),
+            label="creator_refine",
         )
         if response.parsed is not None and isinstance(response.parsed, RefinedClueBatch):
             return response.parsed

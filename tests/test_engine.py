@@ -17,6 +17,7 @@ from config import (
     PERSONAS,
     WORD_COUNT,
     build_initial_policy,
+    generate_content_with_retry,
 )
 from creator_agent import (
     CandidateBatch,
@@ -235,6 +236,54 @@ def _empty_plays_stub(words: list[dict]) -> list[dict]:
 def test_persona_limits_match_official_checker():
     assert dict(PERSONA_LIMITS) == OFFICIAL_LIMIT
     assert OFFICIAL_LIMIT == {"sports_fan": 3, "entertainment_fan": 4, "current_affairs_fan": 6}
+
+
+def test_gemini_retry_backoff_and_fail_fast():
+    calls = {"n": 0}
+    sleeps: list[float] = []
+
+    class _FakeModels:
+        def generate_content(self, **_kwargs):
+            calls["n"] += 1
+            if calls["n"] < 3:
+                raise RuntimeError("503 UNAVAILABLE: high demand")
+            return type("Resp", (), {"text": "OK"})()
+
+    fake_client = type("Client", (), {"models": _FakeModels()})()
+    resp = generate_content_with_retry(
+        fake_client,
+        model="gemini-3.8-flash",
+        contents="OK",
+        config={},
+        label="test_retry",
+        max_retries=4,
+        backoff_base_s=0.1,
+        backoff_max_s=1.0,
+        sleep_fn=sleeps.append,
+    )
+    assert resp.text == "OK"
+    assert calls["n"] == 3
+    assert len(sleeps) == 2
+
+    fail_calls = {"n": 0}
+
+    class _AuthFailModels:
+        def generate_content(self, **_kwargs):
+            fail_calls["n"] += 1
+            raise RuntimeError("403 PERMISSION_DENIED CONSUMER_SUSPENDED")
+
+    auth_client = type("Client", (), {"models": _AuthFailModels()})()
+    with pytest.raises(RuntimeError, match="PERMISSION_DENIED"):
+        generate_content_with_retry(
+            auth_client,
+            model="gemini-helium",
+            contents="OK",
+            config={},
+            label="test_fail_fast",
+            max_retries=4,
+            sleep_fn=lambda _s: None,
+        )
+    assert fail_calls["n"] == 1
 
 
 def test_future_date_refused():

@@ -26,6 +26,7 @@ from config import (
     CreatorPolicy,
     Topic,
     ensure_runtime_dirs,
+    generate_content_with_retry,
     get_gemini_client,
 )
 from creator_agent import policy_sha256
@@ -388,7 +389,8 @@ def _create_gemini_proposer(client=None) -> ProposerFn:
     thinking_cfg = types.ThinkingConfig(thinking_level=OPTIMIZER_THINKING_LEVEL)
 
     def _propose(prompt: str) -> OptimizerProposal:
-        response = genai_client.models.generate_content(
+        response = generate_content_with_retry(
+            genai_client,
             model=OPTIMIZER_MODEL,
             contents=prompt,
             config=types.GenerateContentConfig(
@@ -396,6 +398,7 @@ def _create_gemini_proposer(client=None) -> ProposerFn:
                 response_schema=OptimizerProposal,
                 thinking_config=thinking_cfg,
             ),
+            label="optimizer_reflect",
         )
         if response.parsed is not None and isinstance(response.parsed, OptimizerProposal):
             return response.parsed

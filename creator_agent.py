@@ -14,7 +14,7 @@ import re
 from collections import Counter
 from typing import Any, Callable
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from config import (
     CREATOR_FALLBACK_MODELS,
@@ -71,7 +71,21 @@ class RawCandidate(BaseModel):
         default=False,
         description="True if the answer is a niche surname, local venue, or uncommon proper noun.",
     )
-    clue_style: str = Field(default="definition", max_length=40)
+    clue_style: str = Field(default="definition")
+
+    @field_validator("clue_style", mode="before")
+    @classmethod
+    def _truncate_clue_style(cls, value: Any) -> str:
+        return str(value or "definition").strip()[:60] or "definition"
+
+    @field_validator("difficulty", mode="before")
+    @classmethod
+    def _clamp_difficulty(cls, value: Any) -> float:
+        try:
+            num = float(value)
+        except (TypeError, ValueError):
+            return 3.0
+        return max(1.0, min(5.0, num))
 
 
 class CandidateBatch(BaseModel):
@@ -82,7 +96,21 @@ class RefinedClue(BaseModel):
     id: str
     clue: str
     difficulty: float = Field(ge=1.0, le=5.0, default=3.0)
-    clue_style: str = Field(default="definition", max_length=40)
+    clue_style: str = Field(default="definition")
+
+    @field_validator("clue_style", mode="before")
+    @classmethod
+    def _truncate_clue_style(cls, value: Any) -> str:
+        return str(value or "definition").strip()[:60] or "definition"
+
+    @field_validator("difficulty", mode="before")
+    @classmethod
+    def _clamp_difficulty(cls, value: Any) -> float:
+        try:
+            num = float(value)
+        except (TypeError, ValueError):
+            return 3.0
+        return max(1.0, min(5.0, num))
 
 
 class RefinedClueBatch(BaseModel):

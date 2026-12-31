@@ -376,6 +376,36 @@ def test_official_substring_anti_leak_rule():
     assert clue_contains_answer("ACTOR", "Performer making his directing debut") is False
 
 
+def test_llm_schemas_truncate_and_clamp_instead_of_crashing():
+    guess = ClueGuess.model_validate_json(
+        json.dumps({"answer": "PASS", "confidence": 1.8, "brief_reasoning": "x" * 700})
+    )
+    assert len(guess.brief_reasoning) == 500
+    assert guess.confidence == 1.0
+
+    cand = RawCandidate(
+        article_number=1,
+        answer="TEST",
+        clue="Sample clue text",
+        evidence_quote="Sample verbatim evidence quote",
+        difficulty=99.0,
+        clue_style="s" * 120,
+    )
+    assert cand.difficulty == 5.0
+    assert len(cand.clue_style) == 60
+
+    prop = OptimizerProposal(
+        diagnosis="d",
+        strategy_rationale="r",
+        obscure_nouns_delta=5,
+        clue_style_notes="n" * 900,
+        add_banned_patterns=["a", "b", "c", "d", "e"],
+    )
+    assert prop.obscure_nouns_delta == 1
+    assert len(prop.clue_style_notes or "") == 600
+    assert len(prop.add_banned_patterns) == 3
+
+
 def test_news_topic_gating_strict():
     news = _make_sample_news()
     for pname in PERSONA_ORDER:

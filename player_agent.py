@@ -13,7 +13,7 @@ import logging
 import re
 from typing import Any, Callable
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from config import (
     GRID_SIZE,
@@ -48,7 +48,22 @@ class ClueGuess(BaseModel):
         )
     )
     confidence: float = Field(ge=0.0, le=1.0, default=0.5)
-    brief_reasoning: str = Field(default="", max_length=200)
+    brief_reasoning: str = Field(default="")
+
+    @field_validator("brief_reasoning", mode="before")
+    @classmethod
+    def _truncate_reasoning(cls, value: Any) -> str:
+        # Gemini JSON schema does not strictly enforce maxLength; truncate safely instead of crashing.
+        return str(value or "").strip()[:500]
+
+    @field_validator("confidence", mode="before")
+    @classmethod
+    def _clamp_confidence(cls, value: Any) -> float:
+        try:
+            num = float(value)
+        except (TypeError, ValueError):
+            return 0.5
+        return max(0.0, min(1.0, num))
 
 
 class AttemptRecord(BaseModel):

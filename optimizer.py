@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from config import (
     IMPROVEMENT_LOG_PATH,
@@ -62,14 +62,44 @@ class OptimizerProposal(BaseModel):
         default_factory=lambda: {t: 0 for t in TOPICS},
         description="Optional integer delta per topic in {-1, 0, +1}; solver balances sum to 8.",
     )
-    obscure_nouns_delta: int = Field(default=0, ge=-1, le=1)
-    length_min_delta: int = Field(default=0, ge=-1, le=1)
-    length_max_delta: int = Field(default=0, ge=-1, le=1)
-    min_intersections_delta: int = Field(default=0, ge=-1, le=1)
+    obscure_nouns_delta: int = Field(default=0)
+    length_min_delta: int = Field(default=0)
+    length_max_delta: int = Field(default=0)
+    min_intersections_delta: int = Field(default=0)
     prefer_cross_topic_bridges: bool | None = None
-    clue_style_notes: str | None = Field(default=None, max_length=600)
+    clue_style_notes: str | None = Field(default=None)
     topic_guidance_updates: dict[Topic, str] = Field(default_factory=dict)
-    add_banned_patterns: list[str] = Field(default_factory=list, max_length=3)
+    add_banned_patterns: list[str] = Field(default_factory=list)
+
+    @field_validator(
+        "obscure_nouns_delta",
+        "length_min_delta",
+        "length_max_delta",
+        "min_intersections_delta",
+        mode="before",
+    )
+    @classmethod
+    def _clamp_int_delta(cls, value: Any) -> int:
+        try:
+            num = int(round(float(value)))
+        except (TypeError, ValueError):
+            return 0
+        return max(-1, min(1, num))
+
+    @field_validator("clue_style_notes", mode="before")
+    @classmethod
+    def _truncate_style_notes(cls, value: Any) -> str | None:
+        if value is None:
+            return None
+        s = str(value).strip()
+        return s[:600] if s else None
+
+    @field_validator("add_banned_patterns", mode="before")
+    @classmethod
+    def _cap_banned_patterns(cls, value: Any) -> list[str]:
+        if not isinstance(value, list):
+            return []
+        return [str(x).strip()[:160] for x in value[:3] if str(x).strip()]
 
 
 ProposerFn = Callable[[str], OptimizerProposal]

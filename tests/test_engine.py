@@ -1,4 +1,4 @@
-"""Comprehensive deterministic unit and mocked end-to-end tests for Crossword Engine."""
+"""Comprehensive deterministic unit and mocked end-to-end tests matching official check_puzzle.py."""
 
 from __future__ import annotations
 
@@ -8,9 +8,11 @@ from pathlib import Path
 
 import pytest
 
-from check_puzzle import validate_puzzle
+from check_puzzle import LIMIT as OFFICIAL_LIMIT
+from check_puzzle import check as official_check
 from config import (
     GRID_SIZE,
+    PERSONA_LIMITS,
     PERSONA_ORDER,
     PERSONAS,
     WORD_COUNT,
@@ -21,6 +23,7 @@ from creator_agent import (
     RawCandidate,
     RefinedClue,
     RefinedClueBatch,
+    clue_contains_answer,
     create_puzzle,
     policy_sha256,
 )
@@ -173,19 +176,22 @@ def _make_sample_news(date_str: str = "2026-12-27") -> DailyNewsBundle:
 
 
 def _make_sample_candidates(news: DailyNewsBundle) -> list[CrosswordCandidate]:
-    by_topic = {t: [a for a in news.articles if a.topic == t] for t in ("sports", "entertainment", "current_affairs", "other")}
+    by_topic = {
+        t: [a for a in news.articles if a.topic == t]
+        for t in ("sports", "entertainment", "current_affairs", "other")
+    }
     raw_specs = [
-        ("ARSENAL", "North London soccer club that won a dramatic derby", "sports", 0, "Arsenal secured a dramatic victory over Chelsea"),
-        ("PENALTY", "Spot kick awarded late in the soccer derby", "sports", 0, "The striker scored a late penalty to keep"),
+        ("ARSENAL", "North London soccer club that won a London match", "sports", 0, "Arsenal secured a dramatic victory over Chelsea"),
+        ("PENALTY", "Spot kick awarded late in the London match", "sports", 0, "The striker scored a late penalty to keep"),
         ("STRIKER", "Attacking forward who converted the decisive kick", "sports", 0, "The striker scored a late penalty to keep"),
-        ("STADIUM", "Packed venue hosting the derby final", "sports", 0, "in front of a packed stadium"),
+        ("STADIUM", "Packed venue hosting the soccer final", "sports", 0, "in front of a packed stadium"),
         ("CAPTAIN", "Team leader praising the spin bowlers", "sports", 1, "The cricket captain praised the relentless spin"),
         ("CRICKET", "Bat-and-ball sport featuring spin attacks", "sports", 1, "The cricket captain praised the relentless spin"),
         ("CINEMA", "Big-screen art form teased before the festival", "entertainment", 0, "acclaimed director premiered a dramatic cinema teaser"),
         ("TEASER", "Short preview released for a summer sequel", "entertainment", 0, "premiered a dramatic cinema teaser featuring an ensemble"),
         ("CAST", "Group of performers starring in the sequel", "entertainment", 0, "featuring an ensemble cast and sweeping orchestral score"),
         ("SCORE", "Orchestral music written for the film", "entertainment", 0, "sweeping orchestral score ahead of the festival debut"),
-        ("ALBUM", "Acoustic studio collection announced by the singer", "entertainment", 1, "revealed a new acoustic studio album recorded live"),
+        ("ALBUM", "Acoustic studio LP announced by the vocalist", "entertainment", 1, "revealed a new acoustic studio album recorded live"),
         ("GUITAR", "Stringed instrument featured in the live set", "entertainment", 1, "recorded live with a classic guitar ensemble"),
         ("SUMMIT", "High-level diplomatic meeting held in Geneva", "current_affairs", 0, "Global leaders at the Geneva summit endorsed"),
         ("TREATY", "Binding climate pact endorsed by leaders", "current_affairs", 0, "endorsed a binding climate treaty after late-night"),
@@ -196,7 +202,7 @@ def _make_sample_candidates(news: DailyNewsBundle) -> list[CrosswordCandidate]:
         ("COMET", "Icy space body moving toward the inner system", "other", 0, "tracked a bright icy comet passing along"),
         ("ORBIT", "Curved celestial path followed by the icy body", "other", 0, "passing along an unusual polar orbit while"),
         ("LASER", "Focused beam device paired with a telescope", "other", 0, "deploying a sensitive laser telescope array"),
-        ("OCEAN", "Deep marine expanse explored by a robot", "other", 1, "used an autonomous ocean robot to map"),
+        ("OCEAN", "Deep marine expanse explored by a machine", "other", 1, "used an autonomous ocean robot to map"),
         ("CORAL", "Reef organism mapped far beneath the surface", "other", 1, "map a rare deep coral reef hosting"),
         ("ROBOT", "Autonomous underwater machine charting the seafloor", "other", 1, "autonomous ocean robot to map a rare deep"),
     ]
@@ -208,8 +214,10 @@ def _make_sample_candidates(news: DailyNewsBundle) -> list[CrosswordCandidate]:
                 answer=ans,
                 clue=clue,
                 topic=topic,  # type: ignore[arg-type]
+                source_title=art.title,
                 source_url=art.url,
                 source_headline=art.headline,
+                published_date=art.published_date,
                 evidence_quote=quote,
                 difficulty=3.0,
             )
@@ -217,10 +225,29 @@ def _make_sample_candidates(news: DailyNewsBundle) -> list[CrosswordCandidate]:
     return out
 
 
+def _empty_plays_stub(words: list[dict]) -> list[dict]:
+    return [
+        {"persona": p, "attempts": [], "gave_up": False, "words_solved": 0}
+        for p in PERSONA_ORDER
+    ]
+
+
+def test_persona_limits_match_official_checker():
+    assert dict(PERSONA_LIMITS) == OFFICIAL_LIMIT
+    assert OFFICIAL_LIMIT == {"sports_fan": 3, "entertainment_fan": 4, "current_affairs_fan": 6}
+
+
 def test_future_date_refused():
     tomorrow = (date.today() + timedelta(days=1)).isoformat()
     with pytest.raises(FutureNewsDateError):
         validate_date_not_future(tomorrow)
+
+
+def test_official_substring_anti_leak_rule():
+    # Official check_puzzle.py strips spaces/punctuation and checks raw substring.
+    assert clue_contains_answer("ACTOR", "Worked inside a factory") is True
+    assert clue_contains_answer("ACTOR", "Will act or direct on stage") is True
+    assert clue_contains_answer("ACTOR", "Performer making his directing debut") is False
 
 
 def test_news_topic_gating_strict():
@@ -233,50 +260,92 @@ def test_news_topic_gating_strict():
         assert all(art.topic != "other" for art in filtered)
 
 
-def test_csp_grid_solver_produces_valid_connected_8_word_9x9():
+def test_official_sample_puzzle_passes_verbatim_checker():
+    sample = {
+        "puzzle_id": "final-1",
+        "news_date": "2026-12-30",
+        "grid": [
+            "T#####W##",
+            "R#####I##",
+            "ALBUM#C##",
+            "I#U#E#K#M",
+            "L#D#D#E#E",
+            "E#G#ACTOR",
+            "R#E#L###G",
+            "##T#####E",
+            "###SINGER",
+        ],
+        "words": [
+            {"id": "1D", "direction": "down", "row": 1, "col": 1, "answer": "TRAILER", "clue": "Two-minute preview that broke a one-day viewing record", "topic": "entertainment", "source": {"title": "Space drama trailer", "url": "https://example.com/1", "published_date": "2026-12-30"}},
+            {"id": "2D", "direction": "down", "row": 1, "col": 7, "answer": "WICKET", "clue": "It fell on the last ball to seal a one-run win", "topic": "sports", "source": {"title": "Last-ball wicket", "url": "https://example.com/2", "published_date": "2026-12-30"}},
+            {"id": "3A", "direction": "across", "row": 3, "col": 1, "answer": "ALBUM", "clue": "Surprise midnight release with 11 new songs", "topic": "entertainment", "source": {"title": "Midnight album", "url": "https://example.com/3", "published_date": "2026-12-30"}},
+            {"id": "4D", "direction": "down", "row": 3, "col": 3, "answer": "BUDGET", "clue": "Annual spending plan that raised school funding", "topic": "current_affairs", "source": {"title": "City budget", "url": "https://example.com/4", "published_date": "2026-12-30"}},
+            {"id": "5D", "direction": "down", "row": 3, "col": 5, "answer": "MEDAL", "clue": "A teenage sprinter won her first one", "topic": "sports", "source": {"title": "Sprinter medal", "url": "https://example.com/5", "published_date": "2026-12-30"}},
+            {"id": "6D", "direction": "down", "row": 4, "col": 9, "answer": "MERGER", "clue": "Deal turning two rival airlines into one", "topic": "current_affairs", "source": {"title": "Airline merger", "url": "https://example.com/6", "published_date": "2026-12-30"}},
+            {"id": "7A", "direction": "across", "row": 6, "col": 5, "answer": "ACTOR", "clue": "Performer making his directing debut", "topic": "entertainment", "source": {"title": "Directing debut", "url": "https://example.com/7", "published_date": "2026-12-30"}},
+            {"id": "8A", "direction": "across", "row": 9, "col": 4, "answer": "SINGER", "clue": "Performer who added five extra tour dates", "topic": "entertainment", "source": {"title": "Tour dates", "url": "https://example.com/8", "published_date": "2026-12-30"}},
+        ],
+        "plays": [
+            {"persona": "sports_fan", "attempts": [{"word": "2D", "guess": "WICKET"}, {"word": "5D", "guess": "MEDAL"}, {"word": "1D", "guess": "TRAILER"}, {"word": "3A", "guess": "ALBUM"}, {"word": "7A", "guess": "ACTOR"}, {"word": "8A", "guess": ""}, {"word": "4D", "guess": ""}, {"word": "6D", "guess": ""}], "gave_up": True, "words_solved": 5},
+            {"persona": "entertainment_fan", "attempts": [{"word": "1D", "guess": "TRAILER"}, {"word": "3A", "guess": "ALBUM"}, {"word": "7A", "guess": "ACTOR"}, {"word": "8A", "guess": "SINGER"}, {"word": "2D", "guess": "WICKET"}, {"word": "5D", "guess": "MEDAL"}, {"word": "4D", "guess": ""}, {"word": "6D", "guess": ""}], "gave_up": False, "words_solved": 6},
+            {"persona": "current_affairs_fan", "attempts": [{"word": "4D", "guess": "BUDGET"}, {"word": "6D", "guess": "MERGER"}, {"word": "2D", "guess": "WICKET"}, {"word": "5D", "guess": "MEDAL"}, {"word": "1D", "guess": "TRAILER"}, {"word": "3A", "guess": ""}, {"word": "7A", "guess": ""}, {"word": "8A", "guess": ""}], "gave_up": False, "words_solved": 5},
+        ],
+    }
+    assert official_check(sample) == []
+
+
+def test_csp_grid_solver_produces_official_schema_valid_puzzle():
     news = _make_sample_news()
     policy = build_initial_policy()
-    candidates = _make_sample_candidates(news)
-    result = build_crossword_grid(candidates, policy, seed=123)
+    result = build_crossword_grid(_make_sample_candidates(news), policy, seed=123)
 
     assert len(result.grid) == GRID_SIZE
-    assert all(len(row) == GRID_SIZE for row in result.grid)
+    assert all(isinstance(row, str) and len(row) == GRID_SIZE for row in result.grid)
     assert len(result.entries) == WORD_COUNT
     assert result.intersection_count >= WORD_COUNT - 1
 
+    words = [
+        {
+            "id": e["id"],
+            "direction": e["direction"],
+            "row": e["row"],
+            "col": e["col"],
+            "answer": e["answer"],
+            "clue": e["clue"],
+            "topic": e["topic"],
+            "source": e["source"],
+        }
+        for e in result.entries
+    ]
     puzzle = {
         "puzzle_id": "test-csp",
-        "date": news.date,
-        "grid_size": GRID_SIZE,
+        "news_date": news.date,
         "grid": result.grid,
-        "entries": result.entries,
+        "words": words,
+        "plays": _empty_plays_stub(words),
     }
-    report = validate_puzzle(puzzle, news_bundle=news)
-    assert report.valid, report.format_summary()
+    assert official_check(puzzle) == []
 
 
-def test_validator_rejects_leaked_answer_and_disconnected_grid():
+def test_creator_agent_filters_ungrounded_substring_leaks_and_wrong_dates():
     news = _make_sample_news()
-    policy = build_initial_policy()
-    result = build_crossword_grid(_make_sample_candidates(news), policy, seed=99)
-    puzzle = {
-        "puzzle_id": "bad-leak",
-        "date": news.date,
-        "grid_size": GRID_SIZE,
-        "grid": result.grid,
-        "entries": [dict(e) for e in result.entries],
-    }
-    puzzle["entries"][0]["clue"] = f"Clearly contains {puzzle['entries'][0]['answer']} inside clue"
-    report = validate_puzzle(puzzle, news_bundle=news)
-    assert not report.valid
-    assert any("leaks answer" in err for err in report.errors)
-
-
-def test_creator_agent_filters_ungrounded_candidates_and_builds_valid_puzzle():
-    news = _make_sample_news()
+    # Add an off-date article that must be excluded strictly.
+    news.articles.append(
+        NewsArticle(
+            article_id="old1",
+            title="Yesterday headline with stale word",
+            url="https://example.com/news/old-1",
+            published_date="2026-12-26",
+            topic="sports",
+            headline="Yesterday headline with stale word",
+            full_text="A stale tennis match happened yesterday.",
+            source="Example Sport",
+        )
+    )
     policy = build_initial_policy()
     valid_cands = _make_sample_candidates(news)
-    article_idx_by_url = {art.url: i + 1 for i, art in enumerate(news.articles)}
+    exact_articles = [a for a in news.articles if a.published_date == news.date]
+    article_idx_by_url = {art.url: i + 1 for i, art in enumerate(exact_articles)}
 
     def fake_gen(_prompt: str, _prev) -> CandidateBatch:
         raw_list = [
@@ -289,7 +358,6 @@ def test_creator_agent_filters_ungrounded_candidates_and_builds_valid_puzzle():
             )
             for c in valid_cands
         ]
-        # Inject ungrounded hallucination, clue leak, and invalid length.
         raw_list.extend(
             [
                 RawCandidate(
@@ -301,7 +369,7 @@ def test_creator_agent_filters_ungrounded_candidates_and_builds_valid_puzzle():
                 RawCandidate(
                     article_number=1,
                     answer="DERBY",
-                    clue="Big local DERBY match in London",
+                    clue="A won-der-by-one-goal London match",  # substring leak after strip!
                     evidence_quote="Arsenal beat Chelsea in dramatic derby final",
                 ),
                 RawCandidate(
@@ -310,16 +378,18 @@ def test_creator_agent_filters_ungrounded_candidates_and_builds_valid_puzzle():
                     clue="Short preposition",
                     evidence_quote="Arsenal beat Chelsea in dramatic derby final",
                 ),
+                RawCandidate(
+                    article_number=999,
+                    answer="TENNIS",
+                    clue="Racket sport from stale article",
+                    evidence_quote="A stale tennis match happened yesterday.",
+                ),
             ]
         )
         return CandidateBatch(candidates=raw_list)
 
     def fake_refine(_prompt: str) -> RefinedClueBatch:
-        return RefinedClueBatch(
-            clues=[
-                RefinedClue(id="1-A", clue="BAD", difficulty=2.0),  # too short -> fallback kept
-            ]
-        )
+        return RefinedClueBatch(clues=[RefinedClue(id="1A", clue="BAD", difficulty=2.0)])
 
     puzzle = create_puzzle(
         news,
@@ -333,72 +403,111 @@ def test_creator_agent_filters_ungrounded_candidates_and_builds_valid_puzzle():
     assert rej.get("answer_not_in_article", 0) == 1
     assert rej.get("clue_leaks_answer", 0) == 1
     assert rej.get("invalid_answer_format", 0) == 1
+    assert rej.get("invalid_article_index", 0) == 1
 
-    report = validate_puzzle(puzzle, news_bundle=news)
-    assert report.valid, report.format_summary()
+    puzzle["plays"] = _empty_plays_stub(puzzle["words"])
+    assert official_check(puzzle) == []
 
 
-def test_player_agent_isolation_crossing_letters_and_miss_streak():
+def test_player_agent_asymmetric_miss_limits_and_crossing_propagation():
     news = _make_sample_news()
     policy = build_initial_policy()
     result = build_crossword_grid(_make_sample_candidates(news), policy, seed=77)
+    words = [
+        {
+            "id": e["id"],
+            "direction": e["direction"],
+            "row": e["row"],
+            "col": e["col"],
+            "answer": e["answer"],
+            "clue": e["clue"],
+            "topic": e["topic"],
+            "source": e["source"],
+        }
+        for e in result.entries
+    ]
     puzzle = {
         "puzzle_id": "test-play",
-        "date": news.date,
-        "grid_size": GRID_SIZE,
+        "news_date": news.date,
         "grid": result.grid,
-        "entries": result.entries,
+        "words": words,
+        "plays": [],
     }
-    answer_by_id = {e["id"]: e["answer"] for e in result.entries}
-    seen_patterns: list[tuple[str, str]] = []
+    answer_by_id = {w["id"]: w["answer"] for w in words}
     prompt_leaked_news: list[bool] = []
-
-    # 1) Verify crossing letters propagate on pass 2 and out-of-topic news is never leaked.
     first_pass_calls: set[str] = set()
 
+    target_delayed = next(w["id"] for w in words if w["topic"] == "sports")
+
     def smart_with_crossing_dep(persona, sanitized_clue, pattern, news_digest):
-        eid = sanitized_clue["id"]
-        seen_patterns.append((eid, pattern))
+        wid = sanitized_clue["id"]
         if persona.name == "sports_fan":
             prompt_leaked_news.append("Geneva summit" in news_digest or "coral reef" in news_digest)
-        # Hold back the last entry on pass 1 until it gets >=1 crossing letter!
-        target_delayed = result.entries[-1]["id"]
-        if eid == target_delayed and eid not in first_pass_calls and "_" in pattern and pattern.count("_") == len(pattern):
-            first_pass_calls.add(eid)
+        if wid == target_delayed and wid not in first_pass_calls and pattern.count("_") == len(pattern):
+            first_pass_calls.add(wid)
             return ClueGuess(answer="PASS", confidence=0.1)
-        return ClueGuess(answer=answer_by_id[eid], confidence=0.9)
+        return ClueGuess(answer=answer_by_id[wid], confidence=0.9)
 
     play_res = play_as_persona(puzzle, news, "sports_fan", guess_fn=smart_with_crossing_dep)
     assert not any(prompt_leaked_news)
-    assert play_res.solved_count == WORD_COUNT
+    assert play_res.words_solved == WORD_COUNT
+    assert play_res.gave_up is False
     assert play_res.crossing_assisted_solves >= 1
-    assert play_res.total_misses <= 1
+    assert any(a.word == target_delayed and a.guess == "" for a in play_res.attempts)
+    assert play_res.passes_used >= 2
 
-    # 2) Verify consecutive miss streak stops the player at 3 misses in a row.
+    # Verify exact asymmetric miss limits: sports=3, entertainment=4, current_affairs=6.
     def always_wrong(_persona, _sanitized_clue, _pattern, _news_digest):
         return ClueGuess(answer="ZZZZZ", confidence=0.2)
 
-    stop_res = play_as_persona(puzzle, news, "entertainment_fan", guess_fn=always_wrong)
-    assert stop_res.solved_count == 0
-    assert stop_res.stopped_early is True
-    assert stop_res.max_consecutive_misses_reached == 3
-    assert "consecutive_miss_limit" in stop_res.stop_reason
+    all_plays = []
+    for pname, expected_limit in OFFICIAL_LIMIT.items():
+        res = play_as_persona(puzzle, news, pname, guess_fn=always_wrong)
+        assert res.words_solved == 0
+        assert res.gave_up is True
+        assert res.max_consecutive_misses_reached == expected_limit
+        assert len(res.attempts) == expected_limit
+        all_plays.append(res.to_official_play())
+
+    puzzle["plays"] = all_plays
+    assert official_check(puzzle) == []
 
 
 def test_optimizer_enforces_bounded_diffs_and_frozen_guard(tmp_path: Path, monkeypatch):
     news = _make_sample_news()
     policy = build_initial_policy()
     result = build_crossword_grid(_make_sample_candidates(news), policy, seed=42)
+    words = [
+        {
+            "id": e["id"],
+            "direction": e["direction"],
+            "row": e["row"],
+            "col": e["col"],
+            "answer": e["answer"],
+            "clue": e["clue"],
+            "topic": e["topic"],
+            "source": e["source"],
+        }
+        for e in result.entries
+    ]
     puzzle = {
         "puzzle_id": "round-1",
-        "date": news.date,
-        "grid_size": GRID_SIZE,
+        "news_date": news.date,
         "grid": result.grid,
-        "entries": result.entries,
-        "metadata": {"grid_stats": {"intersection_count": result.intersection_count, "cross_topic_intersections": result.cross_topic_intersections}},
+        "words": words,
+        "plays": [],
+        "metadata": {
+            "grid_stats": {
+                "intersection_count": result.intersection_count,
+                "cross_topic_intersections": result.cross_topic_intersections,
+            },
+            "word_audit": {
+                e["id"]: {"difficulty": e["difficulty"], "is_obscure_proper_noun": e["is_obscure_proper_noun"]}
+                for e in result.entries
+            },
+        },
     }
 
-    # Extreme out-of-bounds proposal must be deterministically clamped!
     extreme = OptimizerProposal(
         diagnosis="Simulated sports_fan under-solved while entertainment_fan over-solved.",
         strategy_rationale="Clamp test.",
@@ -413,10 +522,10 @@ def test_optimizer_enforces_bounded_diffs_and_frozen_guard(tmp_path: Path, monke
         prefer_cross_topic_bridges=True,
     )
     updated = apply_bounded_proposal(policy, extreme, next_round_number=1)
-    assert updated.difficulty_by_topic["sports"] == 2.25  # clamped -0.75
-    assert updated.difficulty_by_topic["entertainment"] == 3.75  # clamped +0.75
-    assert updated.clue_scaffolding_by_topic["sports"] == 0.75  # clamped +0.25
-    assert updated.clue_scaffolding_by_topic["entertainment"] == 0.25  # clamped -0.25
+    assert updated.difficulty_by_topic["sports"] == 2.25
+    assert updated.difficulty_by_topic["entertainment"] == 3.75
+    assert updated.clue_scaffolding_by_topic["sports"] == 0.75
+    assert updated.clue_scaffolding_by_topic["entertainment"] == 0.25
     assert sum(updated.topic_quotas.values()) == WORD_COUNT
     assert all(abs(updated.topic_quotas[t] - policy.topic_quotas[t]) <= 1 for t in policy.topic_quotas)
     assert updated.max_obscure_proper_nouns == policy.max_obscure_proper_nouns - 1
@@ -425,7 +534,6 @@ def test_optimizer_enforces_bounded_diffs_and_frozen_guard(tmp_path: Path, monke
     diff = compute_policy_diff(policy, updated)
     assert len(diff) >= 6
 
-    # Redirect optimizer persistence to tmp_path so tests never pollute repo state/.
     import optimizer as opt_mod
 
     monkeypatch.setattr(opt_mod, "STATE_DIR", tmp_path / "state")
@@ -433,14 +541,14 @@ def test_optimizer_enforces_bounded_diffs_and_frozen_guard(tmp_path: Path, monke
     monkeypatch.setattr(opt_mod, "IMPROVEMENT_LOG_PATH", tmp_path / "outputs" / "improvement_log.json")
 
     def fake_guess(_p, sc, _pat, _dig):
-        ans_map = {e["id"]: e["answer"] for e in result.entries}
+        ans_map = {w["id"]: w["answer"] for w in words}
         return ClueGuess(answer=ans_map[sc["id"]], confidence=0.9)
 
     persona_results = evaluate_all_personas(puzzle, news, guess_fn=fake_guess)
     metrics = compute_round_metrics(puzzle, persona_results)
     assert metrics["avg_score"] == 8.0
     assert metrics["all_in_band"] is False
-    assert metrics["total_band_error"] == 6  # (8-6)*3
+    assert metrics["total_band_error"] == 6
 
     new_pol, log_entry = optimize_after_round(
         1,
@@ -502,19 +610,17 @@ def test_full_closed_loop_5_train_and_3_frozen_final(tmp_path: Path, monkeypatch
             enable_refinement=False,
             candidate_gen_fn=gen,
         )
-        ans_map = {e["id"]: e["answer"] for e in puzzle["entries"]}
-        # Solve 6 out of 8 deterministically on every persona to simulate target-band hits.
-        target_ids = {e["id"] for e in puzzle["entries"][:6]}
+        ans_map = {w["id"]: w["answer"] for w in puzzle["words"]}
+        target_ids = {w["id"] for w in puzzle["words"][:6]}
 
         def guess(_p, sc, _pat, _dig):
             if sc["id"] in target_ids:
                 return ClueGuess(answer=ans_map[sc["id"]], confidence=0.95)
-            return ClueGuess(answer="PASS", confidence=0.1)
+            return ClueGuess(answer="", confidence=0.1)
 
         p_res = evaluate_all_personas(puzzle, news, guess_fn=guess)
-        puzzle["persona_results"] = {k: v.model_dump() for k, v in p_res.items()}
-        report = validate_puzzle(puzzle, news_bundle=news, require_persona_results=True)
-        assert report.valid, report.format_summary()
+        puzzle["plays"] = [p_res[pname].to_official_play() for pname in PERSONA_ORDER]
+        assert official_check(puzzle) == []
         return puzzle, p_res
 
     for r_num, r_date in enumerate(train_dates, start=1):
@@ -529,7 +635,12 @@ def test_full_closed_loop_5_train_and_3_frozen_final(tmp_path: Path, monkeypatch
                 diagnosis="Personas converged inside target band.",
                 strategy_rationale="Hold learned parameters with zero destabilizing drift.",
                 should_hold=(r_num >= 3),
-                difficulty_deltas={"sports": -0.25 if r_num < 3 else 0.0, "entertainment": 0.0, "current_affairs": 0.0, "other": 0.0},
+                difficulty_deltas={
+                    "sports": -0.25 if r_num < 3 else 0.0,
+                    "entertainment": 0.0,
+                    "current_affairs": 0.0,
+                    "other": 0.0,
+                },
             ),
         )
         log_entries.append(entry)
@@ -545,4 +656,3 @@ def test_full_closed_loop_5_train_and_3_frozen_final(tmp_path: Path, monkeypatch
         _run_mock_round(f"final-{f_idx}", f_date, frozen)
         after = policy_sha256(opt_mod.load_policy(tmp_path / "state" / "creator_policy.json"))
         assert after == frozen_hash
-

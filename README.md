@@ -5,7 +5,7 @@ Closed-loop daily news crossword generator built for the **dubdub AI Engineer (C
 Two completely decoupled agents operate around a pure deterministic Python CSP solver and a bounded closed-loop policy optimizer:
 
 1. **Self-Improving Creator Agent (`creator_agent.py`)** — Driven solely by `state/creator_policy.json`, uses `gemini-helium` (structured Pydantic `response_schema`) to extract strictly grounded answer–clue pairs from **one day's real news**, verifies every candidate deterministically against the cached article text, builds the 9×9 / 8-word connected crossword via a **pure deterministic CSP solver (`grid_builder.py`, zero LLM calls)**, and calibrates clues per topic difficulty/scaffolding.
-2. **Fixed Player Agent (`player_agent.py`)** — Zero memory, never modified across rounds. Uses `gemini-3.8-flash` (`temperature=0`) to solve puzzles independently as three topic-gated personas (`sports_fan`, `entertainment_fan`, `current_affairs_fan`) with crossing-letter propagation and miss-streak tracking. Target band: **5 or 6 solved words out of 8** per persona.
+2. **Fixed Player Agent (`player_agent.py`)** — Zero memory, never modified across rounds. Uses `gemini-3.8-flash` (`temperature=0`) to solve puzzles independently as three topic-gated personas matching the official `check_puzzle.py` consecutive-miss limits: `sports_fan` (`3`), `entertainment_fan` (`4`), and `current_affairs_fan` (`6`). Target band: **5 or 6 solved words out of 8** per persona.
 3. **Closed-Loop Optimizer (`optimizer.py`)** — Reflects on persona scores, miss streaks, and topic solve rates using `gemini-helium`, applies **deterministically clamped bounded diffs** to `state/creator_policy.json`, snapshots `state/policy_round_0.json .. policy_round_5.json`, and records exact before/after diffs and reasoning in `outputs/improvement_log.json`.
 4. **Frozen Final Run (`run_all.py`)** — Freezes the learned policy (`frozen=True`, verified by SHA-256 hash before and after every puzzle) and evaluates it on **3 unseen days** (`final-1`, `final-2`, `final-3`), defaulting `final-3` to `2027-01-02`.
 
@@ -87,7 +87,10 @@ GEMINI_API_KEY=your_real_key_here
 
 ### 4. Official `check_puzzle.py`
 
-If the dubdub assignment packet provides an official `check_puzzle.py`, copy it into the repository root as-is without modifying its rules. This repo includes a strict validator covering structure, connectivity, accidental parallel runs, numbering, clue leakage, and news-grounding checks.
+`check_puzzle.py` is the **exact verbatim official validator** (standard library only, never altered):
+- `grid`: 9 strings of 9 chars matching `[A-Z#]+`
+- `words`: 8 entries with IDs like `"1D"`, `"3A"`, 1-indexed `row`/`col`, unique answers (len ≥ 3), `source.published_date == news_date`, and strict stripped-substring clue anti-leak check
+- `plays`: one entry per persona with `LIMIT = {"sports_fan": 3, "entertainment_fan": 4, "current_affairs_fan": 6}`, exact `attempts` replay (`""` for pass/blank), `gave_up`, and `words_solved`
 
 ---
 
@@ -125,8 +128,8 @@ python run_all.py --train-dates 2026-12-21 2026-12-22 2026-12-23 2026-12-24 2026
 # Fetch & cache one day of real news standalone
 python news_fetcher.py 2026-12-27
 
-# Validate generated puzzles
-python check_puzzle.py outputs/round-1.json --require-personas
+# Validate generated puzzles with the verbatim official validator
+python check_puzzle.py outputs/round-1.json outputs/final-1.json
 python run_all.py --mode validate-only
 
 # Run deterministic unit & mocked end-to-end test suite (zero API cost)

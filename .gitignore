@@ -1,0 +1,25 @@
+# Secrets & local environment
+.env
+.env.local
+*.key
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Runtime logs / scratch
+*.log
+scratch/

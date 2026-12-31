@@ -1,0 +1,303 @@
+"""Central configuration, immutable player rules, and versioned Creator policy schema."""
+
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+from pathlib import Path
+from types import MappingProxyType
+from typing import Literal
+
+from dotenv import load_dotenv
+from pydantic import BaseModel, Field, field_validator, model_validator
+
+# Load .env once at import time without overriding explicit environment variables.
+BASE_DIR = Path(__file__).resolve().parent
+load_dotenv(BASE_DIR / ".env", override=False)
+
+# Paths
+DATA_DIR = BASE_DIR / "data"
+NEWS_CACHE_DIR = DATA_DIR / "news"
+STATE_DIR = BASE_DIR / "state"
+POLICY_PATH = STATE_DIR / "creator_policy.json"
+OUTPUTS_DIR = BASE_DIR / "outputs"
+IMPROVEMENT_LOG_PATH = OUTPUTS_DIR / "improvement_log.json"
+
+# Puzzle constants (strict assignment specification)
+GRID_SIZE = 9
+WORD_COUNT = 8
+MIN_WORD_LENGTH = 3
+MAX_WORD_LENGTH = 9
+TARGET_BAND: tuple[int, int] = (5, 6)  # Inclusive: 5 or 6 words solved out of 8
+
+Topic = Literal["sports", "entertainment", "current_affairs", "other"]
+TOPICS: tuple[Topic, ...] = ("sports", "entertainment", "current_affairs", "other")
+
+# Models & inference settings
+CREATOR_MODEL = os.getenv("CREATOR_MODEL", "gemini-helium")
+OPTIMIZER_MODEL = os.getenv("OPTIMIZER_MODEL", "gemini-helium")
+PLAYER_MODEL = os.getenv("PLAYER_MODEL", "gemini-3.8-flash")
+PLAYER_TEMPERATURE = 0.0  # Fixed deterministic Player Agent
+
+CREATOR_THINKING_LEVEL = os.getenv("CREATOR_THINKING_LEVEL", "HIGH")
+OPTIMIZER_THINKING_LEVEL = os.getenv("OPTIMIZER_THINKING_LEVEL", "HIGH")
+NEWS_HTTP_TIMEOUT = int(os.getenv("NEWS_HTTP_TIMEOUT", "15"))
+
+# Default dates (disjoint: 5 training rounds + 3 unseen final rounds incl. 2027-01-02)
+DEFAULT_TRAIN_DATES: tuple[str, ...] = (
+    "2026-12-23",
+    "2026-12-24",
+    "2026-12-25",
+    "2026-12-26",
+    "2026-12-27",
+)
+DEFAULT_FINAL_DATES: tuple[str, ...] = (
+    "2026-12-29",
+    "2026-12-30",
+    "2027-01-02",
+)
+
+
+@dataclass(frozen=True)
+class PersonaRule:
+    """Immutable rule specification for a decoupled, zero-memory Player persona."""
+
+    name: str
+    display_name: str
+    allowed_topics: tuple[Topic, ...]
+    max_consecutive_misses: int
+    max_total_misses: int
+    max_passes: int
+    description: str
+    system_profile: str
+
+
+# Player persona definitions are frozen via MappingProxyType and never modified by the loop.
+PERSONAS: MappingProxyType[str, PersonaRule] = MappingProxyType(
+    {
+        "sports_fan": PersonaRule(
+            name="sports_fan",
+            display_name="Sports Fan",
+            allowed_topics=("sports",),
+            max_consecutive_misses=3,
+            max_total_misses=4,
+            max_passes=3,
+            description=(
+                "Follows daily sports headlines closely; has no news access to "
+                "entertainment, current affairs, or other stories and must solve "
+                "those from clue phrasing, general knowledge, and crossing letters."
+            ),
+            system_profile=(
+                "You are an avid everyday sports fan solving a daily 9x9 mini-crossword. "
+                "You closely read today's sports news (provided below when available) and "
+                "have typical everyday general knowledge, but you did NOT read today's "
+                "entertainment, current affairs, or general-interest news."
+            ),
+        ),
+        "entertainment_fan": PersonaRule(
+            name="entertainment_fan",
+            display_name="Entertainment Fan",
+            allowed_topics=("entertainment",),
+            max_consecutive_misses=3,
+            max_total_misses=4,
+            max_passes=3,
+            description=(
+                "Follows daily film, TV, music, and pop-culture headlines closely; has no "
+                "news access to sports, current affairs, or other stories and must solve "
+                "those from clue phrasing, general knowledge, and crossing letters."
+            ),
+            system_profile=(
+                "You are an avid pop-culture and entertainment fan solving a daily 9x9 "
+                "mini-crossword. You closely read today's entertainment news (provided below "
+                "when available) and have typical everyday general knowledge, but you did "
+                "NOT read today's sports, current affairs, or general-interest news."
+            ),
+        ),
+        "current_affairs_fan": PersonaRule(
+            name="current_affairs_fan",
+            display_name="Current Affairs Fan",
+            allowed_topics=("current_affairs",),
+            max_consecutive_misses=3,
+            max_total_misses=4,
+            max_passes=3,
+            description=(
+                "Follows daily politics, economy, world news, and policy headlines closely; "
+                "has no news access to sports, entertainment, or other stories and must solve "
+                "those from clue phrasing, general knowledge, and crossing letters."
+            ),
+            system_profile=(
+                "You are an engaged current-affairs reader solving a daily 9x9 mini-crossword. "
+                "You closely read today's world, politics, and business news (provided below "
+                "when available) and have typical everyday general knowledge, but you did "
+                "NOT read today's sports, entertainment, or general-interest news."
+            ),
+        ),
+    }
+)
+
+PERSONA_ORDER: tuple[str, ...] = (
+    "sports_fan",
+    "entertainment_fan",
+    "current_affairs_fan",
+)
+
+# Bounded step limits enforced deterministically by optimizer.py
+POLICY_MUTATION_BOUNDS: MappingProxyType[str, float | int] = MappingProxyType(
+    {
+        "max_difficulty_delta": 0.75,
+        "min_difficulty": 1.0,
+        "max_difficulty": 5.0,
+        "max_scaffolding_delta": 0.25,
+        "min_scaffolding": 0.0,
+        "max_scaffolding": 1.0,
+        "max_quota_delta": 1,
+        "min_quota_per_topic": 0,
+        "max_quota_per_topic": 4,
+        "max_obscure_nouns_delta": 1,
+        "min_obscure_nouns": 0,
+        "max_obscure_nouns": 8,
+        "max_length_delta": 1,
+        "max_intersection_delta": 1,
+        "min_intersections": 7,
+        "max_intersections": 12,
+        "max_pool_size_delta": 8,
+        "min_pool_size": 24,
+        "max_pool_size": 56,
+    }
+)
+
+
+class CreatorPolicy(BaseModel):
+    """Structured, bounded, versioned policy driving the Self-Improving Creator Agent."""
+
+    policy_version: int = Field(ge=0, default=0)
+    round_created: int = Field(ge=0, default=0)
+    frozen: bool = False
+    topic_quotas: dict[Topic, int] = Field(
+        default_factory=lambda: {
+            "sports": 2,
+            "entertainment": 2,
+            "current_affairs": 2,
+            "other": 2,
+        }
+    )
+    difficulty_by_topic: dict[Topic, float] = Field(
+        default_factory=lambda: {
+            "sports": 3.0,
+            "entertainment": 3.0,
+            "current_affairs": 3.0,
+            "other": 3.0,
+        }
+    )
+    clue_scaffolding_by_topic: dict[Topic, float] = Field(
+        default_factory=lambda: {
+            "sports": 0.5,
+            "entertainment": 0.5,
+            "current_affairs": 0.5,
+            "other": 0.5,
+        }
+    )
+    target_word_length_min: int = Field(ge=MIN_WORD_LENGTH, le=5, default=4)
+    target_word_length_max: int = Field(ge=5, le=MAX_WORD_LENGTH, default=8)
+    min_intersections: int = Field(ge=WORD_COUNT - 1, le=12, default=7)
+    prefer_cross_topic_bridges: bool = True
+    max_obscure_proper_nouns: int = Field(ge=0, le=WORD_COUNT, default=3)
+    allow_common_concepts_from_news: bool = True
+    candidate_pool_size: int = Field(ge=24, le=56, default=40)
+    clue_style_notes: str = Field(
+        default=(
+            "Write concise, crisp, fair crossword clues strictly grounded in each article's "
+            "facts. Never include the answer word or obvious stems in the clue. Calibrate "
+            "specificity per topic difficulty and scaffolding scores."
+        ),
+        max_length=600,
+    )
+    topic_guidance: dict[Topic, str] = Field(
+        default_factory=lambda: {
+            "sports": "Prefer recognizable teams, sports terms, cities, or headline athletes.",
+            "entertainment": "Prefer widely known titles, genres, awards, or major names.",
+            "current_affairs": "Prefer major institutions, countries, policy nouns, or leaders.",
+            "other": "Prefer accessible science, tech, travel, or everyday news nouns.",
+        }
+    )
+    banned_clue_patterns: list[str] = Field(
+        default_factory=lambda: [
+            "meta-references like 'mentioned in paragraph 2' or 'in the article'",
+            "answer substrings or direct morphological variants of the answer",
+            "cryptic anagrams or unflagged pun clues",
+        ],
+        max_length=12,
+    )
+
+    @field_validator("topic_quotas")
+    @classmethod
+    def _validate_topic_quotas(cls, value: dict[Topic, int]) -> dict[Topic, int]:
+        for topic in TOPICS:
+            if topic not in value:
+                raise ValueError(f"Missing topic quota for '{topic}'")
+            if not (0 <= value[topic] <= 4):
+                raise ValueError(f"Quota for '{topic}' must be in [0, 4], got {value[topic]}")
+        total = sum(value.values())
+        if total != WORD_COUNT:
+            raise ValueError(f"topic_quotas must sum to {WORD_COUNT}, got {total}")
+        return {t: int(value[t]) for t in TOPICS}
+
+    @field_validator("difficulty_by_topic")
+    @classmethod
+    def _validate_difficulty(cls, value: dict[Topic, float]) -> dict[Topic, float]:
+        for topic in TOPICS:
+            if topic not in value:
+                raise ValueError(f"Missing difficulty for '{topic}'")
+            if not (1.0 <= float(value[topic]) <= 5.0):
+                raise ValueError(f"Difficulty for '{topic}' must be in [1.0, 5.0]")
+        return {t: round(float(value[t]), 2) for t in TOPICS}
+
+    @field_validator("clue_scaffolding_by_topic")
+    @classmethod
+    def _validate_scaffolding(cls, value: dict[Topic, float]) -> dict[Topic, float]:
+        for topic in TOPICS:
+            if topic not in value:
+                raise ValueError(f"Missing scaffolding for '{topic}'")
+            if not (0.0 <= float(value[topic]) <= 1.0):
+                raise ValueError(f"Scaffolding for '{topic}' must be in [0.0, 1.0]")
+        return {t: round(float(value[t]), 2) for t in TOPICS}
+
+    @field_validator("topic_guidance")
+    @classmethod
+    def _validate_topic_guidance(cls, value: dict[Topic, str]) -> dict[Topic, str]:
+        return {t: str(value.get(t, "")).strip()[:280] for t in TOPICS}
+
+    @model_validator(mode="after")
+    def _validate_length_bounds(self) -> "CreatorPolicy":
+        if self.target_word_length_min > self.target_word_length_max:
+            raise ValueError("target_word_length_min must be <= target_word_length_max")
+        return self
+
+
+def build_initial_policy() -> CreatorPolicy:
+    """Return the clean round-0 baseline Creator policy before any training feedback."""
+    return CreatorPolicy(policy_version=0, round_created=0, frozen=False)
+
+
+def ensure_runtime_dirs() -> None:
+    """Create workspace data, state, and output directories if absent."""
+    for directory in (DATA_DIR, NEWS_CACHE_DIR, STATE_DIR, OUTPUTS_DIR):
+        directory.mkdir(parents=True, exist_ok=True)
+
+
+def require_gemini_api_key() -> str:
+    """Read and validate GEMINI_API_KEY without printing or leaking its value."""
+    key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not key or key == "your_gemini_api_key_here":
+        raise RuntimeError(
+            "GEMINI_API_KEY is missing or still set to the placeholder value. "
+            "Copy .env.example to .env and add your real Gemini API key."
+        )
+    return key
+
+
+def get_gemini_client():
+    """Instantiate the official google-genai Client using GEMINI_API_KEY."""
+    from google import genai
+
+    return genai.Client(api_key=require_gemini_api_key())

@@ -503,7 +503,10 @@ def test_creator_agent_filters_ungrounded_substring_leaks_and_wrong_dates():
     exact_articles = [a for a in news.articles if a.published_date == news.date]
     article_idx_by_url = {art.url: i + 1 for i, art in enumerate(exact_articles)}
 
+    calls = {"n": 0}
+
     def fake_gen(_prompt: str, _prev) -> CandidateBatch:
+        calls["n"] += 1
         raw_list = [
             RawCandidate(
                 article_number=article_idx_by_url[c.source_url],
@@ -514,34 +517,35 @@ def test_creator_agent_filters_ungrounded_substring_leaks_and_wrong_dates():
             )
             for c in valid_cands
         ]
-        raw_list.extend(
-            [
-                RawCandidate(
-                    article_number=1,
-                    answer="BANANA",
-                    clue="Yellow tropical fruit not in the sports story",
-                    evidence_quote="Arsenal secured a dramatic victory over Chelsea",
-                ),
-                RawCandidate(
-                    article_number=1,
-                    answer="DERBY",
-                    clue="A won-der-by-one-goal London match",  # substring leak after strip!
-                    evidence_quote="Arsenal beat Chelsea in dramatic derby final",
-                ),
-                RawCandidate(
-                    article_number=1,
-                    answer="TO",
-                    clue="Short preposition",
-                    evidence_quote="Arsenal beat Chelsea in dramatic derby final",
-                ),
-                RawCandidate(
-                    article_number=999,
-                    answer="TENNIS",
-                    clue="Racket sport from stale article",
-                    evidence_quote="A stale tennis match happened yesterday.",
-                ),
-            ]
-        )
+        if calls["n"] == 1:
+            raw_list.extend(
+                [
+                    RawCandidate(
+                        article_number=1,
+                        answer="BANANA",
+                        clue="Yellow tropical fruit not in the sports story",
+                        evidence_quote="Arsenal secured a dramatic victory over Chelsea",
+                    ),
+                    RawCandidate(
+                        article_number=1,
+                        answer="DERBY",
+                        clue="A won-der-by-one-goal London match",  # substring leak after strip!
+                        evidence_quote="Arsenal beat Chelsea in dramatic derby final",
+                    ),
+                    RawCandidate(
+                        article_number=1,
+                        answer="TO",
+                        clue="Short preposition",
+                        evidence_quote="Arsenal beat Chelsea in dramatic derby final",
+                    ),
+                    RawCandidate(
+                        article_number=999,
+                        answer="TENNIS",
+                        clue="Racket sport from stale article",
+                        evidence_quote="A stale tennis match happened yesterday.",
+                    ),
+                ]
+            )
         return CandidateBatch(candidates=raw_list)
 
     def fake_refine(_prompt: str) -> RefinedClueBatch:

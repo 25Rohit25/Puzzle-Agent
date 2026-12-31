@@ -1,0 +1,999 @@
+{
+  "puzzle_id": "round-4",
+  "news_date": "2026-12-26",
+  "grid": [
+    "#########",
+    "##ADAM###",
+    "T#R####S#",
+    "R#T##F#E#",
+    "ELECTIONS",
+    "N#M##L#A#",
+    "D#I#CMAT#",
+    "S#S####O#",
+    "###SATURN"
+  ],
+  "words": [
+    {
+      "id": "1A",
+      "direction": "across",
+      "row": 2,
+      "col": 3,
+      "answer": "ADAM",
+      "clue": "Basketball executive Silver",
+      "topic": "sports",
+      "source": {
+        "title": "The NBA will never be able to take back Christmas from the NFL, but here are three ways Adam Silver can try - CBS Sports",
+        "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxPVU5oWWZoa2xjQ3VKaUtKcVdtR3lzMGxMdk1iSkduTmtTOUI4TFNFNjh1MTNMejIzbUZKTDA0ZDJpc3VfZ21ZOFN3V0QtOTBNTEE0U3lkdWJ3Y3NVUjlGT1ZXTHJKbTJENENEWldoRk94d2o5X2lPOG5jTmVQWGJlX1kxVHprbm90SklYTTlmVzcySXJJQXdEa0FGN0lRb1Vx?oc=5",
+        "published_date": "2026-12-26"
+      }
+    },
+    {
+      "id": "1D",
+      "direction": "down",
+      "row": 2,
+      "col": 3,
+      "answer": "ARTEMIS",
+      "clue": "Lunar mission series named in space photography features",
+      "topic": "other",
+      "source": {
+        "title": "The best space photos of 2026 \u2014 from Artemis II to our galaxy's glowing heart - Live Science",
+        "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxPVTh5TTZPQ013eFpzdEdPSnVOdzBZTzJkd3E2M20yeHE0Y0ktc0Nfb0U0Vl9GYi1tS2NqUVpvSHY1U1JjcXJLeFhqbGVud05nd0JxQ0xzYXplalBqb3hjYXpTcmNBR3JmVzBRbWlsWXpHWHdDVGFGZXRhRDNQcllMcll5ZXRFR29LQ3dETUg0XzR0eEV3ZnJ2UWV6U2tVZUV0OVhEWXY2MUJlUDJvZHlodFlReHBwVFFiVFE?oc=5",
+        "published_date": "2026-12-26"
+      }
+    },
+    {
+      "id": "2D",
+      "direction": "down",
+      "row": 3,
+      "col": 1,
+      "answer": "TRENDS",
+      "clue": "Pattern insights studied by football analysts",
+      "topic": "sports",
+      "source": {
+        "title": "NFL ATS picks, expert predictions: Week 16 bets and trends for every game - The Athletic - The New York Times",
+        "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQNlgzeUJwR21xbnZud3hWTW4yZEFqSFVNaF9QZmxVZUxacGx5SFJPSU1Qb0xybWY1ekpLLUlSUTJVMldjZkRHQVBPUFlzalVsd0xsN283Q0ROWHUtcnhEWENmYTR2eFNYNklad0ZqZG9oZmVCT1l2ZUVELTZBWGNKTEw3TjljS1F5ZXhtYnllYmpOYThiU2JzWldfOTh4T2oyczZVb3c2d3JPcFV2WDFubVlFV21VWHZJaE13Vg?oc=5",
+        "published_date": "2026-12-26"
+      }
+    },
+    {
+      "id": "3D",
+      "direction": "down",
+      "row": 3,
+      "col": 8,
+      "answer": "SENATOR",
+      "clue": "Capitol Hill lawmaker",
+      "topic": "current_affairs",
+      "source": {
+        "title": "US Senator Condemns Trump\u2019s \u2018Illegal War\u2019 on Iran, Demands Its End - Tasnim",
+        "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxQcGdOTFJZTEJGT3BrVHZ4WmUyaHJTZ0FiNE5ZRUZ0MkxhTzAza1NaU0VZZjlFNnVPdkpOeUw4WmdvbFJtcF82Y2JibFVZbFFGeVhkc05JSXFpaWRxYUdmSzVLX25TM0ZwanZ2WkFlNGFBNjJFTExSYnpUNlRVUjVTT2RnbDhuOEVzVkJHc1lBcldXdUxJT0t0ZXRLaHFzTUlBQS1ZZ19vR2p0ejIzLWR2bnkwbzRVZjTSAbwBQVVfeXFMTlp1ZHRkMmthdWpaX2JaalRoSms1dTlQMzlIR2ZSeEg5ZVNleVpid0w3U3o2eEliVnRVNWlvVFhsX0RNWjA1RGN3bG5MRkt2UFdVbk92NnRZeUFiUEJneEtWRmFVUWdkRU42eUR5TV9xejNtS2tsMkhxT2JpTEpocXVIdnV3bW1PTlA5YVNZNkhoUVl3WWdnT1NXT1ZaeWtrNTRWemFucHlhUXZWQU14bGZ6LWtaR2R4aWdJdkE?oc=5",
+        "published_date": "2026-12-26"
+      }
+    },
+    {
+      "id": "4D",
+      "direction": "down",
+      "row": 4,
+      "col": 6,
+      "answer": "FILM",
+      "clue": "Cinematic production highlighting historical units",
+      "topic": "entertainment",
+      "source": {
+        "title": "'The 65th' film honors Puerto Rico's Borinqueneers - ABC7 New York",
+        "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxOTEtlbEhTZk4yWGhpNnJUT2x0S3FpUDd2aEVnS1ptMjBUZFZ6MnFQWnRjNHdENGtaeVNLZUo0WGVZdDdyX0ZDbm1nRE9iMGZ3RzIyNXppeFN4UTBQNzFIcG5rQk45dHdfZFh4ODA4YWxPUU1PcmJUVUdPcWk3R0lJZ1VJUks1alhiMVh3bG41VW9CTUgwQUswczdB0gGfAUFVX3lxTE1pNEVsUmt3Rm01Q2psUHFkdXlkUE9nRmdFeFBQSW5CQ3RkeEtRVmFmNFZpVWktOGFVTEZLdEl6UGxxTTFuQ2RzZ0ZqVzdmWk95RV9FOF9JNzdLQmZWYnpXOXl0Ym1fR0RqaDluTmN1YXZVcVZYLW14WVBLYjRXUE8tWEpJVXdyMzBiTnhUcUl3T0dFUTF4ZFNOaG5aQ3JkNA?oc=5",
+        "published_date": "2026-12-26"
+      }
+    },
+    {
+      "id": "5A",
+      "direction": "across",
+      "row": 5,
+      "col": 1,
+      "answer": "ELECTIONS",
+      "clue": "Global political ballots scheduled across numerous nations",
+      "topic": "current_affairs",
+      "source": {
+        "title": "Elections 2027: votes in over 40 countries to reshape world politics - Euronews.com",
+        "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxNbXhPaFFPMlN4Z01nY0d6djVWeUdhMm5pWmxEWmI0UHdUVThxdEsyOGtjRGEzQUgtVlFGSlI0bV9ZcEhRRUhNRVRwZ2p1Rk5LQnB6RXo0Z0VFRGkzQXhCZzFDMXpVdDh0SFhzQmpYWDg1bEppaF9uMkVFbGNJNURubVJfTHpYUGx4SWFBZU5JMUFQREs5eENQZzhna2hhYWhwLU9uWlAzMzFfQ0F6RXpCWA?oc=5",
+        "published_date": "2026-12-26"
+      }
+    },
+    {
+      "id": "6A",
+      "direction": "across",
+      "row": 7,
+      "col": 5,
+      "answer": "CMAT",
+      "clue": "Euro Country recording artist",
+      "topic": "entertainment",
+      "source": {
+        "title": "How CMAT blends country, rock and traditional Irish music on 'Euro Country' - NPR",
+        "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPOFlLdUdqcDc2ZUMzc0FRX09yQVZ4ejA1XzBkZUxjWUY3TzBGa1lQbmxMVzE1RUdvQkJrOHBBR3dmcHNSRno3Q0liODUyRlVENkNwbFk2bGZTRnFGM25xWlBEWHJKMmN1WGdBRzRTRkdSS1JSNUoxejJTV1pEUzhzZmZZZnVwZ0trRlN3ZFlUZjhBOEJBdW52bUVDNTlOd1k3dExBMjNGd1UtVWlXamZYSE1yVW9sSUVGcnJrdA?oc=5",
+        "published_date": "2026-12-26"
+      }
+    },
+    {
+      "id": "7A",
+      "direction": "across",
+      "row": 9,
+      "col": 4,
+      "answer": "SATURN",
+      "clue": "Ringed planet spotted with moons through backyard equipment",
+      "topic": "other",
+      "source": {
+        "title": "\u2018Darkest accessible skies in Europe\u2019: astronomers back reserve in Scottish Highlands",
+        "url": "https://www.theguardian.com/uk-news/2026/dec/26/astronomers-stargazers-dark-sky-reserve-scottish-highlands",
+        "published_date": "2026-12-26"
+      }
+    }
+  ],
+  "plays": [
+    {
+      "persona": "sports_fan",
+      "attempts": [
+        {
+          "word": "1A",
+          "guess": "ADAM"
+        },
+        {
+          "word": "2D",
+          "guess": "TRENDS"
+        },
+        {
+          "word": "1D",
+          "guess": "APOLLOX"
+        },
+        {
+          "word": "3D",
+          "guess": "SENATOR"
+        },
+        {
+          "word": "4D",
+          "guess": "EPIC"
+        },
+        {
+          "word": "5A",
+          "guess": "ELECTIONS"
+        },
+        {
+          "word": "6A",
+          "guess": "ABBA"
+        },
+        {
+          "word": "7A",
+          "guess": "SATURN"
+        },
+        {
+          "word": "1D",
+          "guess": "APOLLOE"
+        },
+        {
+          "word": "4D",
+          "guess": "EPIC"
+        }
+      ],
+      "gave_up": false,
+      "words_solved": 5
+    },
+    {
+      "persona": "entertainment_fan",
+      "attempts": [
+        {
+          "word": "4D",
+          "guess": "FILM"
+        },
+        {
+          "word": "6A",
+          "guess": "CMAT"
+        },
+        {
+          "word": "1A",
+          "guess": "ADAM"
+        },
+        {
+          "word": "1D",
+          "guess": "ARTEMIS"
+        },
+        {
+          "word": "2D",
+          "guess": "TRENDS"
+        },
+        {
+          "word": "3D",
+          "guess": "SENATOR"
+        },
+        {
+          "word": "5A",
+          "guess": "ELECTIONS"
+        },
+        {
+          "word": "7A",
+          "guess": "SATURN"
+        }
+      ],
+      "gave_up": false,
+      "words_solved": 8
+    },
+    {
+      "persona": "current_affairs_fan",
+      "attempts": [
+        {
+          "word": "3D",
+          "guess": "SENATOR"
+        },
+        {
+          "word": "5A",
+          "guess": "ELECTIONS"
+        },
+        {
+          "word": "1A",
+          "guess": "ADAM"
+        },
+        {
+          "word": "1D",
+          "guess": "ARTEMIS"
+        },
+        {
+          "word": "2D",
+          "guess": "TRENDS"
+        },
+        {
+          "word": "4D",
+          "guess": "FILM"
+        },
+        {
+          "word": "6A",
+          "guess": "EMIT"
+        },
+        {
+          "word": "7A",
+          "guess": "SATURN"
+        }
+      ],
+      "gave_up": false,
+      "words_solved": 7
+    }
+  ],
+  "metadata": {
+    "round_label": "round-4",
+    "word_count": 8,
+    "creator_model": "gemini-3.5-flash-lite",
+    "policy_version": 3,
+    "policy_frozen": false,
+    "policy_hash": "c5725a323cd96c0b",
+    "news_article_count": 28,
+    "news_topic_counts": {
+      "sports": 7,
+      "entertainment": 7,
+      "current_affairs": 7,
+      "other": 7
+    },
+    "candidate_stats": {
+      "raw_generated": 52,
+      "verified_pool_size": 35,
+      "verified_by_topic": {
+        "sports": 8,
+        "entertainment": 12,
+        "current_affairs": 7,
+        "other": 8
+      },
+      "rejected_counts": {
+        "answer_not_in_article": 2,
+        "duplicate_answer": 14,
+        "invalid_answer_format": 1
+      },
+      "clues_refined": 8
+    },
+    "grid_stats": {
+      "intersection_count": 8,
+      "cross_topic_intersections": 6,
+      "topic_counts": {
+        "sports": 2,
+        "entertainment": 2,
+        "current_affairs": 2,
+        "other": 2
+      },
+      "csp_score": 186.0,
+      "csp_nodes_explored": 384,
+      "csp_pass_used": "strict_policy",
+      "bounding_box": [
+        1,
+        0,
+        8,
+        8
+      ],
+      "seed": 396133682
+    },
+    "word_audit": {
+      "1A": {
+        "number": 1,
+        "length": 4,
+        "source_headline": "The NBA will never be able to take back Christmas from the NFL, but here are three ways Adam Silver can try",
+        "evidence_quote": "The NBA will never be able to take back Christmas from the NFL, but here are three ways Adam Silver can try",
+        "difficulty": 2.5,
+        "clue_style": "direct definition",
+        "is_obscure_proper_noun": false
+      },
+      "1D": {
+        "number": 1,
+        "length": 7,
+        "source_headline": "The best space photos of 2026 \u2014 from Artemis II to our galaxy's glowing heart",
+        "evidence_quote": "The best space photos of 2026 \u2014 from Artemis II to our galaxy's glowing heart",
+        "difficulty": 2.75,
+        "clue_style": "descriptive",
+        "is_obscure_proper_noun": false
+      },
+      "2D": {
+        "number": 2,
+        "length": 6,
+        "source_headline": "NFL ATS picks, expert predictions: Week 16 bets and trends for every game - The Athletic",
+        "evidence_quote": "NFL ATS picks, expert predictions: Week 16 bets and trends for every game",
+        "difficulty": 2.5,
+        "clue_style": "synonym",
+        "is_obscure_proper_noun": false
+      },
+      "3D": {
+        "number": 3,
+        "length": 7,
+        "source_headline": "US Senator Condemns Trump\u2019s \u2018Illegal War\u2019 on Iran, Demands Its End",
+        "evidence_quote": "US Senator Condemns Trump\u2019s \u2018Illegal War\u2019 on Iran, Demands Its End",
+        "difficulty": 3.25,
+        "clue_style": "descriptive",
+        "is_obscure_proper_noun": false
+      },
+      "4D": {
+        "number": 4,
+        "length": 4,
+        "source_headline": "'The 65th' film honors Puerto Rico's Borinqueneers",
+        "evidence_quote": "'The 65th' film honors Puerto Rico's Borinqueneers",
+        "difficulty": 2.75,
+        "clue_style": "descriptive",
+        "is_obscure_proper_noun": false
+      },
+      "5A": {
+        "number": 5,
+        "length": 9,
+        "source_headline": "Elections 2027: votes in over 40 countries to reshape world politics",
+        "evidence_quote": "Elections 2027: votes in over 40 countries to reshape world politics",
+        "difficulty": 3.25,
+        "clue_style": "descriptive",
+        "is_obscure_proper_noun": false
+      },
+      "6A": {
+        "number": 6,
+        "length": 4,
+        "source_headline": "How CMAT blends country, rock and traditional Irish music on 'Euro Country'",
+        "evidence_quote": "How CMAT blends country, rock and traditional Irish music on 'Euro Country'",
+        "difficulty": 2.75,
+        "clue_style": "descriptive",
+        "is_obscure_proper_noun": true
+      },
+      "7A": {
+        "number": 7,
+        "length": 6,
+        "source_headline": "\u2018Darkest accessible skies in Europe\u2019: astronomers back reserve in Scottish Highlands",
+        "evidence_quote": "Andrew Farrow, a back-yard astronomer who has set up his equipment on the water\u2019s edge, beckons us over to see Saturn and her moons through an enormous telescope",
+        "difficulty": 2.75,
+        "clue_style": "descriptive",
+        "is_obscure_proper_noun": false
+      }
+    },
+    "masked_grid": [
+      "#########",
+      "##____###",
+      "_#_####_#",
+      "_#_##_#_#",
+      "_________",
+      "_#_##_#_#",
+      "_#_#____#",
+      "_#_####_#",
+      "###______"
+    ],
+    "ascii_grid": "# # # # # # # # #\n# # A D A M # # #\nT # R # # # # S #\nR # T # # F # E #\nE L E C T I O N S\nN # M # # L # A #\nD # I # C M A T #\nS # S # # # # O #\n# # # S A T U R N",
+    "play_diagnostics": {
+      "sports_fan": {
+        "persona": "sports_fan",
+        "display_name": "Sports Fan",
+        "words_solved": 5,
+        "total_words": 8,
+        "in_target_band": true,
+        "gave_up": false,
+        "miss_limit": 3,
+        "solved_ids": [
+          "1A",
+          "2D",
+          "3D",
+          "5A",
+          "7A"
+        ],
+        "failed_ids": [
+          "1D",
+          "4D",
+          "6A"
+        ],
+        "total_misses": 5,
+        "max_consecutive_misses_reached": 2,
+        "passes_used": 2,
+        "crossing_assisted_solves": 2,
+        "topic_breakdown": {
+          "sports": {
+            "solved": 2,
+            "total": 2
+          },
+          "entertainment": {
+            "solved": 0,
+            "total": 2
+          },
+          "current_affairs": {
+            "solved": 2,
+            "total": 2
+          },
+          "other": {
+            "solved": 1,
+            "total": 2
+          }
+        },
+        "attempts": [
+          {
+            "pass_number": 1,
+            "word": "1A",
+            "direction": "across",
+            "topic": "sports",
+            "in_allowed_topic": true,
+            "pattern_shown": "____",
+            "known_letters_count": 0,
+            "guess": "ADAM",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 1.0
+          },
+          {
+            "pass_number": 1,
+            "word": "2D",
+            "direction": "down",
+            "topic": "sports",
+            "in_allowed_topic": true,
+            "pattern_shown": "______",
+            "known_letters_count": 0,
+            "guess": "TRENDS",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.95
+          },
+          {
+            "pass_number": 1,
+            "word": "1D",
+            "direction": "down",
+            "topic": "other",
+            "in_allowed_topic": false,
+            "pattern_shown": "A______",
+            "known_letters_count": 1,
+            "guess": "APOLLOX",
+            "correct": false,
+            "consecutive_misses_after": 1,
+            "confidence": 0.4
+          },
+          {
+            "pass_number": 1,
+            "word": "3D",
+            "direction": "down",
+            "topic": "current_affairs",
+            "in_allowed_topic": false,
+            "pattern_shown": "_______",
+            "known_letters_count": 0,
+            "guess": "SENATOR",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.95
+          },
+          {
+            "pass_number": 1,
+            "word": "4D",
+            "direction": "down",
+            "topic": "entertainment",
+            "in_allowed_topic": false,
+            "pattern_shown": "____",
+            "known_letters_count": 0,
+            "guess": "EPIC",
+            "correct": false,
+            "consecutive_misses_after": 1,
+            "confidence": 0.9
+          },
+          {
+            "pass_number": 1,
+            "word": "5A",
+            "direction": "across",
+            "topic": "current_affairs",
+            "in_allowed_topic": false,
+            "pattern_shown": "E______N_",
+            "known_letters_count": 2,
+            "guess": "ELECTIONS",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 1.0
+          },
+          {
+            "pass_number": 1,
+            "word": "6A",
+            "direction": "across",
+            "topic": "entertainment",
+            "in_allowed_topic": false,
+            "pattern_shown": "___T",
+            "known_letters_count": 1,
+            "guess": "ABBA",
+            "correct": false,
+            "consecutive_misses_after": 1,
+            "confidence": 0.95
+          },
+          {
+            "pass_number": 1,
+            "word": "7A",
+            "direction": "across",
+            "topic": "other",
+            "in_allowed_topic": false,
+            "pattern_shown": "____R_",
+            "known_letters_count": 1,
+            "guess": "SATURN",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 1.0
+          },
+          {
+            "pass_number": 2,
+            "word": "1D",
+            "direction": "down",
+            "topic": "other",
+            "in_allowed_topic": false,
+            "pattern_shown": "A__E___",
+            "known_letters_count": 2,
+            "guess": "APOLLOE",
+            "correct": false,
+            "consecutive_misses_after": 1,
+            "confidence": 0.8
+          },
+          {
+            "pass_number": 2,
+            "word": "4D",
+            "direction": "down",
+            "topic": "entertainment",
+            "in_allowed_topic": false,
+            "pattern_shown": "_I__",
+            "known_letters_count": 1,
+            "guess": "EPIC",
+            "correct": false,
+            "consecutive_misses_after": 2,
+            "confidence": 0.9
+          }
+        ]
+      },
+      "entertainment_fan": {
+        "persona": "entertainment_fan",
+        "display_name": "Entertainment Fan",
+        "words_solved": 8,
+        "total_words": 8,
+        "in_target_band": false,
+        "gave_up": false,
+        "miss_limit": 4,
+        "solved_ids": [
+          "1A",
+          "1D",
+          "2D",
+          "3D",
+          "4D",
+          "5A",
+          "6A",
+          "7A"
+        ],
+        "failed_ids": [],
+        "total_misses": 0,
+        "max_consecutive_misses_reached": 0,
+        "passes_used": 1,
+        "crossing_assisted_solves": 5,
+        "topic_breakdown": {
+          "sports": {
+            "solved": 2,
+            "total": 2
+          },
+          "entertainment": {
+            "solved": 2,
+            "total": 2
+          },
+          "current_affairs": {
+            "solved": 2,
+            "total": 2
+          },
+          "other": {
+            "solved": 2,
+            "total": 2
+          }
+        },
+        "attempts": [
+          {
+            "pass_number": 1,
+            "word": "4D",
+            "direction": "down",
+            "topic": "entertainment",
+            "in_allowed_topic": true,
+            "pattern_shown": "____",
+            "known_letters_count": 0,
+            "guess": "FILM",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.8
+          },
+          {
+            "pass_number": 1,
+            "word": "6A",
+            "direction": "across",
+            "topic": "entertainment",
+            "in_allowed_topic": true,
+            "pattern_shown": "_M__",
+            "known_letters_count": 1,
+            "guess": "CMAT",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.95
+          },
+          {
+            "pass_number": 1,
+            "word": "1A",
+            "direction": "across",
+            "topic": "sports",
+            "in_allowed_topic": false,
+            "pattern_shown": "____",
+            "known_letters_count": 0,
+            "guess": "ADAM",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 1.0
+          },
+          {
+            "pass_number": 1,
+            "word": "1D",
+            "direction": "down",
+            "topic": "other",
+            "in_allowed_topic": false,
+            "pattern_shown": "A______",
+            "known_letters_count": 1,
+            "guess": "ARTEMIS",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.95
+          },
+          {
+            "pass_number": 1,
+            "word": "2D",
+            "direction": "down",
+            "topic": "sports",
+            "in_allowed_topic": false,
+            "pattern_shown": "______",
+            "known_letters_count": 0,
+            "guess": "TRENDS",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.8
+          },
+          {
+            "pass_number": 1,
+            "word": "3D",
+            "direction": "down",
+            "topic": "current_affairs",
+            "in_allowed_topic": false,
+            "pattern_shown": "____T__",
+            "known_letters_count": 1,
+            "guess": "SENATOR",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.95
+          },
+          {
+            "pass_number": 1,
+            "word": "5A",
+            "direction": "across",
+            "topic": "current_affairs",
+            "in_allowed_topic": false,
+            "pattern_shown": "E_E__I_N_",
+            "known_letters_count": 4,
+            "guess": "ELECTIONS",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.99
+          },
+          {
+            "pass_number": 1,
+            "word": "7A",
+            "direction": "across",
+            "topic": "other",
+            "in_allowed_topic": false,
+            "pattern_shown": "____R_",
+            "known_letters_count": 1,
+            "guess": "SATURN",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.99
+          }
+        ]
+      },
+      "current_affairs_fan": {
+        "persona": "current_affairs_fan",
+        "display_name": "Current Affairs Fan",
+        "words_solved": 7,
+        "total_words": 8,
+        "in_target_band": false,
+        "gave_up": false,
+        "miss_limit": 6,
+        "solved_ids": [
+          "1A",
+          "1D",
+          "2D",
+          "3D",
+          "4D",
+          "5A",
+          "7A"
+        ],
+        "failed_ids": [
+          "6A"
+        ],
+        "total_misses": 1,
+        "max_consecutive_misses_reached": 1,
+        "passes_used": 1,
+        "crossing_assisted_solves": 5,
+        "topic_breakdown": {
+          "sports": {
+            "solved": 2,
+            "total": 2
+          },
+          "entertainment": {
+            "solved": 1,
+            "total": 2
+          },
+          "current_affairs": {
+            "solved": 2,
+            "total": 2
+          },
+          "other": {
+            "solved": 2,
+            "total": 2
+          }
+        },
+        "attempts": [
+          {
+            "pass_number": 1,
+            "word": "3D",
+            "direction": "down",
+            "topic": "current_affairs",
+            "in_allowed_topic": true,
+            "pattern_shown": "_______",
+            "known_letters_count": 0,
+            "guess": "SENATOR",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.95
+          },
+          {
+            "pass_number": 1,
+            "word": "5A",
+            "direction": "across",
+            "topic": "current_affairs",
+            "in_allowed_topic": true,
+            "pattern_shown": "_______N_",
+            "known_letters_count": 1,
+            "guess": "ELECTIONS",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.95
+          },
+          {
+            "pass_number": 1,
+            "word": "1A",
+            "direction": "across",
+            "topic": "sports",
+            "in_allowed_topic": false,
+            "pattern_shown": "____",
+            "known_letters_count": 0,
+            "guess": "ADAM",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 1.0
+          },
+          {
+            "pass_number": 1,
+            "word": "1D",
+            "direction": "down",
+            "topic": "other",
+            "in_allowed_topic": false,
+            "pattern_shown": "A__E___",
+            "known_letters_count": 2,
+            "guess": "ARTEMIS",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.95
+          },
+          {
+            "pass_number": 1,
+            "word": "2D",
+            "direction": "down",
+            "topic": "sports",
+            "in_allowed_topic": false,
+            "pattern_shown": "__E___",
+            "known_letters_count": 1,
+            "guess": "TRENDS",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.85
+          },
+          {
+            "pass_number": 1,
+            "word": "4D",
+            "direction": "down",
+            "topic": "entertainment",
+            "in_allowed_topic": false,
+            "pattern_shown": "_I__",
+            "known_letters_count": 1,
+            "guess": "FILM",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.8
+          },
+          {
+            "pass_number": 1,
+            "word": "6A",
+            "direction": "across",
+            "topic": "entertainment",
+            "in_allowed_topic": false,
+            "pattern_shown": "_M_T",
+            "known_letters_count": 2,
+            "guess": "EMIT",
+            "correct": false,
+            "consecutive_misses_after": 1,
+            "confidence": 0.8
+          },
+          {
+            "pass_number": 1,
+            "word": "7A",
+            "direction": "across",
+            "topic": "other",
+            "in_allowed_topic": false,
+            "pattern_shown": "____R_",
+            "known_letters_count": 1,
+            "guess": "SATURN",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.99
+          }
+        ]
+      }
+    },
+    "round_metrics": {
+      "target_band": [
+        5,
+        6
+      ],
+      "scores": {
+        "sports_fan": 5,
+        "entertainment_fan": 8,
+        "current_affairs_fan": 7
+      },
+      "avg_score": 6.667,
+      "score_spread": 3,
+      "personas_in_band": 1,
+      "all_in_band": false,
+      "total_band_error": 3,
+      "puzzle_topic_counts": {
+        "sports": 2,
+        "entertainment": 2,
+        "current_affairs": 2,
+        "other": 2
+      },
+      "intersections": 8,
+      "cross_topic_intersections": 6,
+      "topic_solve_rates": {
+        "sports": 1.0,
+        "entertainment": 0.5,
+        "current_affairs": 1.0,
+        "other": 0.833
+      },
+      "per_persona": {
+        "sports_fan": {
+          "words_solved": 5,
+          "total_words": 8,
+          "in_target_band": true,
+          "band_error": 0,
+          "signed_delta_from_band": 0,
+          "miss_limit": 3,
+          "gave_up": false,
+          "total_misses": 5,
+          "max_consecutive_misses_reached": 2,
+          "crossing_assisted_solves": 2,
+          "topic_breakdown": {
+            "sports": {
+              "solved": 2,
+              "total": 2
+            },
+            "entertainment": {
+              "solved": 0,
+              "total": 2
+            },
+            "current_affairs": {
+              "solved": 2,
+              "total": 2
+            },
+            "other": {
+              "solved": 1,
+              "total": 2
+            }
+          },
+          "in_topic_rate": 1.0,
+          "other_topic_rate": 0.5,
+          "out_of_topic_rate": 0.5
+        },
+        "entertainment_fan": {
+          "words_solved": 8,
+          "total_words": 8,
+          "in_target_band": false,
+          "band_error": 2,
+          "signed_delta_from_band": 2,
+          "miss_limit": 4,
+          "gave_up": false,
+          "total_misses": 0,
+          "max_consecutive_misses_reached": 0,
+          "crossing_assisted_solves": 5,
+          "topic_breakdown": {
+            "sports": {
+              "solved": 2,
+              "total": 2
+            },
+            "entertainment": {
+              "solved": 2,
+              "total": 2
+            },
+            "current_affairs": {
+              "solved": 2,
+              "total": 2
+            },
+            "other": {
+              "solved": 2,
+              "total": 2
+            }
+          },
+          "in_topic_rate": 1.0,
+          "other_topic_rate": 1.0,
+          "out_of_topic_rate": 1.0
+        },
+        "current_affairs_fan": {
+          "words_solved": 7,
+          "total_words": 8,
+          "in_target_band": false,
+          "band_error": 1,
+          "signed_delta_from_band": 1,
+          "miss_limit": 6,
+          "gave_up": false,
+          "total_misses": 1,
+          "max_consecutive_misses_reached": 1,
+          "crossing_assisted_solves": 5,
+          "topic_breakdown": {
+            "sports": {
+              "solved": 2,
+              "total": 2
+            },
+            "entertainment": {
+              "solved": 1,
+              "total": 2
+            },
+            "current_affairs": {
+              "solved": 2,
+              "total": 2
+            },
+            "other": {
+              "solved": 2,
+              "total": 2
+            }
+          },
+          "in_topic_rate": 1.0,
+          "other_topic_rate": 1.0,
+          "out_of_topic_rate": 0.75
+        }
+      }
+    },
+    "generated_at_utc": "2026-12-31T16:40:31.188384+00:00"
+  }
+}

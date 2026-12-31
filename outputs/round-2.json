@@ -1,0 +1,947 @@
+{
+  "puzzle_id": "round-2",
+  "news_date": "2026-12-24",
+  "grid": [
+    "RANCH####",
+    "###L##F##",
+    "#QUIZ#O##",
+    "###N##U##",
+    "CONTROLS#",
+    "R#####K##",
+    "A#TRUCE##",
+    "B#####S##",
+    "SMART####"
+  ],
+  "words": [
+    {
+      "id": "1A",
+      "direction": "across",
+      "row": 1,
+      "col": 1,
+      "answer": "RANCH",
+      "clue": "Carmel property where a legendary Hollywood icon passed away",
+      "topic": "entertainment",
+      "source": {
+        "title": "Clint Eastwood: The Man with No Name who became a giant of American cinema",
+        "url": "https://www.bbc.co.uk/news/articles/cle0xl2xxx7o?at_medium=RSS&at_campaign=rss",
+        "published_date": "2026-12-24"
+      }
+    },
+    {
+      "id": "2D",
+      "direction": "down",
+      "row": 1,
+      "col": 4,
+      "answer": "CLINT",
+      "clue": "Actor famous for spaghetti westerns and Dirty Harry",
+      "topic": "entertainment",
+      "source": {
+        "title": "Clint Eastwood: The Man with No Name who became a giant of American cinema",
+        "url": "https://www.bbc.co.uk/news/articles/cle0xl2xxx7o?at_medium=RSS&at_campaign=rss",
+        "published_date": "2026-12-24"
+      }
+    },
+    {
+      "id": "3D",
+      "direction": "down",
+      "row": 2,
+      "col": 7,
+      "answer": "FOULKES",
+      "clue": "New Zealand cricketer dismissed by Ben Stokes in a Test match",
+      "topic": "sports",
+      "source": {
+        "title": "The 2026 sports time capsule: 20 stories we want to remember",
+        "url": "https://www.theguardian.com/sport/2026/dec/24/the-2026-sports-time-capsule-20-stories-we-want-to-remember",
+        "published_date": "2026-12-24"
+      }
+    },
+    {
+      "id": "4A",
+      "direction": "across",
+      "row": 3,
+      "col": 2,
+      "answer": "QUIZ",
+      "clue": "Weekly digital test of sporting knowledge for fans",
+      "topic": "sports",
+      "source": {
+        "title": "Weekly sports quiz: When were Man Utd last bottom at Christmas?",
+        "url": "https://www.bbc.co.uk/sport/articles/cmdeen04w042o?at_medium=RSS&at_campaign=rss",
+        "published_date": "2026-12-24"
+      }
+    },
+    {
+      "id": "5A",
+      "direction": "across",
+      "row": 5,
+      "col": 1,
+      "answer": "CONTROLS",
+      "clue": "Measures placed on overseas shipments to contain a rival economy",
+      "topic": "current_affairs",
+      "source": {
+        "title": "US export controls: Containing China or fragmenting the world economy? - CGTN",
+        "url": "https://news.google.com/rss/articles/CBMixAFBVV95cUxONm5DVmNQNEpzMW9ZX3BQYkQzRjNfb2JHZVc3NTRad2lLRjZacTlaTHBjZjZ3c0RzY0c2Ulg4OWxLR2ZVeWU2WUdEeHpteFdWV1Z3UFlzallSSTFVckFmMWVFSTVDUWhzX1FUcHRYVVpOVHQ1TnNHWlB6Y0xESURVNmdGa0RRb2E5UjlaOXRPSjB0eTJEWlIzRXRFemJfWC1qUmJkMmpDcG93YlV1bEN3bUJZajVSMGRsTC1XTzVWcll4Wlhf?oc=5",
+        "published_date": "2026-12-24"
+      }
+    },
+    {
+      "id": "5D",
+      "direction": "down",
+      "row": 5,
+      "col": 1,
+      "answer": "CRABS",
+      "clue": "Millions of red crustaceans inhabiting an Indian Ocean island",
+      "topic": "other",
+      "source": {
+        "title": "I'm spending Christmas Day on Christmas Island with 100 million crabs",
+        "url": "https://www.bbc.co.uk/news/articles/c96228krg7leo?at_medium=RSS&at_campaign=rss",
+        "published_date": "2026-12-24"
+      }
+    },
+    {
+      "id": "6A",
+      "direction": "across",
+      "row": 7,
+      "col": 3,
+      "answer": "TRUCE",
+      "clue": "Extended six-month bilateral agreement between Washington and Beijing",
+      "topic": "current_affairs",
+      "source": {
+        "title": "U.S. and China agree to extend their trade truce for 6 months - NPR",
+        "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE9sNU9QYTdpSU9GUzNlejZjdnBUTk5ETlRYakVWZHZRZjJWZXdyZ0w2ak1GeC05ai1vMF9MMVJSQTJ3NW9TUVlkU1JCbG5VMTRGLWVTaXZWWXBDNFBfLUplZy1ZZ0h1aWt4a0ZyWG1lWlpqdnE5UE1vcDh0NG9XQQ?oc=5",
+        "published_date": "2026-12-24"
+      }
+    },
+    {
+      "id": "7A",
+      "direction": "across",
+      "row": 9,
+      "col": 1,
+      "answer": "SMART",
+      "clue": "AI-powered wearable items facing a Dutch retail ban over privacy",
+      "topic": "other",
+      "source": {
+        "title": "Sale of Meta smart glasses banned in Netherlands",
+        "url": "https://www.bbc.co.uk/news/articles/cqdrrd642v36o?at_medium=RSS&at_campaign=rss",
+        "published_date": "2026-12-24"
+      }
+    }
+  ],
+  "plays": [
+    {
+      "persona": "sports_fan",
+      "attempts": [
+        {
+          "word": "3D",
+          "guess": "LATHAM"
+        },
+        {
+          "word": "4A",
+          "guess": "QUIZ"
+        },
+        {
+          "word": "1A",
+          "guess": "HOTEL"
+        },
+        {
+          "word": "2D",
+          "guess": "CLINT"
+        },
+        {
+          "word": "5A",
+          "guess": "TARIFFSS"
+        },
+        {
+          "word": "5D",
+          "guess": "CRABS"
+        },
+        {
+          "word": "6A",
+          "guess": ""
+        },
+        {
+          "word": "7A",
+          "guess": "SMART"
+        },
+        {
+          "word": "5A",
+          "guess": "CUSTOMS"
+        },
+        {
+          "word": "1A",
+          "guess": ""
+        }
+      ],
+      "gave_up": false,
+      "words_solved": 4
+    },
+    {
+      "persona": "entertainment_fan",
+      "attempts": [
+        {
+          "word": "1A",
+          "guess": "MISSION"
+        },
+        {
+          "word": "2D",
+          "guess": "EASTWOOD"
+        },
+        {
+          "word": "3D",
+          "guess": ""
+        },
+        {
+          "word": "4A",
+          "guess": ""
+        }
+      ],
+      "gave_up": true,
+      "words_solved": 0
+    },
+    {
+      "persona": "current_affairs_fan",
+      "attempts": [
+        {
+          "word": "5A",
+          "guess": "CONTROLS"
+        },
+        {
+          "word": "6A",
+          "guess": "TRUCE"
+        },
+        {
+          "word": "1A",
+          "guess": "HOUSE"
+        },
+        {
+          "word": "2D",
+          "guess": "CLINT"
+        },
+        {
+          "word": "3D",
+          "guess": ""
+        },
+        {
+          "word": "4A",
+          "guess": "QUIZ"
+        },
+        {
+          "word": "5D",
+          "guess": "CRABS"
+        },
+        {
+          "word": "7A",
+          "guess": "PINS"
+        },
+        {
+          "word": "1A",
+          "guess": "CYPRUS"
+        }
+      ],
+      "gave_up": false,
+      "words_solved": 5
+    }
+  ],
+  "metadata": {
+    "round_label": "round-2",
+    "word_count": 8,
+    "creator_model": "gemini-3.5-flash-lite",
+    "policy_version": 1,
+    "policy_frozen": false,
+    "policy_hash": "d052421ffda5ab55",
+    "news_article_count": 24,
+    "news_topic_counts": {
+      "sports": 3,
+      "entertainment": 7,
+      "current_affairs": 7,
+      "other": 7
+    },
+    "candidate_stats": {
+      "raw_generated": 16,
+      "verified_pool_size": 14,
+      "verified_by_topic": {
+        "sports": 4,
+        "entertainment": 4,
+        "current_affairs": 2,
+        "other": 4
+      },
+      "rejected_counts": {
+        "answer_not_in_article": 1,
+        "duplicate_answer": 1
+      },
+      "clues_refined": 8
+    },
+    "grid_stats": {
+      "intersection_count": 7,
+      "cross_topic_intersections": 5,
+      "topic_counts": {
+        "sports": 2,
+        "entertainment": 2,
+        "current_affairs": 2,
+        "other": 2
+      },
+      "csp_score": 169.5,
+      "csp_nodes_explored": 15048,
+      "csp_pass_used": "relaxed_intersections",
+      "bounding_box": [
+        0,
+        0,
+        8,
+        7
+      ],
+      "seed": 3412009192
+    },
+    "word_audit": {
+      "1A": {
+        "number": 1,
+        "length": 5,
+        "source_headline": "Clint Eastwood: The Man with No Name who became a giant of American cinema",
+        "evidence_quote": "He passed away peacefully at his ranch in Carmel, California",
+        "difficulty": 3.0,
+        "clue_style": "definition",
+        "is_obscure_proper_noun": false
+      },
+      "2D": {
+        "number": 2,
+        "length": 5,
+        "source_headline": "Clint Eastwood: The Man with No Name who became a giant of American cinema",
+        "evidence_quote": "Clint Eastwood: The Man with No Name who became a giant of American cinema",
+        "difficulty": 3.0,
+        "clue_style": "definition",
+        "is_obscure_proper_noun": false
+      },
+      "3D": {
+        "number": 3,
+        "length": 7,
+        "source_headline": "The 2026 sports time capsule: 20 stories we want to remember",
+        "evidence_quote": "The ball Ben Stokes used to dismiss Zak Foulkes After a year feat",
+        "difficulty": 3.0,
+        "clue_style": "definition",
+        "is_obscure_proper_noun": false
+      },
+      "4A": {
+        "number": 4,
+        "length": 4,
+        "source_headline": "Weekly sports quiz: When were Man Utd last bottom at Christmas?",
+        "evidence_quote": "It may be Christmas Eve, but there's still time to tackle this week's quiz.",
+        "difficulty": 3.0,
+        "clue_style": "definition",
+        "is_obscure_proper_noun": false
+      },
+      "5A": {
+        "number": 5,
+        "length": 8,
+        "source_headline": "US export controls: Containing China or fragmenting the world economy?",
+        "evidence_quote": "US export controls: Containing China or fragmenting the world economy?",
+        "difficulty": 3.5,
+        "clue_style": "definition",
+        "is_obscure_proper_noun": false
+      },
+      "5D": {
+        "number": 5,
+        "length": 5,
+        "source_headline": "I'm spending Christmas Day on Christmas Island with 100 million crabs",
+        "evidence_quote": "I'm spending Christmas Day on Christmas Island with 100 million crabs",
+        "difficulty": 3.0,
+        "clue_style": "definition",
+        "is_obscure_proper_noun": false
+      },
+      "6A": {
+        "number": 6,
+        "length": 5,
+        "source_headline": "U.S. and China agree to extend their trade truce for 6 months",
+        "evidence_quote": "U.S. and China agree to extend their trade truce for 6 months",
+        "difficulty": 3.5,
+        "clue_style": "definition",
+        "is_obscure_proper_noun": false
+      },
+      "7A": {
+        "number": 7,
+        "length": 5,
+        "source_headline": "Sale of Meta smart glasses banned in Netherlands",
+        "evidence_quote": "Sale of Meta smart glasses banned in Netherlands",
+        "difficulty": 3.0,
+        "clue_style": "definition",
+        "is_obscure_proper_noun": false
+      }
+    },
+    "masked_grid": [
+      "_____####",
+      "###_##_##",
+      "#____#_##",
+      "###_##_##",
+      "________#",
+      "_#####_##",
+      "_#_____##",
+      "_#####_##",
+      "_____####"
+    ],
+    "ascii_grid": "R A N C H # # # #\n# # # L # # F # #\n# Q U I Z # O # #\n# # # N # # U # #\nC O N T R O L S #\nR # # # # # K # #\nA # T R U C E # #\nB # # # # # S # #\nS M A R T # # # #",
+    "play_diagnostics": {
+      "sports_fan": {
+        "persona": "sports_fan",
+        "display_name": "Sports Fan",
+        "words_solved": 4,
+        "total_words": 8,
+        "in_target_band": false,
+        "gave_up": false,
+        "miss_limit": 3,
+        "solved_ids": [
+          "2D",
+          "4A",
+          "5D",
+          "7A"
+        ],
+        "failed_ids": [
+          "1A",
+          "3D",
+          "5A",
+          "6A"
+        ],
+        "total_misses": 6,
+        "max_consecutive_misses_reached": 2,
+        "passes_used": 2,
+        "crossing_assisted_solves": 2,
+        "topic_breakdown": {
+          "sports": {
+            "solved": 1,
+            "total": 2
+          },
+          "entertainment": {
+            "solved": 1,
+            "total": 2
+          },
+          "current_affairs": {
+            "solved": 0,
+            "total": 2
+          },
+          "other": {
+            "solved": 2,
+            "total": 2
+          }
+        },
+        "attempts": [
+          {
+            "pass_number": 1,
+            "word": "3D",
+            "direction": "down",
+            "topic": "sports",
+            "in_allowed_topic": true,
+            "pattern_shown": "_______",
+            "known_letters_count": 0,
+            "guess": "LATHAM",
+            "correct": false,
+            "consecutive_misses_after": 1,
+            "confidence": 0.8
+          },
+          {
+            "pass_number": 1,
+            "word": "4A",
+            "direction": "across",
+            "topic": "sports",
+            "in_allowed_topic": true,
+            "pattern_shown": "____",
+            "known_letters_count": 0,
+            "guess": "QUIZ",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.95
+          },
+          {
+            "pass_number": 1,
+            "word": "1A",
+            "direction": "across",
+            "topic": "entertainment",
+            "in_allowed_topic": false,
+            "pattern_shown": "_____",
+            "known_letters_count": 0,
+            "guess": "HOTEL",
+            "correct": false,
+            "consecutive_misses_after": 1,
+            "confidence": 0.5
+          },
+          {
+            "pass_number": 1,
+            "word": "2D",
+            "direction": "down",
+            "topic": "entertainment",
+            "in_allowed_topic": false,
+            "pattern_shown": "__I__",
+            "known_letters_count": 1,
+            "guess": "CLINT",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.99
+          },
+          {
+            "pass_number": 1,
+            "word": "5A",
+            "direction": "across",
+            "topic": "current_affairs",
+            "in_allowed_topic": false,
+            "pattern_shown": "___T____",
+            "known_letters_count": 1,
+            "guess": "TARIFFSS",
+            "correct": false,
+            "consecutive_misses_after": 1,
+            "confidence": 0.8
+          },
+          {
+            "pass_number": 1,
+            "word": "5D",
+            "direction": "down",
+            "topic": "other",
+            "in_allowed_topic": false,
+            "pattern_shown": "_____",
+            "known_letters_count": 0,
+            "guess": "CRABS",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.9
+          },
+          {
+            "pass_number": 1,
+            "word": "6A",
+            "direction": "across",
+            "topic": "current_affairs",
+            "in_allowed_topic": false,
+            "pattern_shown": "_____",
+            "known_letters_count": 0,
+            "guess": "",
+            "correct": false,
+            "consecutive_misses_after": 1,
+            "confidence": 0.0
+          },
+          {
+            "pass_number": 1,
+            "word": "7A",
+            "direction": "across",
+            "topic": "other",
+            "in_allowed_topic": false,
+            "pattern_shown": "S____",
+            "known_letters_count": 1,
+            "guess": "SMART",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.85
+          },
+          {
+            "pass_number": 2,
+            "word": "5A",
+            "direction": "across",
+            "topic": "current_affairs",
+            "in_allowed_topic": false,
+            "pattern_shown": "C__T____",
+            "known_letters_count": 2,
+            "guess": "CUSTOMS",
+            "correct": false,
+            "consecutive_misses_after": 1,
+            "confidence": 0.95
+          },
+          {
+            "pass_number": 2,
+            "word": "1A",
+            "direction": "across",
+            "topic": "entertainment",
+            "in_allowed_topic": false,
+            "pattern_shown": "___C_",
+            "known_letters_count": 1,
+            "guess": "",
+            "correct": false,
+            "consecutive_misses_after": 2,
+            "confidence": 0.0
+          }
+        ]
+      },
+      "entertainment_fan": {
+        "persona": "entertainment_fan",
+        "display_name": "Entertainment Fan",
+        "words_solved": 0,
+        "total_words": 8,
+        "in_target_band": false,
+        "gave_up": true,
+        "miss_limit": 4,
+        "solved_ids": [],
+        "failed_ids": [
+          "1A",
+          "2D",
+          "3D",
+          "4A",
+          "5A",
+          "5D",
+          "6A",
+          "7A"
+        ],
+        "total_misses": 4,
+        "max_consecutive_misses_reached": 4,
+        "passes_used": 1,
+        "crossing_assisted_solves": 0,
+        "topic_breakdown": {
+          "sports": {
+            "solved": 0,
+            "total": 2
+          },
+          "entertainment": {
+            "solved": 0,
+            "total": 2
+          },
+          "current_affairs": {
+            "solved": 0,
+            "total": 2
+          },
+          "other": {
+            "solved": 0,
+            "total": 2
+          }
+        },
+        "attempts": [
+          {
+            "pass_number": 1,
+            "word": "1A",
+            "direction": "across",
+            "topic": "entertainment",
+            "in_allowed_topic": true,
+            "pattern_shown": "_____",
+            "known_letters_count": 0,
+            "guess": "MISSION",
+            "correct": false,
+            "consecutive_misses_after": 1,
+            "confidence": 0.8
+          },
+          {
+            "pass_number": 1,
+            "word": "2D",
+            "direction": "down",
+            "topic": "entertainment",
+            "in_allowed_topic": true,
+            "pattern_shown": "_____",
+            "known_letters_count": 0,
+            "guess": "EASTWOOD",
+            "correct": false,
+            "consecutive_misses_after": 2,
+            "confidence": 0.99
+          },
+          {
+            "pass_number": 1,
+            "word": "3D",
+            "direction": "down",
+            "topic": "sports",
+            "in_allowed_topic": false,
+            "pattern_shown": "_______",
+            "known_letters_count": 0,
+            "guess": "",
+            "correct": false,
+            "consecutive_misses_after": 3,
+            "confidence": 0.0
+          },
+          {
+            "pass_number": 1,
+            "word": "4A",
+            "direction": "across",
+            "topic": "sports",
+            "in_allowed_topic": false,
+            "pattern_shown": "____",
+            "known_letters_count": 0,
+            "guess": "",
+            "correct": false,
+            "consecutive_misses_after": 4,
+            "confidence": 0.0
+          }
+        ]
+      },
+      "current_affairs_fan": {
+        "persona": "current_affairs_fan",
+        "display_name": "Current Affairs Fan",
+        "words_solved": 5,
+        "total_words": 8,
+        "in_target_band": true,
+        "gave_up": false,
+        "miss_limit": 6,
+        "solved_ids": [
+          "2D",
+          "4A",
+          "5A",
+          "5D",
+          "6A"
+        ],
+        "failed_ids": [
+          "1A",
+          "3D",
+          "7A"
+        ],
+        "total_misses": 4,
+        "max_consecutive_misses_reached": 2,
+        "passes_used": 2,
+        "crossing_assisted_solves": 3,
+        "topic_breakdown": {
+          "sports": {
+            "solved": 1,
+            "total": 2
+          },
+          "entertainment": {
+            "solved": 1,
+            "total": 2
+          },
+          "current_affairs": {
+            "solved": 2,
+            "total": 2
+          },
+          "other": {
+            "solved": 1,
+            "total": 2
+          }
+        },
+        "attempts": [
+          {
+            "pass_number": 1,
+            "word": "5A",
+            "direction": "across",
+            "topic": "current_affairs",
+            "in_allowed_topic": true,
+            "pattern_shown": "________",
+            "known_letters_count": 0,
+            "guess": "CONTROLS",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 1.0
+          },
+          {
+            "pass_number": 1,
+            "word": "6A",
+            "direction": "across",
+            "topic": "current_affairs",
+            "in_allowed_topic": true,
+            "pattern_shown": "_____",
+            "known_letters_count": 0,
+            "guess": "TRUCE",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 1.0
+          },
+          {
+            "pass_number": 1,
+            "word": "1A",
+            "direction": "across",
+            "topic": "entertainment",
+            "in_allowed_topic": false,
+            "pattern_shown": "_____",
+            "known_letters_count": 0,
+            "guess": "HOUSE",
+            "correct": false,
+            "consecutive_misses_after": 1,
+            "confidence": 0.8
+          },
+          {
+            "pass_number": 1,
+            "word": "2D",
+            "direction": "down",
+            "topic": "entertainment",
+            "in_allowed_topic": false,
+            "pattern_shown": "____T",
+            "known_letters_count": 1,
+            "guess": "CLINT",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 1.0
+          },
+          {
+            "pass_number": 1,
+            "word": "3D",
+            "direction": "down",
+            "topic": "sports",
+            "in_allowed_topic": false,
+            "pattern_shown": "___L_E_",
+            "known_letters_count": 2,
+            "guess": "",
+            "correct": false,
+            "consecutive_misses_after": 1,
+            "confidence": 0.0
+          },
+          {
+            "pass_number": 1,
+            "word": "4A",
+            "direction": "across",
+            "topic": "sports",
+            "in_allowed_topic": false,
+            "pattern_shown": "__I_",
+            "known_letters_count": 1,
+            "guess": "QUIZ",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.95
+          },
+          {
+            "pass_number": 1,
+            "word": "5D",
+            "direction": "down",
+            "topic": "other",
+            "in_allowed_topic": false,
+            "pattern_shown": "C____",
+            "known_letters_count": 1,
+            "guess": "CRABS",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.99
+          },
+          {
+            "pass_number": 1,
+            "word": "7A",
+            "direction": "across",
+            "topic": "other",
+            "in_allowed_topic": false,
+            "pattern_shown": "S____",
+            "known_letters_count": 1,
+            "guess": "PINS",
+            "correct": false,
+            "consecutive_misses_after": 1,
+            "confidence": 0.4
+          },
+          {
+            "pass_number": 2,
+            "word": "1A",
+            "direction": "across",
+            "topic": "entertainment",
+            "in_allowed_topic": false,
+            "pattern_shown": "___C_",
+            "known_letters_count": 1,
+            "guess": "CYPRUS",
+            "correct": false,
+            "consecutive_misses_after": 2,
+            "confidence": 0.8
+          }
+        ]
+      }
+    },
+    "round_metrics": {
+      "target_band": [
+        5,
+        6
+      ],
+      "scores": {
+        "sports_fan": 4,
+        "entertainment_fan": 0,
+        "current_affairs_fan": 5
+      },
+      "avg_score": 3.0,
+      "score_spread": 5,
+      "personas_in_band": 1,
+      "all_in_band": false,
+      "total_band_error": 6,
+      "puzzle_topic_counts": {
+        "sports": 2,
+        "entertainment": 2,
+        "current_affairs": 2,
+        "other": 2
+      },
+      "intersections": 7,
+      "cross_topic_intersections": 5,
+      "topic_solve_rates": {
+        "sports": 0.333,
+        "entertainment": 0.333,
+        "current_affairs": 0.333,
+        "other": 0.5
+      },
+      "per_persona": {
+        "sports_fan": {
+          "words_solved": 4,
+          "total_words": 8,
+          "in_target_band": false,
+          "band_error": 1,
+          "signed_delta_from_band": -1,
+          "miss_limit": 3,
+          "gave_up": false,
+          "total_misses": 6,
+          "max_consecutive_misses_reached": 2,
+          "crossing_assisted_solves": 2,
+          "topic_breakdown": {
+            "sports": {
+              "solved": 1,
+              "total": 2
+            },
+            "entertainment": {
+              "solved": 1,
+              "total": 2
+            },
+            "current_affairs": {
+              "solved": 0,
+              "total": 2
+            },
+            "other": {
+              "solved": 2,
+              "total": 2
+            }
+          },
+          "in_topic_rate": 0.5,
+          "other_topic_rate": 1.0,
+          "out_of_topic_rate": 0.25
+        },
+        "entertainment_fan": {
+          "words_solved": 0,
+          "total_words": 8,
+          "in_target_band": false,
+          "band_error": 5,
+          "signed_delta_from_band": -5,
+          "miss_limit": 4,
+          "gave_up": true,
+          "total_misses": 4,
+          "max_consecutive_misses_reached": 4,
+          "crossing_assisted_solves": 0,
+          "topic_breakdown": {
+            "sports": {
+              "solved": 0,
+              "total": 2
+            },
+            "entertainment": {
+              "solved": 0,
+              "total": 2
+            },
+            "current_affairs": {
+              "solved": 0,
+              "total": 2
+            },
+            "other": {
+              "solved": 0,
+              "total": 2
+            }
+          },
+          "in_topic_rate": 0.0,
+          "other_topic_rate": 0.0,
+          "out_of_topic_rate": 0.0
+        },
+        "current_affairs_fan": {
+          "words_solved": 5,
+          "total_words": 8,
+          "in_target_band": true,
+          "band_error": 0,
+          "signed_delta_from_band": 0,
+          "miss_limit": 6,
+          "gave_up": false,
+          "total_misses": 4,
+          "max_consecutive_misses_reached": 2,
+          "crossing_assisted_solves": 3,
+          "topic_breakdown": {
+            "sports": {
+              "solved": 1,
+              "total": 2
+            },
+            "entertainment": {
+              "solved": 1,
+              "total": 2
+            },
+            "current_affairs": {
+              "solved": 2,
+              "total": 2
+            },
+            "other": {
+              "solved": 1,
+              "total": 2
+            }
+          },
+          "in_topic_rate": 1.0,
+          "other_topic_rate": 0.5,
+          "out_of_topic_rate": 0.5
+        }
+      }
+    },
+    "generated_at_utc": "2026-12-31T16:33:54.727202+00:00"
+  }
+}

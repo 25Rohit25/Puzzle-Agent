@@ -1,0 +1,44 @@
+{
+  "policy_version": 3,
+  "round_created": 3,
+  "frozen": false,
+  "topic_quotas": {
+    "sports": 2,
+    "entertainment": 2,
+    "current_affairs": 2,
+    "other": 2
+  },
+  "difficulty_by_topic": {
+    "sports": 2.5,
+    "entertainment": 2.75,
+    "current_affairs": 3.25,
+    "other": 2.75
+  },
+  "clue_scaffolding_by_topic": {
+    "sports": 0.75,
+    "entertainment": 0.65,
+    "current_affairs": 0.5,
+    "other": 0.75
+  },
+  "target_word_length_min": 4,
+  "target_word_length_max": 8,
+  "min_intersections": 7,
+  "prefer_cross_topic_bridges": true,
+  "max_obscure_proper_nouns": 2,
+  "allow_common_concepts_from_news": true,
+  "candidate_pool_size": 40,
+  "clue_style_notes": "Slightly tighten entertainment clue phrasing to prevent over-solving by non-home fans.",
+  "topic_guidance": {
+    "sports": "Prefer extremely well-known global sports stars and mainstream terminology.",
+    "entertainment": "Prefers slightly more nuanced references within blockbuster titles and cultural icons.",
+    "current_affairs": "Prefer broad diplomatic concepts and widely covered global news items.",
+    "other": "Prefer everyday common science, technology, or nature topics."
+  },
+  "banned_clue_patterns": [
+    "meta-references like 'mentioned in paragraph 2' or 'in the article'",
+    "answer substrings or direct morphological variants of the answer",
+    "cryptic anagrams or unflagged pun clues",
+    "obscure last names of athletes without major global name recognition",
+    "niche geographic properties or local estate names"
+  ]
+}

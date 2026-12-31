@@ -1,0 +1,999 @@
+{
+  "puzzle_id": "round-5",
+  "news_date": "2026-12-27",
+  "grid": [
+    "#T#KNICKS",
+    "#O#O#####",
+    "#W#L#PUMP",
+    "#N#K#A###",
+    "#STATION#",
+    "###T#N###",
+    "ZARA#T###",
+    "#####E###",
+    "#CAMEROON"
+  ],
+  "words": [
+    {
+      "id": "1D",
+      "direction": "down",
+      "row": 1,
+      "col": 2,
+      "answer": "TOWNS",
+      "clue": "Big Apple center securing an extension",
+      "topic": "sports",
+      "source": {
+        "title": "Knicks sign Karl-Anthony Towns to 4-year contract extension - NBA.com",
+        "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTFBMWjhydTlrX01ZbGdYTDl4eG9RSldiM1pLdzhTSEdUdTZSYkNwMXU0T3RzcC1fSWVYSEtkUm5IZTRsQ2kyV1VDWU0tNzc3RzNqdWpHWUt0d0JJN0tyaEE2N2hmX05LbzFo?oc=5",
+        "published_date": "2026-12-27"
+      }
+    },
+    {
+      "id": "2A",
+      "direction": "across",
+      "row": 1,
+      "col": 4,
+      "answer": "KNICKS",
+      "clue": "Big Apple franchise tying down a star player",
+      "topic": "sports",
+      "source": {
+        "title": "Knicks sign Karl-Anthony Towns to 4-year contract extension - NBA.com",
+        "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTFBMWjhydTlrX01ZbGdYTDl4eG9RSldiM1pLdzhTSEdUdTZSYkNwMXU0T3RzcC1fSWVYSEtkUm5IZTRsQ2kyV1VDWU0tNzc3RzNqdWpHWUt0d0JJN0tyaEE2N2hmX05LbzFo?oc=5",
+        "published_date": "2026-12-27"
+      }
+    },
+    {
+      "id": "2D",
+      "direction": "down",
+      "row": 1,
+      "col": 4,
+      "answer": "KOLKATA",
+      "clue": "West Bengal capital tied to recent cinematic controversy",
+      "topic": "current_affairs",
+      "source": {
+        "title": "Scene cut from Bollywood blockbuster after protests from Hindu nationalists",
+        "url": "https://www.theguardian.com/film/2026/dec/27/scene-cut-bollywood-shah-rukh-khan-king-protests-hindu-nationalists",
+        "published_date": "2026-12-27"
+      }
+    },
+    {
+      "id": "3A",
+      "direction": "across",
+      "row": 3,
+      "col": 6,
+      "answer": "PUMP",
+      "clue": "Orbital facility machinery needing repair",
+      "topic": "other",
+      "source": {
+        "title": "Astronauts complete six-hour spacewalk to fix faulty pump on ISS",
+        "url": "https://www.bbc.co.uk/news/videos/cmx22pryr93yo?at_medium=RSS&at_campaign=rss",
+        "published_date": "2026-12-27"
+      }
+    },
+    {
+      "id": "3D",
+      "direction": "down",
+      "row": 3,
+      "col": 6,
+      "answer": "PAINTER",
+      "clue": "Theodore Major's profession",
+      "topic": "entertainment",
+      "source": {
+        "title": "\u2018I\u2019d rather go to prison than let anyone buy my art\u2019: the stubborn genius of Theodore Major, England\u2019s forgotten master",
+        "url": "https://www.theguardian.com/artanddesign/2026/dec/27/theodore-major-revival-wigan-forgotten-english-master",
+        "published_date": "2026-12-27"
+      }
+    },
+    {
+      "id": "4A",
+      "direction": "across",
+      "row": 5,
+      "col": 2,
+      "answer": "STATION",
+      "clue": "International orbiting laboratory context",
+      "topic": "other",
+      "source": {
+        "title": "Astronauts complete six-hour spacewalk to fix faulty pump on ISS",
+        "url": "https://www.bbc.co.uk/news/videos/cmx22pryr93yo?at_medium=RSS&at_campaign=rss",
+        "published_date": "2026-12-27"
+      }
+    },
+    {
+      "id": "5A",
+      "direction": "across",
+      "row": 7,
+      "col": 1,
+      "answer": "ZARA",
+      "clue": "Artist behind Midnight Sun: Girls Trip",
+      "topic": "entertainment",
+      "source": {
+        "title": "Deluxe albums are keeping us hooked - for better or worse",
+        "url": "https://www.bbc.co.uk/news/articles/cwkgrr57p8l2o?at_medium=RSS&at_campaign=rss",
+        "published_date": "2026-12-27"
+      }
+    },
+    {
+      "id": "6A",
+      "direction": "across",
+      "row": 9,
+      "col": 2,
+      "answer": "CAMEROON",
+      "clue": "Nation where a tragic stadium crush occurred at a concert",
+      "topic": "current_affairs",
+      "source": {
+        "title": "At least 21 die in Cameroon stadium crush before show by French rapper Tiakola",
+        "url": "https://www.theguardian.com/world/2026/dec/27/stadium-crush-tiakola-french-rapper-cameroon",
+        "published_date": "2026-12-27"
+      }
+    }
+  ],
+  "plays": [
+    {
+      "persona": "sports_fan",
+      "attempts": [
+        {
+          "word": "1D",
+          "guess": "TOWNS"
+        },
+        {
+          "word": "2A",
+          "guess": "KNICKS"
+        },
+        {
+          "word": "2D",
+          "guess": "KOLKATA"
+        },
+        {
+          "word": "3A",
+          "guess": "ARMS"
+        },
+        {
+          "word": "3D",
+          "guess": "PAINTER"
+        },
+        {
+          "word": "4A",
+          "guess": "SPACEIS"
+        },
+        {
+          "word": "5A",
+          "guess": "CARDI"
+        },
+        {
+          "word": "6A",
+          "guess": "INDONESIA"
+        }
+      ],
+      "gave_up": true,
+      "words_solved": 4
+    },
+    {
+      "persona": "entertainment_fan",
+      "attempts": [
+        {
+          "word": "3D",
+          "guess": "PAINTER"
+        },
+        {
+          "word": "5A",
+          "guess": "SZA"
+        },
+        {
+          "word": "1D",
+          "guess": "MANET"
+        },
+        {
+          "word": "2A",
+          "guess": "METS"
+        },
+        {
+          "word": "2D",
+          "guess": "KOLKATA"
+        },
+        {
+          "word": "3A",
+          "guess": "PARTS"
+        },
+        {
+          "word": "4A",
+          "guess": "SPACEIS"
+        },
+        {
+          "word": "6A",
+          "guess": "INDONESIA"
+        },
+        {
+          "word": "5A",
+          "guess": "SZA"
+        }
+      ],
+      "gave_up": true,
+      "words_solved": 2
+    },
+    {
+      "persona": "current_affairs_fan",
+      "attempts": [
+        {
+          "word": "2D",
+          "guess": "KOLKATA"
+        },
+        {
+          "word": "6A",
+          "guess": "CAMEROON"
+        },
+        {
+          "word": "1D",
+          "guess": "MIDTOWN"
+        },
+        {
+          "word": "2A",
+          "guess": "KNICKS"
+        },
+        {
+          "word": "3A",
+          "guess": "ARMS"
+        },
+        {
+          "word": "3D",
+          "guess": "PAINTER"
+        },
+        {
+          "word": "4A",
+          "guess": "SPACELAB"
+        },
+        {
+          "word": "5A",
+          "guess": "CARDI"
+        },
+        {
+          "word": "3A",
+          "guess": "PUMP"
+        }
+      ],
+      "gave_up": false,
+      "words_solved": 5
+    }
+  ],
+  "metadata": {
+    "round_label": "round-5",
+    "word_count": 8,
+    "creator_model": "gemini-3.5-flash-lite",
+    "policy_version": 4,
+    "policy_frozen": false,
+    "policy_hash": "13ef0391e778e5e4",
+    "news_article_count": 28,
+    "news_topic_counts": {
+      "sports": 7,
+      "entertainment": 7,
+      "current_affairs": 7,
+      "other": 7
+    },
+    "candidate_stats": {
+      "raw_generated": 53,
+      "verified_pool_size": 25,
+      "verified_by_topic": {
+        "sports": 5,
+        "entertainment": 8,
+        "current_affairs": 7,
+        "other": 5
+      },
+      "rejected_counts": {
+        "answer_not_in_article": 3,
+        "duplicate_answer": 25
+      },
+      "clues_refined": 8
+    },
+    "grid_stats": {
+      "intersection_count": 7,
+      "cross_topic_intersections": 7,
+      "topic_counts": {
+        "sports": 2,
+        "entertainment": 2,
+        "current_affairs": 2,
+        "other": 2
+      },
+      "csp_score": 184.5,
+      "csp_nodes_explored": 7140,
+      "csp_pass_used": "strict_policy",
+      "bounding_box": [
+        0,
+        0,
+        8,
+        8
+      ],
+      "seed": 4252566591
+    },
+    "word_audit": {
+      "1D": {
+        "number": 1,
+        "length": 5,
+        "source_headline": "Knicks sign Karl-Anthony Towns to 4-year contract extension",
+        "evidence_quote": "Knicks sign Karl-Anthony Towns to 4-year contract extension",
+        "difficulty": 2.5,
+        "clue_style": "definition",
+        "is_obscure_proper_noun": false
+      },
+      "2A": {
+        "number": 2,
+        "length": 6,
+        "source_headline": "Knicks sign Karl-Anthony Towns to 4-year contract extension",
+        "evidence_quote": "Knicks sign Karl-Anthony Towns to 4-year contract extension",
+        "difficulty": 2.5,
+        "clue_style": "definition",
+        "is_obscure_proper_noun": false
+      },
+      "2D": {
+        "number": 2,
+        "length": 7,
+        "source_headline": "Scene cut from Bollywood blockbuster after protests from Hindu nationalists",
+        "evidence_quote": "In Kolkata \u2013 the capital of the state of West Bengal, where the goddess is especially revered",
+        "difficulty": 3.5,
+        "clue_style": "definition",
+        "is_obscure_proper_noun": false
+      },
+      "3A": {
+        "number": 3,
+        "length": 4,
+        "source_headline": "Astronauts complete six-hour spacewalk to fix faulty pump on ISS",
+        "evidence_quote": "Anil Menon and Joshua Kutryk spent several hours trying to fix a faulty pump",
+        "difficulty": 3.0,
+        "clue_style": "definition",
+        "is_obscure_proper_noun": false
+      },
+      "3D": {
+        "number": 3,
+        "length": 7,
+        "source_headline": "\u2018I\u2019d rather go to prison than let anyone buy my art\u2019: the stubborn genius of Theodore Major, England\u2019s forgotten master",
+        "evidence_quote": "Heaps encountered a work by a little-known painter from the north of England.",
+        "difficulty": 3.25,
+        "clue_style": "definition",
+        "is_obscure_proper_noun": false
+      },
+      "4A": {
+        "number": 4,
+        "length": 7,
+        "source_headline": "Astronauts complete six-hour spacewalk to fix faulty pump on ISS",
+        "evidence_quote": "Anil Menon and Joshua Kutryk spent several hours trying to fix a faulty pump on the International Space Station.",
+        "difficulty": 3.0,
+        "clue_style": "definition",
+        "is_obscure_proper_noun": false
+      },
+      "5A": {
+        "number": 5,
+        "length": 4,
+        "source_headline": "Deluxe albums are keeping us hooked - for better or worse",
+        "evidence_quote": "Zara Larsson dropped Midnight Sun: Girls Trip, while the GTA 6 album added a mammoth",
+        "difficulty": 3.25,
+        "clue_style": "definition",
+        "is_obscure_proper_noun": false
+      },
+      "6A": {
+        "number": 6,
+        "length": 8,
+        "source_headline": "At least 21 die in Cameroon stadium crush before show by French rapper Tiakola",
+        "evidence_quote": "At least 21 people have been killed and 31 others injured in a crush at a stadium in Cameroon",
+        "difficulty": 3.5,
+        "clue_style": "definition",
+        "is_obscure_proper_noun": false
+      }
+    },
+    "masked_grid": [
+      "#_#______",
+      "#_#_#####",
+      "#_#_#____",
+      "#_#_#_###",
+      "#_______#",
+      "###_#_###",
+      "____#_###",
+      "#####_###",
+      "#________"
+    ],
+    "ascii_grid": "# T # K N I C K S\n# O # O # # # # #\n# W # L # P U M P\n# N # K # A # # #\n# S T A T I O N #\n# # # T # N # # #\nZ A R A # T # # #\n# # # # # E # # #\n# C A M E R O O N",
+    "play_diagnostics": {
+      "sports_fan": {
+        "persona": "sports_fan",
+        "display_name": "Sports Fan",
+        "words_solved": 4,
+        "total_words": 8,
+        "in_target_band": false,
+        "gave_up": true,
+        "miss_limit": 3,
+        "solved_ids": [
+          "1D",
+          "2A",
+          "2D",
+          "3D"
+        ],
+        "failed_ids": [
+          "3A",
+          "4A",
+          "5A",
+          "6A"
+        ],
+        "total_misses": 4,
+        "max_consecutive_misses_reached": 3,
+        "passes_used": 1,
+        "crossing_assisted_solves": 1,
+        "topic_breakdown": {
+          "sports": {
+            "solved": 2,
+            "total": 2
+          },
+          "entertainment": {
+            "solved": 1,
+            "total": 2
+          },
+          "current_affairs": {
+            "solved": 1,
+            "total": 2
+          },
+          "other": {
+            "solved": 0,
+            "total": 2
+          }
+        },
+        "attempts": [
+          {
+            "pass_number": 1,
+            "word": "1D",
+            "direction": "down",
+            "topic": "sports",
+            "in_allowed_topic": true,
+            "pattern_shown": "_____",
+            "known_letters_count": 0,
+            "guess": "TOWNS",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.95
+          },
+          {
+            "pass_number": 1,
+            "word": "2A",
+            "direction": "across",
+            "topic": "sports",
+            "in_allowed_topic": true,
+            "pattern_shown": "______",
+            "known_letters_count": 0,
+            "guess": "KNICKS",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.99
+          },
+          {
+            "pass_number": 1,
+            "word": "2D",
+            "direction": "down",
+            "topic": "current_affairs",
+            "in_allowed_topic": false,
+            "pattern_shown": "K______",
+            "known_letters_count": 1,
+            "guess": "KOLKATA",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 1.0
+          },
+          {
+            "pass_number": 1,
+            "word": "3A",
+            "direction": "across",
+            "topic": "other",
+            "in_allowed_topic": false,
+            "pattern_shown": "____",
+            "known_letters_count": 0,
+            "guess": "ARMS",
+            "correct": false,
+            "consecutive_misses_after": 1,
+            "confidence": 0.8
+          },
+          {
+            "pass_number": 1,
+            "word": "3D",
+            "direction": "down",
+            "topic": "entertainment",
+            "in_allowed_topic": false,
+            "pattern_shown": "_______",
+            "known_letters_count": 0,
+            "guess": "PAINTER",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.8
+          },
+          {
+            "pass_number": 1,
+            "word": "4A",
+            "direction": "across",
+            "topic": "other",
+            "in_allowed_topic": false,
+            "pattern_shown": "S_A_I__",
+            "known_letters_count": 3,
+            "guess": "SPACEIS",
+            "correct": false,
+            "consecutive_misses_after": 1,
+            "confidence": 0.5
+          },
+          {
+            "pass_number": 1,
+            "word": "5A",
+            "direction": "across",
+            "topic": "entertainment",
+            "in_allowed_topic": false,
+            "pattern_shown": "___A",
+            "known_letters_count": 1,
+            "guess": "CARDI",
+            "correct": false,
+            "consecutive_misses_after": 2,
+            "confidence": 0.9
+          },
+          {
+            "pass_number": 1,
+            "word": "6A",
+            "direction": "across",
+            "topic": "current_affairs",
+            "in_allowed_topic": false,
+            "pattern_shown": "____R___",
+            "known_letters_count": 1,
+            "guess": "INDONESIA",
+            "correct": false,
+            "consecutive_misses_after": 3,
+            "confidence": 0.85
+          }
+        ]
+      },
+      "entertainment_fan": {
+        "persona": "entertainment_fan",
+        "display_name": "Entertainment Fan",
+        "words_solved": 2,
+        "total_words": 8,
+        "in_target_band": false,
+        "gave_up": true,
+        "miss_limit": 4,
+        "solved_ids": [
+          "2D",
+          "3D"
+        ],
+        "failed_ids": [
+          "1D",
+          "2A",
+          "3A",
+          "4A",
+          "5A",
+          "6A"
+        ],
+        "total_misses": 7,
+        "max_consecutive_misses_reached": 4,
+        "passes_used": 2,
+        "crossing_assisted_solves": 0,
+        "topic_breakdown": {
+          "sports": {
+            "solved": 0,
+            "total": 2
+          },
+          "entertainment": {
+            "solved": 1,
+            "total": 2
+          },
+          "current_affairs": {
+            "solved": 1,
+            "total": 2
+          },
+          "other": {
+            "solved": 0,
+            "total": 2
+          }
+        },
+        "attempts": [
+          {
+            "pass_number": 1,
+            "word": "3D",
+            "direction": "down",
+            "topic": "entertainment",
+            "in_allowed_topic": true,
+            "pattern_shown": "_______",
+            "known_letters_count": 0,
+            "guess": "PAINTER",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.95
+          },
+          {
+            "pass_number": 1,
+            "word": "5A",
+            "direction": "across",
+            "topic": "entertainment",
+            "in_allowed_topic": true,
+            "pattern_shown": "____",
+            "known_letters_count": 0,
+            "guess": "SZA",
+            "correct": false,
+            "consecutive_misses_after": 1,
+            "confidence": 0.3
+          },
+          {
+            "pass_number": 1,
+            "word": "1D",
+            "direction": "down",
+            "topic": "sports",
+            "in_allowed_topic": false,
+            "pattern_shown": "_____",
+            "known_letters_count": 0,
+            "guess": "MANET",
+            "correct": false,
+            "consecutive_misses_after": 2,
+            "confidence": 0.8
+          },
+          {
+            "pass_number": 1,
+            "word": "2A",
+            "direction": "across",
+            "topic": "sports",
+            "in_allowed_topic": false,
+            "pattern_shown": "______",
+            "known_letters_count": 0,
+            "guess": "METS",
+            "correct": false,
+            "consecutive_misses_after": 3,
+            "confidence": 0.6
+          },
+          {
+            "pass_number": 1,
+            "word": "2D",
+            "direction": "down",
+            "topic": "current_affairs",
+            "in_allowed_topic": false,
+            "pattern_shown": "_______",
+            "known_letters_count": 0,
+            "guess": "KOLKATA",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.95
+          },
+          {
+            "pass_number": 1,
+            "word": "3A",
+            "direction": "across",
+            "topic": "other",
+            "in_allowed_topic": false,
+            "pattern_shown": "P___",
+            "known_letters_count": 1,
+            "guess": "PARTS",
+            "correct": false,
+            "consecutive_misses_after": 1,
+            "confidence": 0.8
+          },
+          {
+            "pass_number": 1,
+            "word": "4A",
+            "direction": "across",
+            "topic": "other",
+            "in_allowed_topic": false,
+            "pattern_shown": "__A_I__",
+            "known_letters_count": 2,
+            "guess": "SPACEIS",
+            "correct": false,
+            "consecutive_misses_after": 2,
+            "confidence": 0.85
+          },
+          {
+            "pass_number": 1,
+            "word": "6A",
+            "direction": "across",
+            "topic": "current_affairs",
+            "in_allowed_topic": false,
+            "pattern_shown": "____R___",
+            "known_letters_count": 1,
+            "guess": "INDONESIA",
+            "correct": false,
+            "consecutive_misses_after": 3,
+            "confidence": 0.8
+          },
+          {
+            "pass_number": 2,
+            "word": "5A",
+            "direction": "across",
+            "topic": "entertainment",
+            "in_allowed_topic": true,
+            "pattern_shown": "___A",
+            "known_letters_count": 1,
+            "guess": "SZA",
+            "correct": false,
+            "consecutive_misses_after": 4,
+            "confidence": 0.8
+          }
+        ]
+      },
+      "current_affairs_fan": {
+        "persona": "current_affairs_fan",
+        "display_name": "Current Affairs Fan",
+        "words_solved": 5,
+        "total_words": 8,
+        "in_target_band": true,
+        "gave_up": false,
+        "miss_limit": 6,
+        "solved_ids": [
+          "2A",
+          "2D",
+          "3A",
+          "3D",
+          "6A"
+        ],
+        "failed_ids": [
+          "1D",
+          "4A",
+          "5A"
+        ],
+        "total_misses": 4,
+        "max_consecutive_misses_reached": 2,
+        "passes_used": 2,
+        "crossing_assisted_solves": 3,
+        "topic_breakdown": {
+          "sports": {
+            "solved": 1,
+            "total": 2
+          },
+          "entertainment": {
+            "solved": 1,
+            "total": 2
+          },
+          "current_affairs": {
+            "solved": 2,
+            "total": 2
+          },
+          "other": {
+            "solved": 1,
+            "total": 2
+          }
+        },
+        "attempts": [
+          {
+            "pass_number": 1,
+            "word": "2D",
+            "direction": "down",
+            "topic": "current_affairs",
+            "in_allowed_topic": true,
+            "pattern_shown": "_______",
+            "known_letters_count": 0,
+            "guess": "KOLKATA",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.99
+          },
+          {
+            "pass_number": 1,
+            "word": "6A",
+            "direction": "across",
+            "topic": "current_affairs",
+            "in_allowed_topic": true,
+            "pattern_shown": "________",
+            "known_letters_count": 0,
+            "guess": "CAMEROON",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 1.0
+          },
+          {
+            "pass_number": 1,
+            "word": "1D",
+            "direction": "down",
+            "topic": "sports",
+            "in_allowed_topic": false,
+            "pattern_shown": "_____",
+            "known_letters_count": 0,
+            "guess": "MIDTOWN",
+            "correct": false,
+            "consecutive_misses_after": 1,
+            "confidence": 0.5
+          },
+          {
+            "pass_number": 1,
+            "word": "2A",
+            "direction": "across",
+            "topic": "sports",
+            "in_allowed_topic": false,
+            "pattern_shown": "K_____",
+            "known_letters_count": 1,
+            "guess": "KNICKS",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.95
+          },
+          {
+            "pass_number": 1,
+            "word": "3A",
+            "direction": "across",
+            "topic": "other",
+            "in_allowed_topic": false,
+            "pattern_shown": "____",
+            "known_letters_count": 0,
+            "guess": "ARMS",
+            "correct": false,
+            "consecutive_misses_after": 1,
+            "confidence": 0.8
+          },
+          {
+            "pass_number": 1,
+            "word": "3D",
+            "direction": "down",
+            "topic": "entertainment",
+            "in_allowed_topic": false,
+            "pattern_shown": "______R",
+            "known_letters_count": 1,
+            "guess": "PAINTER",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.85
+          },
+          {
+            "pass_number": 1,
+            "word": "4A",
+            "direction": "across",
+            "topic": "other",
+            "in_allowed_topic": false,
+            "pattern_shown": "__A_I__",
+            "known_letters_count": 2,
+            "guess": "SPACELAB",
+            "correct": false,
+            "consecutive_misses_after": 1,
+            "confidence": 0.85
+          },
+          {
+            "pass_number": 1,
+            "word": "5A",
+            "direction": "across",
+            "topic": "entertainment",
+            "in_allowed_topic": false,
+            "pattern_shown": "___A",
+            "known_letters_count": 1,
+            "guess": "CARDI",
+            "correct": false,
+            "consecutive_misses_after": 2,
+            "confidence": 0.85
+          },
+          {
+            "pass_number": 2,
+            "word": "3A",
+            "direction": "across",
+            "topic": "other",
+            "in_allowed_topic": false,
+            "pattern_shown": "P___",
+            "known_letters_count": 1,
+            "guess": "PUMP",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.8
+          }
+        ]
+      }
+    },
+    "round_metrics": {
+      "target_band": [
+        5,
+        6
+      ],
+      "scores": {
+        "sports_fan": 4,
+        "entertainment_fan": 2,
+        "current_affairs_fan": 5
+      },
+      "avg_score": 3.667,
+      "score_spread": 3,
+      "personas_in_band": 1,
+      "all_in_band": false,
+      "total_band_error": 4,
+      "puzzle_topic_counts": {
+        "sports": 2,
+        "entertainment": 2,
+        "current_affairs": 2,
+        "other": 2
+      },
+      "intersections": 7,
+      "cross_topic_intersections": 7,
+      "topic_solve_rates": {
+        "sports": 0.5,
+        "entertainment": 0.5,
+        "current_affairs": 0.667,
+        "other": 0.167
+      },
+      "per_persona": {
+        "sports_fan": {
+          "words_solved": 4,
+          "total_words": 8,
+          "in_target_band": false,
+          "band_error": 1,
+          "signed_delta_from_band": -1,
+          "miss_limit": 3,
+          "gave_up": true,
+          "total_misses": 4,
+          "max_consecutive_misses_reached": 3,
+          "crossing_assisted_solves": 1,
+          "topic_breakdown": {
+            "sports": {
+              "solved": 2,
+              "total": 2
+            },
+            "entertainment": {
+              "solved": 1,
+              "total": 2
+            },
+            "current_affairs": {
+              "solved": 1,
+              "total": 2
+            },
+            "other": {
+              "solved": 0,
+              "total": 2
+            }
+          },
+          "in_topic_rate": 1.0,
+          "other_topic_rate": 0.0,
+          "out_of_topic_rate": 0.5
+        },
+        "entertainment_fan": {
+          "words_solved": 2,
+          "total_words": 8,
+          "in_target_band": false,
+          "band_error": 3,
+          "signed_delta_from_band": -3,
+          "miss_limit": 4,
+          "gave_up": true,
+          "total_misses": 7,
+          "max_consecutive_misses_reached": 4,
+          "crossing_assisted_solves": 0,
+          "topic_breakdown": {
+            "sports": {
+              "solved": 0,
+              "total": 2
+            },
+            "entertainment": {
+              "solved": 1,
+              "total": 2
+            },
+            "current_affairs": {
+              "solved": 1,
+              "total": 2
+            },
+            "other": {
+              "solved": 0,
+              "total": 2
+            }
+          },
+          "in_topic_rate": 0.5,
+          "other_topic_rate": 0.0,
+          "out_of_topic_rate": 0.25
+        },
+        "current_affairs_fan": {
+          "words_solved": 5,
+          "total_words": 8,
+          "in_target_band": true,
+          "band_error": 0,
+          "signed_delta_from_band": 0,
+          "miss_limit": 6,
+          "gave_up": false,
+          "total_misses": 4,
+          "max_consecutive_misses_reached": 2,
+          "crossing_assisted_solves": 3,
+          "topic_breakdown": {
+            "sports": {
+              "solved": 1,
+              "total": 2
+            },
+            "entertainment": {
+              "solved": 1,
+              "total": 2
+            },
+            "current_affairs": {
+              "solved": 2,
+              "total": 2
+            },
+            "other": {
+              "solved": 1,
+              "total": 2
+            }
+          },
+          "in_topic_rate": 1.0,
+          "other_topic_rate": 0.5,
+          "out_of_topic_rate": 0.5
+        }
+      }
+    },
+    "generated_at_utc": "2026-12-31T16:42:37.980381+00:00"
+  }
+}

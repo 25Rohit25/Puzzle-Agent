@@ -1,0 +1,497 @@
+"""Closed-loop Optimizer / Critic that updates state/creator_policy.json with bounded diffs."""
+
+from __future__ import annotations
+
+import json
+import logging
+import os
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Callable
+
+from pydantic import BaseModel, Field
+
+from config import (
+    IMPROVEMENT_LOG_PATH,
+    OPTIMIZER_MODEL,
+    OPTIMIZER_THINKING_LEVEL,
+    PERSONA_ORDER,
+    PERSONAS,
+    POLICY_MUTATION_BOUNDS,
+    POLICY_PATH,
+    STATE_DIR,
+    TARGET_BAND,
+    TOPICS,
+    WORD_COUNT,
+    CreatorPolicy,
+    Topic,
+    ensure_runtime_dirs,
+    get_gemini_client,
+)
+from creator_agent import policy_sha256
+from player_agent import PersonaPlayResult
+
+logger = logging.getLogger(__name__)
+
+
+class OptimizerProposal(BaseModel):
+    """Structured reflection & bounded delta proposal emitted by gemini-helium."""
+
+    diagnosis: str = Field(
+        description="Concise evidence-backed diagnosis of why each persona scored above, in, or below [5, 6]."
+    )
+    strategy_rationale: str = Field(
+        description="Explanation of why these specific bounded policy edits move all three personas into [5, 6]."
+    )
+    should_hold: bool = Field(
+        default=False,
+        description="Set True if all 3 personas are already in [5, 6] and policy should stay largely stable.",
+    )
+    difficulty_deltas: dict[Topic, float] = Field(
+        default_factory=lambda: {t: 0.0 for t in TOPICS},
+        description="Bounded delta per topic in [-0.75, +0.75]. Negative = easier, positive = harder.",
+    )
+    scaffolding_deltas: dict[Topic, float] = Field(
+        default_factory=lambda: {t: 0.0 for t in TOPICS},
+        description="Bounded delta per topic in [-0.25, +0.25]. Positive = richer contextual signposting.",
+    )
+    quota_deltas: dict[Topic, int] = Field(
+        default_factory=lambda: {t: 0 for t in TOPICS},
+        description="Optional integer delta per topic in {-1, 0, +1}; solver balances sum to 8.",
+    )
+    obscure_nouns_delta: int = Field(default=0, ge=-1, le=1)
+    length_min_delta: int = Field(default=0, ge=-1, le=1)
+    length_max_delta: int = Field(default=0, ge=-1, le=1)
+    min_intersections_delta: int = Field(default=0, ge=-1, le=1)
+    prefer_cross_topic_bridges: bool | None = None
+    clue_style_notes: str | None = Field(default=None, max_length=600)
+    topic_guidance_updates: dict[Topic, str] = Field(default_factory=dict)
+    add_banned_patterns: list[str] = Field(default_factory=list, max_length=3)
+
+
+ProposerFn = Callable[[str], OptimizerProposal]
+
+
+def _band_error(score: int) -> int:
+    lo, hi = TARGET_BAND
+    if score < lo:
+        return lo - score
+    if score > hi:
+        return score - hi
+    return 0
+
+
+def compute_round_metrics(
+    puzzle: dict[str, Any],
+    persona_results: dict[str, PersonaPlayResult],
+) -> dict[str, Any]:
+    """Compute exact quantitative metrics for the closed-loop optimizer and logs."""
+    per_persona: dict[str, dict[str, Any]] = {}
+    scores: list[int] = []
+    total_band_error = 0
+    personas_in_band = 0
+
+    agg_topic: dict[str, dict[str, int]] = {t: {"solved": 0, "total": 0} for t in TOPICS}
+
+    for pname in PERSONA_ORDER:
+        res = persona_results[pname]
+        score = int(res.solved_count)
+        scores.append(score)
+        err = _band_error(score)
+        total_band_error += err
+        if err == 0:
+            personas_in_band += 1
+
+        in_topic_s = in_topic_t = 0
+        out_topic_s = out_topic_t = 0
+        other_s = other_t = 0
+        for topic in TOPICS:
+            tb = res.topic_breakdown.get(topic, {"solved": 0, "total": 0})
+            s_cnt, t_cnt = int(tb["solved"]), int(tb["total"])
+            agg_topic[topic]["solved"] += s_cnt
+            agg_topic[topic]["total"] += t_cnt
+            if topic == "other":
+                other_s += s_cnt
+                other_t += t_cnt
+            elif topic in PERSONAS[pname].allowed_topics:
+                in_topic_s += s_cnt
+                in_topic_t += t_cnt
+            else:
+                out_topic_s += s_cnt
+                out_topic_t += t_cnt
+
+        per_persona[pname] = {
+            "solved_count": score,
+            "total_words": int(res.total_words),
+            "in_target_band": err == 0,
+            "band_error": err,
+            "signed_delta_from_band": (score - TARGET_BAND[0]) if score < TARGET_BAND[0] else ((score - TARGET_BAND[1]) if score > TARGET_BAND[1] else 0),
+            "total_misses": int(res.total_misses),
+            "max_consecutive_misses_reached": int(res.max_consecutive_misses_reached),
+            "stopped_early": bool(res.stopped_early),
+            "stop_reason": res.stop_reason,
+            "crossing_assisted_solves": int(res.crossing_assisted_solves),
+            "topic_breakdown": res.topic_breakdown,
+            "in_topic_rate": round(in_topic_s / in_topic_t, 3) if in_topic_t else None,
+            "other_topic_rate": round(other_s / other_t, 3) if other_t else None,
+            "out_of_topic_rate": round(out_topic_s / out_topic_t, 3) if out_topic_t else None,
+        }
+
+    topic_solve_rates = {
+        t: round(agg_topic[t]["solved"] / agg_topic[t]["total"], 3) if agg_topic[t]["total"] else None
+        for t in TOPICS
+    }
+    puzzle_topic_counts = {
+        t: sum(1 for e in puzzle["entries"] if e["topic"] == t) for t in TOPICS
+    }
+
+    return {
+        "target_band": list(TARGET_BAND),
+        "scores": {pname: persona_results[pname].solved_count for pname in PERSONA_ORDER},
+        "avg_score": round(sum(scores) / len(scores), 3),
+        "score_spread": max(scores) - min(scores),
+        "personas_in_band": personas_in_band,
+        "all_in_band": personas_in_band == len(PERSONA_ORDER),
+        "total_band_error": total_band_error,
+        "puzzle_topic_counts": puzzle_topic_counts,
+        "intersections": int(puzzle.get("metadata", {}).get("grid_stats", {}).get("intersection_count", 0)),
+        "cross_topic_intersections": int(puzzle.get("metadata", {}).get("grid_stats", {}).get("cross_topic_intersections", 0)),
+        "topic_solve_rates": topic_solve_rates,
+        "per_persona": per_persona,
+    }
+
+
+def _clamp(value: float, lo: float, hi: float) -> float:
+    return max(lo, min(hi, value))
+
+
+def _apply_bounded_quotas(
+    current: dict[Topic, int],
+    deltas: dict[Topic, int],
+) -> dict[Topic, int]:
+    """Apply integer topic-quota shifts clamped to +/-1 per topic while preserving sum == 8."""
+    lo_q = int(POLICY_MUTATION_BOUNDS["min_quota_per_topic"])
+    hi_q = int(POLICY_MUTATION_BOUNDS["max_quota_per_topic"])
+    step = int(POLICY_MUTATION_BOUNDS["max_quota_delta"])
+
+    allowed_lo: dict[Topic, int] = {}
+    allowed_hi: dict[Topic, int] = {}
+    proposed: dict[Topic, int] = {}
+
+    for t in TOPICS:
+        base = int(current[t])
+        d = int(_clamp(deltas.get(t, 0), -step, step))
+        allowed_lo[t] = max(lo_q, base - step)
+        allowed_hi[t] = min(hi_q, base + step)
+        proposed[t] = int(_clamp(base + d, allowed_lo[t], allowed_hi[t]))
+
+    # Re-balance deterministically within +/-1 bounds so sum == WORD_COUNT always holds.
+    while sum(proposed.values()) > WORD_COUNT:
+        # Prefer trimming topics that were increased first, then largest quota.
+        candidates = [t for t in TOPICS if proposed[t] > allowed_lo[t]]
+        if not candidates:
+            return dict(current)
+        candidates.sort(key=lambda t: (proposed[t] - current[t], proposed[t]), reverse=True)
+        proposed[candidates[0]] -= 1
+
+    while sum(proposed.values()) < WORD_COUNT:
+        candidates = [t for t in TOPICS if proposed[t] < allowed_hi[t]]
+        if not candidates:
+            return dict(current)
+        candidates.sort(key=lambda t: (current[t] - proposed[t], -proposed[t]), reverse=True)
+        proposed[candidates[0]] += 1
+
+    return proposed
+
+
+def apply_bounded_proposal(
+    current: CreatorPolicy,
+    proposal: OptimizerProposal,
+    *,
+    next_round_number: int,
+) -> CreatorPolicy:
+    """Apply an LLM OptimizerProposal deterministically under strict safety clamps."""
+    if current.frozen:
+        raise RuntimeError("Cannot mutate a frozen CreatorPolicy.")
+
+    updated = current.model_dump()
+    updated["policy_version"] = current.policy_version + 1
+    updated["round_created"] = next_round_number
+
+    if proposal.should_hold:
+        return CreatorPolicy.model_validate(updated)
+
+    max_diff_d = float(POLICY_MUTATION_BOUNDS["max_difficulty_delta"])
+    min_diff = float(POLICY_MUTATION_BOUNDS["min_difficulty"])
+    max_diff = float(POLICY_MUTATION_BOUNDS["max_difficulty"])
+    max_scaf_d = float(POLICY_MUTATION_BOUNDS["max_scaffolding_delta"])
+    min_scaf = float(POLICY_MUTATION_BOUNDS["min_scaffolding"])
+    max_scaf = float(POLICY_MUTATION_BOUNDS["max_scaffolding"])
+
+    for t in TOPICS:
+        d_delta = _clamp(float(proposal.difficulty_deltas.get(t, 0.0)), -max_diff_d, max_diff_d)
+        updated["difficulty_by_topic"][t] = round(
+            _clamp(current.difficulty_by_topic[t] + d_delta, min_diff, max_diff), 2
+        )
+        s_delta = _clamp(float(proposal.scaffolding_deltas.get(t, 0.0)), -max_scaf_d, max_scaf_d)
+        updated["clue_scaffolding_by_topic"][t] = round(
+            _clamp(current.clue_scaffolding_by_topic[t] + s_delta, min_scaf, max_scaf), 2
+        )
+
+    updated["topic_quotas"] = _apply_bounded_quotas(current.topic_quotas, proposal.quota_deltas)
+
+    obs_delta = int(_clamp(proposal.obscure_nouns_delta, -1, 1))
+    updated["max_obscure_proper_nouns"] = int(
+        _clamp(
+            current.max_obscure_proper_nouns + obs_delta,
+            POLICY_MUTATION_BOUNDS["min_obscure_nouns"],
+            POLICY_MUTATION_BOUNDS["max_obscure_nouns"],
+        )
+    )
+
+    new_min_len = int(_clamp(current.target_word_length_min + int(_clamp(proposal.length_min_delta, -1, 1)), 3, 5))
+    new_max_len = int(_clamp(current.target_word_length_max + int(_clamp(proposal.length_max_delta, -1, 1)), 5, 9))
+    if new_min_len > new_max_len:
+        new_min_len = current.target_word_length_min
+        new_max_len = current.target_word_length_max
+    updated["target_word_length_min"] = new_min_len
+    updated["target_word_length_max"] = new_max_len
+
+    inter_delta = int(_clamp(proposal.min_intersections_delta, -1, 1))
+    updated["min_intersections"] = int(
+        _clamp(
+            current.min_intersections + inter_delta,
+            POLICY_MUTATION_BOUNDS["min_intersections"],
+            POLICY_MUTATION_BOUNDS["max_intersections"],
+        )
+    )
+
+    if proposal.prefer_cross_topic_bridges is not None:
+        updated["prefer_cross_topic_bridges"] = bool(proposal.prefer_cross_topic_bridges)
+
+    if proposal.clue_style_notes and proposal.clue_style_notes.strip():
+        updated["clue_style_notes"] = proposal.clue_style_notes.strip()[:600]
+
+    for t in TOPICS:
+        upd_text = proposal.topic_guidance_updates.get(t)
+        if upd_text and upd_text.strip():
+            updated["topic_guidance"][t] = upd_text.strip()[:280]
+
+    existing_banned = list(current.banned_clue_patterns)
+    for item in proposal.add_banned_patterns:
+        clean = item.strip()
+        if clean and clean.lower() not in {x.lower() for x in existing_banned}:
+            existing_banned.append(clean[:160])
+    updated["banned_clue_patterns"] = existing_banned[:12]
+
+    return CreatorPolicy.model_validate(updated)
+
+
+def compute_policy_diff(
+    before: CreatorPolicy,
+    after: CreatorPolicy,
+    *,
+    ignore_metadata: bool = True,
+) -> list[dict[str, Any]]:
+    """Compute exact flat field-level diff between two CreatorPolicy snapshots."""
+    skip = {"policy_version", "round_created"} if ignore_metadata else set()
+    diffs: list[dict[str, Any]] = []
+
+    def _walk(prefix: str, left: Any, right: Any) -> None:
+        if isinstance(left, dict) and isinstance(right, dict):
+            for key in sorted(set(left) | set(right)):
+                path = f"{prefix}.{key}" if prefix else str(key)
+                if path in skip:
+                    continue
+                _walk(path, left.get(key), right.get(key))
+        elif left != right:
+            diffs.append({"path": prefix, "before": left, "after": right})
+
+    _walk("", before.model_dump(), after.model_dump())
+    return diffs
+
+
+def _build_optimizer_prompt(
+    round_number: int,
+    policy: CreatorPolicy,
+    metrics: dict[str, Any],
+    puzzle: dict[str, Any],
+    persona_results: dict[str, PersonaPlayResult],
+    prior_log: list[dict[str, Any]],
+) -> str:
+    # Summarize failed and solved clues for diagnostic precision.
+    clue_outcomes: list[str] = []
+    for entry in puzzle["entries"]:
+        eid = entry["id"]
+        status_by_persona = []
+        for pname in PERSONA_ORDER:
+            res = persona_results[pname]
+            solved = eid in res.solved_ids
+            status_by_persona.append(f"{pname}={'OK' if solved else 'MISS'}")
+        clue_outcomes.append(
+            f"  - {eid} | topic={entry['topic']} | len={entry['length']} | "
+            f"diff={entry['difficulty']} | obscure={entry.get('is_obscure_proper_noun', False)} | "
+            f"answer={entry['answer']} | {' '.join(status_by_persona)}\n"
+            f"    clue: {entry['clue']}"
+        )
+
+    history_summary = []
+    for rec in prior_log[-3:]:
+        history_summary.append(
+            f"  Round {rec['round_number']}: scores={rec['metrics']['scores']} "
+            f"band_err={rec['metrics']['total_band_error']} diffs={rec['diff_count']}"
+        )
+    history_block = "\n".join(history_summary) if history_summary else "  (None yet — Round 1)"
+
+    return (
+        "You are the closed-loop Critic / Optimizer for a Self-Improving Crossword Creator.\n"
+        f"You are analyzing TRAINING ROUND {round_number} of 5.\n"
+        f"TARGET: EVERY persona (sports_fan, entertainment_fan, current_affairs_fan) must solve "
+        f"EXACTLY {TARGET_BAND[0]} or {TARGET_BAND[1]} out of {WORD_COUNT} words.\n\n"
+        "IMPORTANT: The Player Agent is FIXED and NEVER changes. It is topic-gated: each persona "
+        "only reads today's news for its own home topic and must solve other topics + 'other' "
+        "from clue phrasing, general knowledge, and crossing letters.\n\n"
+        "=== BOUNDED MUTATION LIMITS (HARD-CLAMPED IN PYTHON) ===\n"
+        "- difficulty_deltas[topic] in [-0.75, +0.75] (negative = easier, positive = harder)\n"
+        "- scaffolding_deltas[topic] in [-0.25, +0.25] (positive = clearer everyday signposts)\n"
+        "- quota_deltas[topic] in {-1, 0, +1} (balanced to sum to 8)\n"
+        "- obscure_nouns_delta, length_min_delta, length_max_delta, min_intersections_delta in {-1, 0, +1}\n"
+        "- If ALL 3 personas already solved 5 or 6, set should_hold=True (or make tiny stabilizing tweaks).\n\n"
+        "=== STRATEGY HEURISTICS ===\n"
+        "- Scores < 5 (too hard / stopped out early on miss streak): lower difficulty and raise "
+        "scaffolding on the missed topics (especially 'other' and cross-topics), lower "
+        "max_obscure_proper_nouns, and boost cross-topic bridges / min_intersections.\n"
+        "- Scores > 6 (too easy): raise difficulty and slightly lower scaffolding on over-solved "
+        "topics (especially 'other' or the persona's home topic), keeping clues fair and grounded.\n"
+        "- Asymmetry (e.g., sports_fan=7 while entertainment_fan=3): adjust per-topic difficulty/"
+        "scaffolding/quotas selectively instead of moving everything uniformly!\n\n"
+        "=== PRIOR ROUNDS ===\n"
+        f"{history_block}\n\n"
+        "=== CURRENT CREATOR POLICY (JSON) ===\n"
+        f"{policy.model_dump_json(indent=2)}\n\n"
+        "=== CURRENT ROUND METRICS ===\n"
+        f"{json.dumps(metrics, indent=2)}\n\n"
+        "=== CLUE-LEVEL OUTCOMES ===\n"
+        + "\n".join(clue_outcomes)
+    )
+
+
+def _create_gemini_proposer(client=None) -> ProposerFn:
+    from google.genai import types
+
+    genai_client = client if client is not None else get_gemini_client()
+    thinking_cfg = types.ThinkingConfig(thinking_level=OPTIMIZER_THINKING_LEVEL)
+
+    def _propose(prompt: str) -> OptimizerProposal:
+        response = genai_client.models.generate_content(
+            model=OPTIMIZER_MODEL,
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                response_mime_type="application/json",
+                response_schema=OptimizerProposal,
+                thinking_config=thinking_cfg,
+            ),
+        )
+        if response.parsed is not None and isinstance(response.parsed, OptimizerProposal):
+            return response.parsed
+        return OptimizerProposal.model_validate_json(response.text)
+
+    return _propose
+
+
+def _atomic_write_json(path: Path, payload: Any) -> None:
+    ensure_runtime_dirs()
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    os.replace(tmp, path)
+
+
+def save_policy_snapshot(policy: CreatorPolicy, round_number: int) -> Path:
+    """Save state/policy_round_{N}.json and update live state/creator_policy.json."""
+    ensure_runtime_dirs()
+    snapshot_path = STATE_DIR / f"policy_round_{round_number}.json"
+    _atomic_write_json(snapshot_path, policy.model_dump())
+    _atomic_write_json(POLICY_PATH, policy.model_dump())
+    return snapshot_path
+
+
+def load_policy(path: Path = POLICY_PATH) -> CreatorPolicy:
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    return CreatorPolicy.model_validate(raw)
+
+
+def freeze_policy(policy: CreatorPolicy) -> tuple[CreatorPolicy, str]:
+    """Freeze learned policy before running unseen final evaluation days."""
+    frozen = policy.model_copy(update={"frozen": True})
+    _atomic_write_json(POLICY_PATH, frozen.model_dump())
+    return frozen, policy_sha256(frozen)
+
+
+def load_improvement_log() -> list[dict[str, Any]]:
+    if not IMPROVEMENT_LOG_PATH.exists():
+        return []
+    return json.loads(IMPROVEMENT_LOG_PATH.read_text(encoding="utf-8"))
+
+
+def save_improvement_log(entries: list[dict[str, Any]]) -> Path:
+    _atomic_write_json(IMPROVEMENT_LOG_PATH, entries)
+    return IMPROVEMENT_LOG_PATH
+
+
+def optimize_after_round(
+    round_number: int,
+    current_policy: CreatorPolicy,
+    puzzle: dict[str, Any],
+    persona_results: dict[str, PersonaPlayResult],
+    *,
+    prior_log: list[dict[str, Any]] | None = None,
+    proposer_fn: ProposerFn | None = None,
+    client=None,
+) -> tuple[CreatorPolicy, dict[str, Any]]:
+    """Reflect on one training round, emit bounded policy update, and build log record."""
+    if current_policy.frozen:
+        raise RuntimeError("Optimizer refused to run on a frozen policy.")
+
+    log_history = prior_log if prior_log is not None else load_improvement_log()
+    metrics = compute_round_metrics(puzzle, persona_results)
+    proposer = proposer_fn if proposer_fn is not None else _create_gemini_proposer(client=client)
+
+    prompt = _build_optimizer_prompt(
+        round_number=round_number,
+        policy=current_policy,
+        metrics=metrics,
+        puzzle=puzzle,
+        persona_results=persona_results,
+        prior_log=log_history,
+    )
+    proposal = proposer(prompt)
+    new_policy = apply_bounded_proposal(
+        current_policy,
+        proposal,
+        next_round_number=round_number,
+    )
+    diff = compute_policy_diff(current_policy, new_policy, ignore_metadata=True)
+    save_policy_snapshot(new_policy, round_number)
+
+    log_entry: dict[str, Any] = {
+        "round_number": round_number,
+        "puzzle_id": puzzle["puzzle_id"],
+        "date": puzzle["date"],
+        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+        "optimizer_model": OPTIMIZER_MODEL,
+        "policy_version_before": current_policy.policy_version,
+        "policy_version_after": new_policy.policy_version,
+        "policy_hash_before": policy_sha256(current_policy),
+        "policy_hash_after": policy_sha256(new_policy),
+        "metrics": metrics,
+        "should_hold": proposal.should_hold,
+        "diagnosis": proposal.diagnosis,
+        "reasoning": proposal.strategy_rationale,
+        "raw_proposal": proposal.model_dump(),
+        "policy_diff": diff,
+        "diff_count": len(diff),
+    }
+    updated_log = [*log_history, log_entry]
+    save_improvement_log(updated_log)
+
+    return new_policy, log_entry

@@ -1,13 +1,8 @@
 """Self-Improving Creator Agent driven by state/creator_policy.json.
 
-Pipeline:
-1. Extract a rich pool of grounded candidate words + clues from ONE day's real news
-   using gemini-helium with structured Pydantic output.
-2. Deterministically verify every candidate against that day's cached articles
-   (URL existence, topic match, answer grounding, quote grounding, no clue leak).
-3. Solve the 9x9, 8-word connected layout using pure deterministic Python CSP (grid_builder.py).
-4. Optionally refine clues on the exact 8 chosen words to calibrate difficulty/scaffolding
-   per CreatorPolicy, falling back to Stage 1 verified clues if any constraint fails.
+Emits the exact official check_puzzle.py schema:
+  puzzle_id, news_date, grid (9 strings of 9 chars), words (8 dicts with 1-indexed
+  row/col, IDs like "1D"/"3A", source={title, url, published_date}), plays ([]).
 """
 
 from __future__ import annotations
@@ -21,17 +16,14 @@ from typing import Any, Callable
 
 from pydantic import BaseModel, Field
 
-from check_puzzle import is_answer_grounded_in_article, is_evidence_grounded_in_article
 from config import (
     CREATOR_MODEL,
     CREATOR_THINKING_LEVEL,
-    GRID_SIZE,
     MAX_WORD_LENGTH,
     MIN_WORD_LENGTH,
     TOPICS,
     WORD_COUNT,
     CreatorPolicy,
-    Topic,
     get_gemini_client,
 )
 from grid_builder import (
@@ -46,6 +38,7 @@ from news_fetcher import DailyNewsBundle, NewsArticle
 logger = logging.getLogger(__name__)
 
 _ALPHA_RE = re.compile(r"^[A-Z]+$")
+_WS_RE = re.compile(r"\s+")
 
 
 class RawCandidate(BaseModel):
@@ -62,7 +55,10 @@ class RawCandidate(BaseModel):
         )
     )
     clue: str = Field(
-        description="Fair crossword clue grounded in the cited article; MUST NOT contain the answer word."
+        description=(
+            "Fair crossword clue grounded in the cited article; the answer letters MUST NOT "
+            "appear consecutively inside the clue once punctuation and spaces are removed."
+        )
     )
     evidence_quote: str = Field(
         description="Exact short verbatim quote (8-25 words) copied from the cited article supporting the clue."
@@ -100,10 +96,60 @@ def policy_sha256(policy: CreatorPolicy) -> str:
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:16]
 
 
+def clue_contains_answer(answer: str, clue: str) -> bool:
+    """Exact official check_puzzle.py anti-leak check (strips all non-letters from clue)."""
+    return answer.lower() in re.sub(r"[^a-z]", "", clue.lower())
+
+
+def _normalize_text(text: str) -> str:
+    return _WS_RE.sub(" ", text.lower()).strip()
+
+
+def _normalize_alnum(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "", text.lower())
+
+
+def is_answer_grounded_in_article(answer: str, article: NewsArticle) -> bool:
+    """Verify an uppercase crossword answer appears strictly in the cited daily news article."""
+    ans_lower = answer.lower()
+    haystack = " ".join((article.title, article.headline, article.full_text)).lower()
+    if re.search(rf"\b{re.escape(ans_lower)}\b", haystack):
+        return True
+    if len(ans_lower) >= 4:
+        for token in re.findall(r"[a-zA-Z0-9'-]+", haystack):
+            if _normalize_alnum(token) == ans_lower:
+                return True
+    return False
+
+
+def is_evidence_grounded_in_article(evidence_quote: str, article: NewsArticle) -> bool:
+    """Verify evidence quote matches the article text after whitespace normalization."""
+    quote = _normalize_text(evidence_quote)
+    if len(quote) < 8:
+        return False
+    haystack = _normalize_text(" ".join((article.title, article.headline, article.full_text)))
+    if quote in haystack:
+        return True
+    quote_words = re.findall(r"[a-z0-9]+", quote)
+    hay_words = re.findall(r"[a-z0-9]+", haystack)
+    if len(quote_words) >= 4 and len(hay_words) >= len(quote_words):
+        hay_joined = " ".join(hay_words)
+        window_size = max(3, min(5, len(quote_words)))
+        hits = sum(
+            1
+            for i in range(len(quote_words) - window_size + 1)
+            if " ".join(quote_words[i : i + window_size]) in hay_joined
+        )
+        return hits >= 1
+    return False
+
+
 def _format_news_packet(daily_news: DailyNewsBundle) -> tuple[str, dict[int, NewsArticle]]:
     article_map: dict[int, NewsArticle] = {}
     blocks: list[str] = []
-    for idx, art in enumerate(daily_news.articles, start=1):
+    # Only include articles whose published_date strictly equals daily_news.date.
+    exact_articles = [art for art in daily_news.articles if art.published_date == daily_news.date]
+    for idx, art in enumerate(exact_articles, start=1):
         article_map[idx] = art
         body = art.full_text[:1100].strip()
         blocks.append(
@@ -143,7 +189,8 @@ def _build_extraction_prompt(
         "- Every evidence_quote MUST be copied verbatim from that cited ARTICLE.\n"
         "- Choose vowel-rich, crossing-friendly words (letters like E, A, O, I, R, S, T, N, L) so "
         "a deterministic CSP solver can intersect 8 words cleanly inside a 9x9 grid.\n"
-        "- NO answer word (or obvious stem) may appear inside its own clue.\n"
+        "- STRICT ANTI-LEAK: removing spaces/punctuation from a clue MUST NOT reveal the answer "
+        "as a substring (e.g., avoid 'factory' or 'act or' for answer ACTOR).\n"
         "- NO duplicate answers across candidates.\n"
         f"- Keep obscure proper nouns limited (policy max in final grid: {policy.max_obscure_proper_nouns}).\n"
         f"- Allow common news concepts/nouns: {policy.allow_common_concepts_from_news}.\n\n"
@@ -160,7 +207,7 @@ def _build_extraction_prompt(
         "- difficulty 3.0: balanced everyday-reader clues.\n"
         "- difficulty 4.0-5.0: tighter, less explicit, more specific trivia/entity clues.\n"
         "- scaffolding 0.0: minimal terse phrasing; scaffolding 1.0: rich contextual category/role "
-        "signposting (still never revealing the answer word).\n\n"
+        "signposting (still never revealing the answer letters).\n\n"
         f"=== DAILY NEWS PACKET ({daily_news.date}) ===\n"
         f"{packet}\n"
     )
@@ -173,7 +220,7 @@ def _build_refinement_prompt(
 ) -> str:
     blocks: list[str] = []
     for entry in entries:
-        art = article_by_url.get(entry["source_url"])
+        art = article_by_url.get(entry["source"]["url"])
         excerpt = art.full_text[:600] if art else ""
         t = entry["topic"]
         blocks.append(
@@ -192,9 +239,10 @@ def _build_refinement_prompt(
         "STRICT RULES:\n"
         "- Keep every entry id EXACTLY unchanged.\n"
         "- Do NOT invent facts outside each entry's evidence_quote / article_excerpt.\n"
-        "- NEVER include the answer word verbatim inside its clue.\n"
-        "- Remember: non-fan personas will NOT read the out-of-topic news article, so calibrate "
-        "clue clarity carefully using scaffolding (0.0 terse -> 1.0 strong everyday signpost).\n"
+        "- STRICT ANTI-LEAK: removing spaces/punctuation from a clue MUST NOT contain the answer "
+        "letters as a contiguous substring.\n"
+        "- Remember persona miss limits: sports_fan=3, entertainment_fan=4, current_affairs_fan=6. "
+        "Non-fan personas do NOT read out-of-topic articles.\n"
         f"- Style notes: {policy.clue_style_notes}\n"
         f"- Banned patterns:\n{banned_lines}\n\n"
         "=== ENTRIES TO CALIBRATE ===\n"
@@ -205,6 +253,7 @@ def _build_refinement_prompt(
 def _verify_raw_candidates(
     raw_candidates: list[RawCandidate],
     article_map: dict[int, NewsArticle],
+    expected_date: str,
     seen_answers: set[str],
 ) -> tuple[list[CrosswordCandidate], Counter[str]]:
     verified: list[CrosswordCandidate] = []
@@ -222,11 +271,17 @@ def _verify_raw_candidates(
         if art is None:
             rejections["invalid_article_index"] += 1
             continue
+        if art.published_date != expected_date:
+            rejections["wrong_published_date"] += 1
+            continue
+        if not art.url.startswith("http"):
+            rejections["bad_source_url"] += 1
+            continue
         clue = raw.clue.strip()
         if len(clue) < 8:
             rejections["clue_too_short"] += 1
             continue
-        if re.search(rf"\b{re.escape(ans)}\b", clue, flags=re.IGNORECASE):
+        if clue_contains_answer(ans, clue):
             rejections["clue_leaks_answer"] += 1
             continue
         if not is_answer_grounded_in_article(ans, art):
@@ -242,8 +297,10 @@ def _verify_raw_candidates(
                 answer=ans,
                 clue=clue,
                 topic=art.topic,
+                source_title=art.title,
                 source_url=art.url,
                 source_headline=art.headline,
+                published_date=art.published_date,
                 evidence_quote=raw.evidence_quote.strip(),
                 difficulty=round(float(raw.difficulty), 2),
                 is_obscure_proper_noun=bool(raw.is_obscure_proper_noun),
@@ -307,25 +364,31 @@ def create_puzzle(
     clue_refiner_fn: ClueRefinerFn | None = None,
     client=None,
 ) -> dict[str, Any]:
-    """Build a complete, grounded, validated-ready 9x9, 8-word crossword puzzle JSON dict."""
+    """Build a complete, grounded 9x9, 8-word crossword puzzle matching check_puzzle.py."""
     if candidate_gen_fn is None or (enable_refinement and clue_refiner_fn is None):
         default_gen, default_refine = _make_gemini_helpers(client=client)
         candidate_gen_fn = candidate_gen_fn or default_gen
         clue_refiner_fn = clue_refiner_fn or default_refine
 
     _, article_map = _format_news_packet(daily_news)
-    article_by_url = {art.url: art for art in daily_news.articles}
+    if not article_map:
+        raise RuntimeError(
+            f"No articles in news bundle strictly match published_date == {daily_news.date}."
+        )
+    article_by_url = {art.url: art for art in article_map.values()}
 
     seen_answers: set[str] = set()
     verified_pool: list[CrosswordCandidate] = []
     total_rejections: Counter[str] = Counter()
     raw_count_total = 0
 
-    # Stage 1: Initial candidate extraction + deterministic grounding filter.
+    # Stage 1: Candidate extraction + deterministic grounding filter.
     prompt = _build_extraction_prompt(daily_news, policy)
     batch = candidate_gen_fn(prompt, None)
     raw_count_total += len(batch.candidates)
-    new_verified, rejections = _verify_raw_candidates(batch.candidates, article_map, seen_answers)
+    new_verified, rejections = _verify_raw_candidates(
+        batch.candidates, article_map, daily_news.date, seen_answers
+    )
     verified_pool.extend(new_verified)
     total_rejections.update(rejections)
 
@@ -345,7 +408,7 @@ def create_puzzle(
         retry_batch = candidate_gen_fn(retry_prompt, batch)
         raw_count_total += len(retry_batch.candidates)
         retry_verified, retry_rej = _verify_raw_candidates(
-            retry_batch.candidates, article_map, seen_answers
+            retry_batch.candidates, article_map, daily_news.date, seen_answers
         )
         verified_pool.extend(retry_verified)
         total_rejections.update(retry_rej)
@@ -370,7 +433,7 @@ def create_puzzle(
                 ans = entry["answer"]
                 if len(new_clue) < 8:
                     continue
-                if re.search(rf"\b{re.escape(ans)}\b", new_clue, flags=re.IGNORECASE):
+                if clue_contains_answer(ans, new_clue):
                     continue
                 entry["clue"] = new_clue
                 entry["difficulty"] = round(float(ref.difficulty), 2)
@@ -379,23 +442,52 @@ def create_puzzle(
         except Exception as exc:
             logger.warning("Clue refinement skipped due to error (using Stage 1 verified clues): %s", exc)
 
+    # Emit crisp official words schema matching final-1.json sample exactly.
+    official_words: list[dict[str, Any]] = []
+    word_audit: dict[str, dict[str, Any]] = {}
+    for entry in entries:
+        official_words.append(
+            {
+                "id": entry["id"],
+                "direction": entry["direction"],
+                "row": int(entry["row"]),
+                "col": int(entry["col"]),
+                "answer": entry["answer"],
+                "clue": entry["clue"],
+                "topic": entry["topic"],
+                "source": {
+                    "title": entry["source"]["title"],
+                    "url": entry["source"]["url"],
+                    "published_date": entry["source"]["published_date"],
+                },
+            }
+        )
+        word_audit[entry["id"]] = {
+            "number": int(entry["number"]),
+            "length": int(entry["length"]),
+            "source_headline": entry["source_headline"],
+            "evidence_quote": entry["evidence_quote"],
+            "difficulty": entry["difficulty"],
+            "clue_style": entry["clue_style"],
+            "is_obscure_proper_noun": bool(entry["is_obscure_proper_noun"]),
+        }
+
     p_hash = policy_sha256(policy)
     puzzle_dict: dict[str, Any] = {
         "puzzle_id": puzzle_id,
-        "round_label": round_label,
-        "date": daily_news.date,
-        "grid_size": GRID_SIZE,
+        "news_date": daily_news.date,
         "grid": grid_result.grid,
-        "masked_grid": mask_grid(grid_result.grid),
-        "entries": entries,
+        "words": official_words,
+        "plays": [],
         "metadata": {
+            "round_label": round_label,
             "word_count": WORD_COUNT,
             "creator_model": CREATOR_MODEL,
             "policy_version": policy.policy_version,
             "policy_frozen": policy.frozen,
             "policy_hash": p_hash,
-            "news_article_count": daily_news.article_count,
-            "news_topic_counts": daily_news.topic_counts,
+            "news_article_count": len(article_map),
+            "news_topic_counts": {t: sum(1 for a in article_map.values() if a.topic == t) for t in TOPICS},
             "candidate_stats": {
                 "raw_generated": raw_count_total,
                 "verified_pool_size": len(verified_pool),
@@ -413,6 +505,8 @@ def create_puzzle(
                 "bounding_box": list(grid_result.bounding_box),
                 "seed": seed,
             },
+            "word_audit": word_audit,
+            "masked_grid": mask_grid(grid_result.grid),
             "ascii_grid": render_ascii_grid(grid_result.grid, masked=False),
         },
     }

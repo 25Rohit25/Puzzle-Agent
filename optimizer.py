@@ -95,7 +95,7 @@ def compute_round_metrics(
 
     for pname in PERSONA_ORDER:
         res = persona_results[pname]
-        score = int(res.solved_count)
+        score = int(res.words_solved)
         scores.append(score)
         err = _band_error(score)
         total_band_error += err
@@ -121,15 +121,15 @@ def compute_round_metrics(
                 out_topic_t += t_cnt
 
         per_persona[pname] = {
-            "solved_count": score,
+            "words_solved": score,
             "total_words": int(res.total_words),
             "in_target_band": err == 0,
             "band_error": err,
             "signed_delta_from_band": (score - TARGET_BAND[0]) if score < TARGET_BAND[0] else ((score - TARGET_BAND[1]) if score > TARGET_BAND[1] else 0),
+            "miss_limit": int(res.miss_limit),
+            "gave_up": bool(res.gave_up),
             "total_misses": int(res.total_misses),
             "max_consecutive_misses_reached": int(res.max_consecutive_misses_reached),
-            "stopped_early": bool(res.stopped_early),
-            "stop_reason": res.stop_reason,
             "crossing_assisted_solves": int(res.crossing_assisted_solves),
             "topic_breakdown": res.topic_breakdown,
             "in_topic_rate": round(in_topic_s / in_topic_t, 3) if in_topic_t else None,
@@ -142,12 +142,12 @@ def compute_round_metrics(
         for t in TOPICS
     }
     puzzle_topic_counts = {
-        t: sum(1 for e in puzzle["entries"] if e["topic"] == t) for t in TOPICS
+        t: sum(1 for w in puzzle["words"] if w["topic"] == t) for t in TOPICS
     }
 
     return {
         "target_band": list(TARGET_BAND),
-        "scores": {pname: persona_results[pname].solved_count for pname in PERSONA_ORDER},
+        "scores": {pname: persona_results[pname].words_solved for pname in PERSONA_ORDER},
         "avg_score": round(sum(scores) / len(scores), 3),
         "score_spread": max(scores) - min(scores),
         "personas_in_band": personas_in_band,
@@ -320,19 +320,21 @@ def _build_optimizer_prompt(
     prior_log: list[dict[str, Any]],
 ) -> str:
     # Summarize failed and solved clues for diagnostic precision.
+    word_audit = puzzle.get("metadata", {}).get("word_audit", {})
     clue_outcomes: list[str] = []
-    for entry in puzzle["entries"]:
-        eid = entry["id"]
+    for word in puzzle["words"]:
+        wid = word["id"]
+        audit = word_audit.get(wid, {})
         status_by_persona = []
         for pname in PERSONA_ORDER:
             res = persona_results[pname]
-            solved = eid in res.solved_ids
+            solved = wid in res.solved_ids
             status_by_persona.append(f"{pname}={'OK' if solved else 'MISS'}")
         clue_outcomes.append(
-            f"  - {eid} | topic={entry['topic']} | len={entry['length']} | "
-            f"diff={entry['difficulty']} | obscure={entry.get('is_obscure_proper_noun', False)} | "
-            f"answer={entry['answer']} | {' '.join(status_by_persona)}\n"
-            f"    clue: {entry['clue']}"
+            f"  - {wid} | topic={word['topic']} | len={len(word['answer'])} | "
+            f"diff={audit.get('difficulty', '?')} | obscure={audit.get('is_obscure_proper_noun', False)} | "
+            f"answer={word['answer']} | {' '.join(status_by_persona)}\n"
+            f"    clue: {word['clue']}"
         )
 
     history_summary = []
@@ -348,9 +350,12 @@ def _build_optimizer_prompt(
         f"You are analyzing TRAINING ROUND {round_number} of 5.\n"
         f"TARGET: EVERY persona (sports_fan, entertainment_fan, current_affairs_fan) must solve "
         f"EXACTLY {TARGET_BAND[0]} or {TARGET_BAND[1]} out of {WORD_COUNT} words.\n\n"
-        "IMPORTANT: The Player Agent is FIXED and NEVER changes. It is topic-gated: each persona "
-        "only reads today's news for its own home topic and must solve other topics + 'other' "
-        "from clue phrasing, general knowledge, and crossing letters.\n\n"
+        "IMPORTANT: The Player Agent is FIXED and NEVER changes. Official consecutive miss limits:\n"
+        "- sports_fan: gives up after 3 consecutive misses (most fragile to hard streaks!)\n"
+        "- entertainment_fan: gives up after 4 consecutive misses\n"
+        "- current_affairs_fan: gives up after 6 consecutive misses (most persistent)\n"
+        "Each persona only reads today's news for its own home topic and must solve other topics "
+        "+ 'other' from clue phrasing, general knowledge, and crossing letters.\n\n"
         "=== BOUNDED MUTATION LIMITS (HARD-CLAMPED IN PYTHON) ===\n"
         "- difficulty_deltas[topic] in [-0.75, +0.75] (negative = easier, positive = harder)\n"
         "- scaffolding_deltas[topic] in [-0.25, +0.25] (positive = clearer everyday signposts)\n"
@@ -476,7 +481,7 @@ def optimize_after_round(
     log_entry: dict[str, Any] = {
         "round_number": round_number,
         "puzzle_id": puzzle["puzzle_id"],
-        "date": puzzle["date"],
+        "news_date": puzzle["news_date"],
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "optimizer_model": OPTIMIZER_MODEL,
         "policy_version_before": current_policy.policy_version,

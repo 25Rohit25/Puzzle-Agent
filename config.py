@@ -66,13 +66,13 @@ class PersonaRule:
     display_name: str
     allowed_topics: tuple[Topic, ...]
     max_consecutive_misses: int
-    max_total_misses: int
     max_passes: int
     description: str
     system_profile: str
 
 
-# Player persona definitions are frozen via MappingProxyType and never modified by the loop.
+# Player persona definitions match official check_puzzle.py LIMIT exactly:
+# LIMIT = {"sports_fan": 3, "entertainment_fan": 4, "current_affairs_fan": 6}
 PERSONAS: MappingProxyType[str, PersonaRule] = MappingProxyType(
     {
         "sports_fan": PersonaRule(
@@ -80,12 +80,11 @@ PERSONAS: MappingProxyType[str, PersonaRule] = MappingProxyType(
             display_name="Sports Fan",
             allowed_topics=("sports",),
             max_consecutive_misses=3,
-            max_total_misses=4,
             max_passes=3,
             description=(
-                "Follows daily sports headlines closely; has no news access to "
-                "entertainment, current affairs, or other stories and must solve "
-                "those from clue phrasing, general knowledge, and crossing letters."
+                "Follows daily sports headlines closely; gives up after 3 consecutive misses. "
+                "Has no news access to entertainment, current affairs, or other stories and "
+                "must solve those from clue phrasing, general knowledge, and crossing letters."
             ),
             system_profile=(
                 "You are an avid everyday sports fan solving a daily 9x9 mini-crossword. "
@@ -98,13 +97,13 @@ PERSONAS: MappingProxyType[str, PersonaRule] = MappingProxyType(
             name="entertainment_fan",
             display_name="Entertainment Fan",
             allowed_topics=("entertainment",),
-            max_consecutive_misses=3,
-            max_total_misses=4,
+            max_consecutive_misses=4,
             max_passes=3,
             description=(
-                "Follows daily film, TV, music, and pop-culture headlines closely; has no "
-                "news access to sports, current affairs, or other stories and must solve "
-                "those from clue phrasing, general knowledge, and crossing letters."
+                "Follows daily film, TV, music, and pop-culture headlines closely; gives up "
+                "after 4 consecutive misses. Has no news access to sports, current affairs, "
+                "or other stories and must solve those from clue phrasing, general knowledge, "
+                "and crossing letters."
             ),
             system_profile=(
                 "You are an avid pop-culture and entertainment fan solving a daily 9x9 "
@@ -117,13 +116,13 @@ PERSONAS: MappingProxyType[str, PersonaRule] = MappingProxyType(
             name="current_affairs_fan",
             display_name="Current Affairs Fan",
             allowed_topics=("current_affairs",),
-            max_consecutive_misses=3,
-            max_total_misses=4,
+            max_consecutive_misses=6,
             max_passes=3,
             description=(
                 "Follows daily politics, economy, world news, and policy headlines closely; "
-                "has no news access to sports, entertainment, or other stories and must solve "
-                "those from clue phrasing, general knowledge, and crossing letters."
+                "gives up after 6 consecutive misses. Has no news access to sports, "
+                "entertainment, or other stories and must solve those from clue phrasing, "
+                "general knowledge, and crossing letters."
             ),
             system_profile=(
                 "You are an engaged current-affairs reader solving a daily 9x9 mini-crossword. "
@@ -133,6 +132,10 @@ PERSONAS: MappingProxyType[str, PersonaRule] = MappingProxyType(
             ),
         ),
     }
+)
+
+PERSONA_LIMITS: MappingProxyType[str, int] = MappingProxyType(
+    {name: rule.max_consecutive_misses for name, rule in PERSONAS.items()}
 )
 
 PERSONA_ORDER: tuple[str, ...] = (

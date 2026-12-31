@@ -19,7 +19,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from check_puzzle import validate_puzzle, validate_puzzle_file
+from check_puzzle import check as official_check
 from config import (
     DEFAULT_FINAL_DATES,
     DEFAULT_TRAIN_DATES,
@@ -89,6 +89,13 @@ def _print_summary_table(rows: list[dict[str, Any]]) -> None:
     print("=" * len(header) + "\n")
 
 
+def _format_official_check(label: str, errs: list[str]) -> str:
+    if not errs:
+        return f"PASS {label}"
+    lines = [f"FAIL {label}", *[f"  - {err}" for err in errs]]
+    return "\n".join(lines)
+
+
 def _run_single_round(
     *,
     label: str,
@@ -98,7 +105,7 @@ def _run_single_round(
     enable_refinement: bool,
     client,
 ) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
-    """Fetch news, build puzzle, validate pre-play, run frozen player, save output JSON."""
+    """Fetch news, build puzzle, run frozen player, save output JSON, and validate with official check_puzzle.py."""
     daily_news = fetch_daily_news(date_str, force_refresh=force_refresh_news)
 
     puzzle = create_puzzle(
@@ -110,28 +117,24 @@ def _run_single_round(
         client=client,
     )
 
-    pre_report = validate_puzzle(puzzle, news_bundle=daily_news, require_persona_results=False)
-    if not pre_report.valid:
-        raise RuntimeError(
-            f"Pre-play validation failed for {label}:\n{pre_report.format_summary()}"
-        )
-
     persona_results = evaluate_all_personas(puzzle, daily_news, client=client)
     metrics = compute_round_metrics(puzzle, persona_results)
 
-    puzzle["persona_results"] = {
+    puzzle["plays"] = [persona_results[pname].to_official_play() for pname in PERSONA_ORDER]
+    puzzle["metadata"]["play_diagnostics"] = {
         pname: persona_results[pname].model_dump() for pname in PERSONA_ORDER
     }
-    puzzle["round_metrics"] = metrics
-    puzzle["generated_at_utc"] = datetime.now(timezone.utc).isoformat()
+    puzzle["metadata"]["round_metrics"] = metrics
+    puzzle["metadata"]["generated_at_utc"] = datetime.now(timezone.utc).isoformat()
 
     out_path = OUTPUTS_DIR / f"{label}.json"
     _atomic_write_json(out_path, puzzle)
 
-    post_report = validate_puzzle_file(out_path, require_persona_results=True)
-    if not post_report.valid:
+    saved = json.loads(out_path.read_text(encoding="utf-8"))
+    errors = official_check(saved)
+    if errors:
         raise RuntimeError(
-            f"Post-play validation failed for {out_path}:\n{post_report.format_summary()}"
+            f"Official check_puzzle.py failed for {out_path}:\n{_format_official_check(str(out_path), errors)}"
         )
 
     logger.info(
@@ -159,9 +162,10 @@ def run_validation_only() -> int:
         return 1
     all_ok = True
     for path in existing:
-        report = validate_puzzle_file(path, require_persona_results=True)
-        print(report.format_summary())
-        if not report.valid:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        errs = official_check(data)
+        print(_format_official_check(str(path), errs))
+        if errs:
             all_ok = False
     return 0 if all_ok else 1
 
@@ -352,14 +356,15 @@ def main(argv: list[str] | None = None) -> int:
     if summary_rows:
         _print_summary_table(summary_rows)
 
-    # Final validation sweep over every generated JSON file.
-    print("Final validation sweep:")
+    # Final validation sweep over every generated JSON file using verbatim check_puzzle.py.
+    print("Final validation sweep (official check_puzzle.py):")
     sweep_ok = True
     generated_labels = [row["label"] for row in summary_rows]
     for label in generated_labels:
-        report = validate_puzzle_file(OUTPUTS_DIR / f"{label}.json", require_persona_results=True)
-        print(f"  {report.format_summary()}")
-        if not report.valid:
+        out_path = OUTPUTS_DIR / f"{label}.json"
+        errs = official_check(json.loads(out_path.read_text(encoding="utf-8")))
+        print(f"  {_format_official_check(str(out_path), errs)}")
+        if errs:
             sweep_ok = False
 
     if IMPROVEMENT_LOG_PATH.exists():

@@ -33,8 +33,10 @@ class CrosswordCandidate(BaseModel):
     answer: str
     clue: str
     topic: Topic
+    source_title: str = ""
     source_url: str
     source_headline: str
+    published_date: str = ""
     evidence_quote: str
     difficulty: float = Field(ge=1.0, le=5.0, default=3.0)
     is_obscure_proper_noun: bool = False
@@ -72,7 +74,7 @@ class PlacedWord:
 class GridBuildResult:
     """Output of the deterministic CSP solver."""
 
-    grid: list[list[str]]
+    grid: list[str]
     entries: list[dict[str, Any]]
     intersection_count: int
     cross_topic_intersections: int
@@ -339,7 +341,7 @@ def _score_solution(
 
 
 def _assign_standard_numbering(placed: list[PlacedWord]) -> list[dict[str, Any]]:
-    """Assign standard crossword clue numbers (row-major; shared number for A+D starts)."""
+    """Assign standard crossword clue numbers matching official check_puzzle.py schema."""
     starts: dict[tuple[int, int], list[PlacedWord]] = defaultdict(list)
     for entry in placed:
         starts[(entry.row, entry.col)].append(entry)
@@ -357,16 +359,20 @@ def _assign_standard_numbering(placed: list[PlacedWord]) -> list[dict[str, Any]]
                 cand = entry.candidate
                 numbered_entries.append(
                     {
-                        "id": f"{num}-{entry.direction[0].upper()}",
+                        "id": f"{num}{entry.direction[0].upper()}",
                         "number": num,
                         "direction": entry.direction,
-                        "row": entry.row,
-                        "col": entry.col,
+                        "row": entry.row + 1,  # 1-indexed per official check_puzzle.py
+                        "col": entry.col + 1,  # 1-indexed per official check_puzzle.py
                         "length": len(entry.answer),
                         "answer": entry.answer,
                         "clue": cand.clue,
                         "topic": cand.topic,
-                        "source_url": cand.source_url,
+                        "source": {
+                            "title": cand.source_title or cand.source_headline,
+                            "url": cand.source_url,
+                            "published_date": cand.published_date,
+                        },
                         "source_headline": cand.source_headline,
                         "evidence_quote": cand.evidence_quote,
                         "difficulty": cand.difficulty,
@@ -375,16 +381,16 @@ def _assign_standard_numbering(placed: list[PlacedWord]) -> list[dict[str, Any]]
                     }
                 )
 
-    numbered_entries.sort(key=lambda e: (0 if e["direction"] == "across" else 1, e["number"]))
+    numbered_entries.sort(key=lambda e: (e["number"], 0 if e["direction"] == "across" else 1))
     return numbered_entries
 
 
-def _build_grid_matrix(placed: list[PlacedWord]) -> list[list[str]]:
+def _build_grid_matrix(placed: list[PlacedWord]) -> list[str]:
     grid = [["#" for _ in range(GRID_SIZE)] for _ in range(GRID_SIZE)]
     for entry in placed:
         for r, c, ch in entry.cells():
             grid[r][c] = ch
-    return grid
+    return ["".join(row) for row in grid]
 
 
 def _run_csp_pass(
@@ -625,7 +631,7 @@ def build_crossword_grid(
     return best_overall
 
 
-def render_ascii_grid(grid: list[list[str]], masked: bool = False) -> str:
+def render_ascii_grid(grid: list[str] | list[list[str]], masked: bool = False) -> str:
     """Render a 9x9 crossword grid as readable ASCII art."""
     lines: list[str] = []
     for row in grid:
@@ -634,19 +640,20 @@ def render_ascii_grid(grid: list[list[str]], masked: bool = False) -> str:
     return "\n".join(lines)
 
 
-def mask_grid(grid: list[list[str]]) -> list[list[str]]:
+def mask_grid(grid: list[str] | list[list[str]]) -> list[str]:
     """Return a player-facing grid mask replacing all solution letters with '_'."""
-    return [["#" if cell == "#" else "_" for cell in row] for row in grid]
+    return ["".join("#" if cell == "#" else "_" for cell in row) for row in grid]
 
 
 def compute_crossing_count(entries: list[dict[str, Any]]) -> int:
-    """Compute exact count of intersection cells shared by two placed entries."""
+    """Compute exact count of intersection cells shared by two placed entries (1-indexed entries)."""
     cell_counts: Counter[tuple[int, int]] = Counter()
     for entry in entries:
         dr = 0 if entry["direction"] == "across" else 1
         dc = 1 if entry["direction"] == "across" else 0
-        for i in range(int(entry["length"])):
-            cell_counts[(int(entry["row"]) + i * dr, int(entry["col"]) + i * dc)] += 1
+        length = int(entry.get("length", len(entry["answer"])))
+        for i in range(length):
+            cell_counts[(int(entry["row"]) - 1 + i * dr, int(entry["col"]) - 1 + i * dc)] += 1
     return sum(1 for count in cell_counts.values() if count == 2)
 
 
@@ -657,7 +664,7 @@ def validate_word_overlap_invariant(entries: list[dict[str, Any]]) -> bool:
         dr = 0 if entry["direction"] == "across" else 1
         dc = 1 if entry["direction"] == "across" else 0
         for i in range(len(entry["answer"])):
-            key = (entry["row"] + i * dr, entry["col"] + i * dc, entry["direction"])
+            key = (entry["row"] - 1 + i * dr, entry["col"] - 1 + i * dc, entry["direction"])
             if key in seen:
                 return False
             seen.add(key)

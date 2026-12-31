@@ -434,16 +434,20 @@ def create_puzzle(
     verified_pool.extend(new_verified)
     total_rejections.update(rejections)
 
-    # One targeted retry if pool is thin or any topic lacks 2x its quota for CSP freedom.
-    topic_pool_counts = Counter(c.topic for c in verified_pool)
-    short_topics = [
-        t for t in TOPICS if topic_pool_counts.get(t, 0) < max(3, policy.topic_quotas[t] * 2)
-    ]
-    if len(verified_pool) < 20 or short_topics:
-        existing_words = ", ".join(sorted(seen_answers)[:40]) or "none"
+    # Up to 3 targeted retries if pool is thin or any topic lacks 2x its quota for CSP freedom.
+    for retry_idx in range(1, 4):
+        topic_pool_counts = Counter(c.topic for c in verified_pool)
+        short_topics = [
+            t for t in TOPICS if topic_pool_counts.get(t, 0) < max(4, policy.topic_quotas[t] * 2)
+        ]
+        if len(verified_pool) >= 28 and not short_topics:
+            break
+        existing_words = ", ".join(sorted(seen_answers)[:60]) or "none"
         shortage_note = (
-            f"We still need more verified candidates, especially for topics: {short_topics}. "
-            f"Avoid repeating already accepted words: {existing_words}. "
+            f"Retry {retry_idx}/3: We have {len(verified_pool)} verified words so far and need at "
+            f"least 28 vowel-rich 4-7 letter candidates (especially for topics: {short_topics or list(TOPICS)}). "
+            f"Copy evidence_quote verbatim from the exact ARTICLE text and ensure the answer appears "
+            f"literally inside that article. Avoid repeating already accepted words: {existing_words}. "
             f"Previous rejection counts: {dict(total_rejections)}."
         )
         retry_prompt = _build_extraction_prompt(daily_news, policy, shortage_note=shortage_note)
@@ -456,8 +460,29 @@ def create_puzzle(
         total_rejections.update(retry_rej)
 
     # Stage 2: Pure deterministic CSP 9x9 grid solver (NO LLM calls).
+    # If the pool fails to intersect into 8 words in 9x9, expand the pool once more before failing.
     seed = _compute_deterministic_seed(puzzle_id, policy.policy_version)
-    grid_result: GridBuildResult = build_crossword_grid(verified_pool, policy, seed=seed)
+    try:
+        grid_result: GridBuildResult = build_crossword_grid(verified_pool, policy, seed=seed)
+    except RuntimeError:
+        existing_words = ", ".join(sorted(seen_answers)[:80]) or "none"
+        rescue_note = (
+            "CSP RESCUE: The current verified words could not intersect into 8 connected words in a 9x9 grid. "
+            "Extract 25 MORE short (3-6 letter), vowel-rich (A, E, I, O, R, S, T, N, L) everyday words "
+            "literally present in the articles below, copying exact verbatim evidence quotes. "
+            f"Do NOT repeat: {existing_words}."
+        )
+        rescue_prompt = _build_extraction_prompt(daily_news, policy, shortage_note=rescue_note)
+        rescue_batch = candidate_gen_fn(rescue_prompt, batch)
+        raw_count_total += len(rescue_batch.candidates)
+        rescue_verified, rescue_rej = _verify_raw_candidates(
+            rescue_batch.candidates, article_map, daily_news.date, seen_answers
+        )
+        verified_pool.extend(rescue_verified)
+        total_rejections.update(rescue_rej)
+        grid_result = build_crossword_grid(
+            verified_pool, policy, seed=seed, total_time_budget_s=14.0
+        )
     entries = [dict(entry) for entry in grid_result.entries]
 
     # Stage 3: Policy-calibrated clue refinement on the exact 8 placed words.

@@ -37,8 +37,59 @@ from player_agent import PersonaPlayResult
 logger = logging.getLogger(__name__)
 
 
+class TopicFloatDeltas(BaseModel):
+    """Explicit 4-topic float deltas (avoids JSON Schema additionalProperties rejected by Gemini API)."""
+
+    sports: float = 0.0
+    entertainment: float = 0.0
+    current_affairs: float = 0.0
+    other: float = 0.0
+
+    def to_dict(self) -> dict[Topic, float]:
+        return {
+            "sports": float(self.sports),
+            "entertainment": float(self.entertainment),
+            "current_affairs": float(self.current_affairs),
+            "other": float(self.other),
+        }
+
+
+class TopicIntDeltas(BaseModel):
+    """Explicit 4-topic integer deltas (avoids JSON Schema additionalProperties rejected by Gemini API)."""
+
+    sports: int = 0
+    entertainment: int = 0
+    current_affairs: int = 0
+    other: int = 0
+
+    def to_dict(self) -> dict[Topic, int]:
+        return {
+            "sports": int(self.sports),
+            "entertainment": int(self.entertainment),
+            "current_affairs": int(self.current_affairs),
+            "other": int(self.other),
+        }
+
+
+class TopicGuidanceUpdates(BaseModel):
+    """Explicit 4-topic guidance strings (avoids JSON Schema additionalProperties rejected by Gemini API)."""
+
+    sports: str = ""
+    entertainment: str = ""
+    current_affairs: str = ""
+    other: str = ""
+
+    def to_dict(self) -> dict[Topic, str]:
+        return {
+            "sports": str(self.sports),
+            "entertainment": str(self.entertainment),
+            "current_affairs": str(self.current_affairs),
+            "other": str(self.other),
+        }
+
+
 class OptimizerProposal(BaseModel):
-    """Structured reflection & bounded delta proposal emitted by gemini-helium."""
+    """Structured reflection & bounded delta proposal emitted by the Optimizer LLM."""
 
     diagnosis: str = Field(
         description="Concise evidence-backed diagnosis of why each persona scored above, in, or below [5, 6]."
@@ -50,16 +101,16 @@ class OptimizerProposal(BaseModel):
         default=False,
         description="Set True if all 3 personas are already in [5, 6] and policy should stay largely stable.",
     )
-    difficulty_deltas: dict[Topic, float] = Field(
-        default_factory=lambda: {t: 0.0 for t in TOPICS},
+    difficulty_deltas: TopicFloatDeltas = Field(
+        default_factory=TopicFloatDeltas,
         description="Bounded delta per topic in [-0.75, +0.75]. Negative = easier, positive = harder.",
     )
-    scaffolding_deltas: dict[Topic, float] = Field(
-        default_factory=lambda: {t: 0.0 for t in TOPICS},
+    scaffolding_deltas: TopicFloatDeltas = Field(
+        default_factory=TopicFloatDeltas,
         description="Bounded delta per topic in [-0.25, +0.25]. Positive = richer contextual signposting.",
     )
-    quota_deltas: dict[Topic, int] = Field(
-        default_factory=lambda: {t: 0 for t in TOPICS},
+    quota_deltas: TopicIntDeltas = Field(
+        default_factory=TopicIntDeltas,
         description="Optional integer delta per topic in {-1, 0, +1}; solver balances sum to 8.",
     )
     obscure_nouns_delta: int = Field(default=0)
@@ -68,7 +119,7 @@ class OptimizerProposal(BaseModel):
     min_intersections_delta: int = Field(default=0)
     prefer_cross_topic_bridges: bool | None = None
     clue_style_notes: str | None = Field(default=None)
-    topic_guidance_updates: dict[Topic, str] = Field(default_factory=dict)
+    topic_guidance_updates: TopicGuidanceUpdates = Field(default_factory=TopicGuidanceUpdates)
     add_banned_patterns: list[str] = Field(default_factory=list)
 
     @field_validator(
@@ -261,17 +312,22 @@ def apply_bounded_proposal(
     min_scaf = float(POLICY_MUTATION_BOUNDS["min_scaffolding"])
     max_scaf = float(POLICY_MUTATION_BOUNDS["max_scaffolding"])
 
+    diff_map = proposal.difficulty_deltas.to_dict() if hasattr(proposal.difficulty_deltas, "to_dict") else dict(proposal.difficulty_deltas)
+    scaf_map = proposal.scaffolding_deltas.to_dict() if hasattr(proposal.scaffolding_deltas, "to_dict") else dict(proposal.scaffolding_deltas)
+    quota_map = proposal.quota_deltas.to_dict() if hasattr(proposal.quota_deltas, "to_dict") else dict(proposal.quota_deltas)
+    guide_map = proposal.topic_guidance_updates.to_dict() if hasattr(proposal.topic_guidance_updates, "to_dict") else dict(proposal.topic_guidance_updates)
+
     for t in TOPICS:
-        d_delta = _clamp(float(proposal.difficulty_deltas.get(t, 0.0)), -max_diff_d, max_diff_d)
+        d_delta = _clamp(float(diff_map.get(t, 0.0)), -max_diff_d, max_diff_d)
         updated["difficulty_by_topic"][t] = round(
             _clamp(current.difficulty_by_topic[t] + d_delta, min_diff, max_diff), 2
         )
-        s_delta = _clamp(float(proposal.scaffolding_deltas.get(t, 0.0)), -max_scaf_d, max_scaf_d)
+        s_delta = _clamp(float(scaf_map.get(t, 0.0)), -max_scaf_d, max_scaf_d)
         updated["clue_scaffolding_by_topic"][t] = round(
             _clamp(current.clue_scaffolding_by_topic[t] + s_delta, min_scaf, max_scaf), 2
         )
 
-    updated["topic_quotas"] = _apply_bounded_quotas(current.topic_quotas, proposal.quota_deltas)
+    updated["topic_quotas"] = _apply_bounded_quotas(current.topic_quotas, quota_map)
 
     obs_delta = int(_clamp(proposal.obscure_nouns_delta, -1, 1))
     updated["max_obscure_proper_nouns"] = int(
@@ -306,7 +362,7 @@ def apply_bounded_proposal(
         updated["clue_style_notes"] = proposal.clue_style_notes.strip()[:600]
 
     for t in TOPICS:
-        upd_text = proposal.topic_guidance_updates.get(t)
+        upd_text = guide_map.get(t)
         if upd_text and upd_text.strip():
             updated["topic_guidance"][t] = upd_text.strip()[:280]
 

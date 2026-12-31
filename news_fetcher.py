@@ -305,12 +305,8 @@ def _fetch_topic_articles(
                 continue
 
             pub_date = _parse_entry_date(entry, target_date)
-            try:
-                pub_obj = datetime.strptime(pub_date, "%Y-%m-%d").date()
-                # Exact match first; allow +/- 1 day for UTC/publisher timezone differences.
-                if abs((pub_obj - target_date_obj).days) > 1:
-                    continue
-            except ValueError:
+            # Official check_puzzle.py enforces exact equality: source.published_date == news_date.
+            if pub_date != target_date:
                 continue
 
             rss_summary = str(entry.get("summary") or entry.get("description") or "")

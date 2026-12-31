@@ -25,11 +25,17 @@ from typing import Any
 
 from check_puzzle import check as official_check
 from config import (
+    CREATOR_FALLBACK_MODELS,
+    CREATOR_MODEL,
     DEFAULT_FINAL_DATES,
     DEFAULT_TRAIN_DATES,
     IMPROVEMENT_LOG_PATH,
+    OPTIMIZER_FALLBACK_MODELS,
+    OPTIMIZER_MODEL,
     OUTPUTS_DIR,
     PERSONA_ORDER,
+    PLAYER_FALLBACK_MODELS,
+    PLAYER_MODEL,
     POLICY_PATH,
     STATE_DIR,
     TARGET_BAND,
@@ -304,6 +310,15 @@ def main(argv: list[str] | None = None) -> int:
                     return 2
 
     client = get_gemini_client()
+    logger.info(
+        "Active models: creator=%s (fallbacks=%s) | player=%s (fallbacks=%s) | optimizer=%s (fallbacks=%s)",
+        CREATOR_MODEL,
+        list(CREATOR_FALLBACK_MODELS),
+        PLAYER_MODEL,
+        list(PLAYER_FALLBACK_MODELS),
+        OPTIMIZER_MODEL,
+        list(OPTIMIZER_FALLBACK_MODELS),
+    )
     summary_rows: list[dict[str, Any]] = []
 
     if args.mode in ("all", "train"):

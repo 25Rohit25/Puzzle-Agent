@@ -1,0 +1,15 @@
+{
+  "best_round": 1,
+  "best_news_date": "2026-12-23",
+  "policy_version": 0,
+  "policy_hash": "1f6befcc8aca7f59",
+  "total_band_error": 0,
+  "personas_in_band": 3,
+  "score_spread": 1,
+  "scores": {
+    "sports_fan": 5,
+    "entertainment_fan": 6,
+    "current_affairs_fan": 6
+  },
+  "quit_count": 0
+}

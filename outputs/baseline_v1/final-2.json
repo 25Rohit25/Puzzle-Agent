@@ -1,0 +1,965 @@
+{
+  "puzzle_id": "final-2",
+  "news_date": "2026-12-30",
+  "grid": [
+    "####K#X##",
+    "PHILOMENA",
+    "####R#J#R",
+    "#D##E#E#S",
+    "NEWCASTLE",
+    "#G######N",
+    "ARTEMIS#A",
+    "#E######L",
+    "GEMINI###"
+  ],
+  "words": [
+    {
+      "id": "1D",
+      "direction": "down",
+      "row": 1,
+      "col": 5,
+      "answer": "KOREA",
+      "clue": "Asian nation ending the year without sending babies abroad",
+      "topic": "current_affairs",
+      "source": {
+        "title": "South Korea set to end year with no foreign adoptions, for first time in 70 years",
+        "url": "https://www.bbc.co.uk/news/articles/cqkggzx1818ro?at_medium=RSS&at_campaign=rss",
+        "published_date": "2026-12-30"
+      }
+    },
+    {
+      "id": "2D",
+      "direction": "down",
+      "row": 1,
+      "col": 7,
+      "answer": "XEJET",
+      "clue": "Nigerian carrier involved in an aviation tragedy",
+      "topic": "current_affairs",
+      "source": {
+        "title": "Co-pilot who survived Nigeria plane crash dies in hospital",
+        "url": "https://www.bbc.co.uk/news/articles/cmgee132pp40o?at_medium=RSS&at_campaign=rss",
+        "published_date": "2026-12-30"
+      }
+    },
+    {
+      "id": "3A",
+      "direction": "across",
+      "row": 2,
+      "col": 1,
+      "answer": "PHILOMENA",
+      "clue": "Irish campaigner whose life inspired an Oscar-nominated movie",
+      "topic": "entertainment",
+      "source": {
+        "title": "Judi Dench pays tribute to 'remarkable' adoption rights campaigner Philomena Lee",
+        "url": "https://www.bbc.co.uk/news/articles/cme33450xl04o?at_medium=RSS&at_campaign=rss",
+        "published_date": "2026-12-30"
+      }
+    },
+    {
+      "id": "4D",
+      "direction": "down",
+      "row": 2,
+      "col": 9,
+      "answer": "ARSENAL",
+      "clue": "London football club leading the Premier League table",
+      "topic": "sports",
+      "source": {
+        "title": "Arsenal extend lead at the top after fighting back to beat Fulham",
+        "url": "https://www.bbc.co.uk/sport/football/videos/c5gm3eeepypro?at_medium=RSS&at_campaign=rss",
+        "published_date": "2026-12-30"
+      }
+    },
+    {
+      "id": "5D",
+      "direction": "down",
+      "row": 4,
+      "col": 2,
+      "answer": "DEGREE",
+      "clue": "University master's award earned by an Oxford student",
+      "topic": "entertainment",
+      "source": {
+        "title": "Emma Watson completes Oxford Uni master's degree",
+        "url": "https://www.bbc.co.uk/news/articles/ck9884z04z56o?at_medium=RSS&at_campaign=rss",
+        "published_date": "2026-12-30"
+      }
+    },
+    {
+      "id": "6A",
+      "direction": "across",
+      "row": 5,
+      "col": 1,
+      "answer": "NEWCASTLE",
+      "clue": "Tyneside football club playing at St James' Park",
+      "topic": "sports",
+      "source": {
+        "title": "Nottingham Forest fight back to snatch draw against Newcastle",
+        "url": "https://www.bbc.co.uk/sport/football/videos/cqdj1770xlyeo?at_medium=RSS&at_campaign=rss",
+        "published_date": "2026-12-30"
+      }
+    },
+    {
+      "id": "7A",
+      "direction": "across",
+      "row": 7,
+      "col": 1,
+      "answer": "ARTEMIS",
+      "clue": "NASA lunar space mission involving astronaut training",
+      "topic": "other",
+      "source": {
+        "title": "'The space mission that's kept me awake at night'",
+        "url": "https://www.bbc.co.uk/news/articles/c95yy5vpmmnlo?at_medium=RSS&at_campaign=rss",
+        "published_date": "2026-12-30"
+      }
+    },
+    {
+      "id": "8A",
+      "direction": "across",
+      "row": 9,
+      "col": 1,
+      "answer": "GEMINI",
+      "clue": "Google artificial intelligence model targeted by hackers",
+      "topic": "other",
+      "source": {
+        "title": "Google says cutting-edge AI code stolen in Christmas hack",
+        "url": "https://www.bbc.co.uk/news/articles/cw3dd82971jgo?at_medium=RSS&at_campaign=rss",
+        "published_date": "2026-12-30"
+      }
+    }
+  ],
+  "plays": [
+    {
+      "persona": "sports_fan",
+      "attempts": [
+        {
+          "word": "4D",
+          "guess": "ARSENAL"
+        },
+        {
+          "word": "6A",
+          "guess": "NEWCASTLE"
+        },
+        {
+          "word": "1D",
+          "guess": "CHINA"
+        },
+        {
+          "word": "2D",
+          "guess": "BELLV"
+        },
+        {
+          "word": "3A",
+          "guess": "GUILIGANAN"
+        }
+      ],
+      "gave_up": true,
+      "words_solved": 2
+    },
+    {
+      "persona": "entertainment_fan",
+      "attempts": [
+        {
+          "word": "3A",
+          "guess": "PHILOMENA"
+        },
+        {
+          "word": "5D",
+          "guess": "DEGREE"
+        },
+        {
+          "word": "1D",
+          "guess": "KOREA"
+        },
+        {
+          "word": "2D",
+          "guess": "DANA"
+        },
+        {
+          "word": "4D",
+          "guess": "ARSENAL"
+        },
+        {
+          "word": "6A",
+          "guess": "NEWCASTLE"
+        },
+        {
+          "word": "7A",
+          "guess": "ARTEMIS"
+        },
+        {
+          "word": "8A",
+          "guess": "GEMINI"
+        },
+        {
+          "word": "2D",
+          "guess": "BELLVIEW"
+        }
+      ],
+      "gave_up": false,
+      "words_solved": 7
+    },
+    {
+      "persona": "current_affairs_fan",
+      "attempts": [
+        {
+          "word": "1D",
+          "guess": "KOREA"
+        },
+        {
+          "word": "2D",
+          "guess": "XEJET"
+        },
+        {
+          "word": "3A",
+          "guess": "GUILINCON"
+        },
+        {
+          "word": "4D",
+          "guess": "ARSENAL"
+        },
+        {
+          "word": "5D",
+          "guess": "MTSOXF"
+        },
+        {
+          "word": "6A",
+          "guess": "NEWCASTLE"
+        },
+        {
+          "word": "7A",
+          "guess": "ARTEMIS"
+        },
+        {
+          "word": "8A",
+          "guess": "GEMINI"
+        },
+        {
+          "word": "5D",
+          "guess": "DEGREE"
+        },
+        {
+          "word": "3A",
+          "guess": "GUILTYDOG"
+        }
+      ],
+      "gave_up": false,
+      "words_solved": 7
+    }
+  ],
+  "metadata": {
+    "round_label": "final-2",
+    "word_count": 8,
+    "creator_model": "gemini-3.5-flash-lite",
+    "policy_version": 5,
+    "policy_frozen": true,
+    "policy_hash": "cd344921b721a834",
+    "news_article_count": 28,
+    "news_topic_counts": {
+      "sports": 7,
+      "entertainment": 7,
+      "current_affairs": 7,
+      "other": 7
+    },
+    "candidate_stats": {
+      "raw_generated": 36,
+      "verified_pool_size": 30,
+      "verified_by_topic": {
+        "sports": 7,
+        "entertainment": 9,
+        "current_affairs": 8,
+        "other": 6
+      },
+      "rejected_counts": {
+        "answer_not_in_article": 2,
+        "invalid_answer_format": 4
+      },
+      "clues_refined": 8
+    },
+    "grid_stats": {
+      "intersection_count": 9,
+      "cross_topic_intersections": 8,
+      "topic_counts": {
+        "sports": 2,
+        "entertainment": 2,
+        "current_affairs": 2,
+        "other": 2
+      },
+      "csp_score": 202.0,
+      "csp_nodes_explored": 3943,
+      "csp_pass_used": "strict_policy",
+      "bounding_box": [
+        0,
+        0,
+        8,
+        8
+      ],
+      "seed": 2463115597
+    },
+    "word_audit": {
+      "1D": {
+        "number": 1,
+        "length": 5,
+        "source_headline": "South Korea set to end year with no foreign adoptions, for first time in 70 years",
+        "evidence_quote": "Once known as the world's largest baby exporter, South Korea is on course",
+        "difficulty": 3.5,
+        "clue_style": "definition",
+        "is_obscure_proper_noun": false
+      },
+      "2D": {
+        "number": 2,
+        "length": 5,
+        "source_headline": "Co-pilot who survived Nigeria plane crash dies in hospital",
+        "evidence_quote": "The aircraft, operated by Nigerian airline XEJet, was flying from the capital",
+        "difficulty": 3.5,
+        "clue_style": "definition",
+        "is_obscure_proper_noun": true
+      },
+      "3A": {
+        "number": 3,
+        "length": 9,
+        "source_headline": "Judi Dench pays tribute to 'remarkable' adoption rights campaigner Philomena Lee",
+        "evidence_quote": "inspired the Oscar-nominated film Philomena that led to real-life change",
+        "difficulty": 2.75,
+        "clue_style": "definition",
+        "is_obscure_proper_noun": false
+      },
+      "4D": {
+        "number": 4,
+        "length": 7,
+        "source_headline": "Arsenal extend lead at the top after fighting back to beat Fulham",
+        "evidence_quote": "Arsenal extend lead at the top after fighting back to beat Fulham",
+        "difficulty": 2.25,
+        "clue_style": "definition",
+        "is_obscure_proper_noun": false
+      },
+      "5D": {
+        "number": 5,
+        "length": 6,
+        "source_headline": "Emma Watson completes Oxford Uni master's degree",
+        "evidence_quote": "Emma Watson has revealed she has completed a master's degree in creative writing",
+        "difficulty": 2.75,
+        "clue_style": "definition",
+        "is_obscure_proper_noun": false
+      },
+      "6A": {
+        "number": 6,
+        "length": 9,
+        "source_headline": "Nottingham Forest fight back to snatch draw against Newcastle",
+        "evidence_quote": "Nottingham Forest fight back to snatch draw against Newcastle",
+        "difficulty": 2.25,
+        "clue_style": "definition",
+        "is_obscure_proper_noun": false
+      },
+      "7A": {
+        "number": 7,
+        "length": 7,
+        "source_headline": "'The space mission that's kept me awake at night'",
+        "evidence_quote": "he prepares to be the pilot for Nasa's Artemis III next year",
+        "difficulty": 2.5,
+        "clue_style": "definition",
+        "is_obscure_proper_noun": false
+      },
+      "8A": {
+        "number": 8,
+        "length": 6,
+        "source_headline": "Google says cutting-edge AI code stolen in Christmas hack",
+        "evidence_quote": "testing platform to obtain the codes of one of its latest AI systems called Gemini 4 Hydrogen",
+        "difficulty": 2.5,
+        "clue_style": "definition",
+        "is_obscure_proper_noun": false
+      }
+    },
+    "masked_grid": [
+      "####_#_##",
+      "_________",
+      "####_#_#_",
+      "#_##_#_#_",
+      "_________",
+      "#_######_",
+      "_______#_",
+      "#_######_",
+      "______###"
+    ],
+    "ascii_grid": "# # # # K # X # #\nP H I L O M E N A\n# # # # R # J # R\n# D # # E # E # S\nN E W C A S T L E\n# G # # # # # # N\nA R T E M I S # A\n# E # # # # # # L\nG E M I N I # # #",
+    "play_diagnostics": {
+      "sports_fan": {
+        "persona": "sports_fan",
+        "display_name": "Sports Fan",
+        "words_solved": 2,
+        "total_words": 8,
+        "in_target_band": false,
+        "gave_up": true,
+        "miss_limit": 3,
+        "solved_ids": [
+          "4D",
+          "6A"
+        ],
+        "failed_ids": [
+          "1D",
+          "2D",
+          "3A",
+          "5D",
+          "7A",
+          "8A"
+        ],
+        "total_misses": 3,
+        "max_consecutive_misses_reached": 3,
+        "passes_used": 1,
+        "crossing_assisted_solves": 1,
+        "topic_breakdown": {
+          "sports": {
+            "solved": 2,
+            "total": 2
+          },
+          "entertainment": {
+            "solved": 0,
+            "total": 2
+          },
+          "current_affairs": {
+            "solved": 0,
+            "total": 2
+          },
+          "other": {
+            "solved": 0,
+            "total": 2
+          }
+        },
+        "attempts": [
+          {
+            "pass_number": 1,
+            "word": "4D",
+            "direction": "down",
+            "topic": "sports",
+            "in_allowed_topic": true,
+            "pattern_shown": "_______",
+            "known_letters_count": 0,
+            "guess": "ARSENAL",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 1.0
+          },
+          {
+            "pass_number": 1,
+            "word": "6A",
+            "direction": "across",
+            "topic": "sports",
+            "in_allowed_topic": true,
+            "pattern_shown": "________E",
+            "known_letters_count": 1,
+            "guess": "NEWCASTLE",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 1.0
+          },
+          {
+            "pass_number": 1,
+            "word": "1D",
+            "direction": "down",
+            "topic": "current_affairs",
+            "in_allowed_topic": false,
+            "pattern_shown": "____A",
+            "known_letters_count": 1,
+            "guess": "CHINA",
+            "correct": false,
+            "consecutive_misses_after": 1,
+            "confidence": 0.8
+          },
+          {
+            "pass_number": 1,
+            "word": "2D",
+            "direction": "down",
+            "topic": "current_affairs",
+            "in_allowed_topic": false,
+            "pattern_shown": "____T",
+            "known_letters_count": 1,
+            "guess": "BELLV",
+            "correct": false,
+            "consecutive_misses_after": 2,
+            "confidence": 0.2
+          },
+          {
+            "pass_number": 1,
+            "word": "3A",
+            "direction": "across",
+            "topic": "entertainment",
+            "in_allowed_topic": false,
+            "pattern_shown": "________A",
+            "known_letters_count": 1,
+            "guess": "GUILIGANAN",
+            "correct": false,
+            "consecutive_misses_after": 3,
+            "confidence": 0.5
+          }
+        ]
+      },
+      "entertainment_fan": {
+        "persona": "entertainment_fan",
+        "display_name": "Entertainment Fan",
+        "words_solved": 7,
+        "total_words": 8,
+        "in_target_band": false,
+        "gave_up": false,
+        "miss_limit": 4,
+        "solved_ids": [
+          "1D",
+          "3A",
+          "4D",
+          "5D",
+          "6A",
+          "7A",
+          "8A"
+        ],
+        "failed_ids": [
+          "2D"
+        ],
+        "total_misses": 2,
+        "max_consecutive_misses_reached": 1,
+        "passes_used": 2,
+        "crossing_assisted_solves": 5,
+        "topic_breakdown": {
+          "sports": {
+            "solved": 2,
+            "total": 2
+          },
+          "entertainment": {
+            "solved": 2,
+            "total": 2
+          },
+          "current_affairs": {
+            "solved": 1,
+            "total": 2
+          },
+          "other": {
+            "solved": 2,
+            "total": 2
+          }
+        },
+        "attempts": [
+          {
+            "pass_number": 1,
+            "word": "3A",
+            "direction": "across",
+            "topic": "entertainment",
+            "in_allowed_topic": true,
+            "pattern_shown": "_________",
+            "known_letters_count": 0,
+            "guess": "PHILOMENA",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.99
+          },
+          {
+            "pass_number": 1,
+            "word": "5D",
+            "direction": "down",
+            "topic": "entertainment",
+            "in_allowed_topic": true,
+            "pattern_shown": "______",
+            "known_letters_count": 0,
+            "guess": "DEGREE",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.95
+          },
+          {
+            "pass_number": 1,
+            "word": "1D",
+            "direction": "down",
+            "topic": "current_affairs",
+            "in_allowed_topic": false,
+            "pattern_shown": "_O___",
+            "known_letters_count": 1,
+            "guess": "KOREA",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.85
+          },
+          {
+            "pass_number": 1,
+            "word": "2D",
+            "direction": "down",
+            "topic": "current_affairs",
+            "in_allowed_topic": false,
+            "pattern_shown": "_E___",
+            "known_letters_count": 1,
+            "guess": "DANA",
+            "correct": false,
+            "consecutive_misses_after": 1,
+            "confidence": 0.8
+          },
+          {
+            "pass_number": 1,
+            "word": "4D",
+            "direction": "down",
+            "topic": "sports",
+            "in_allowed_topic": false,
+            "pattern_shown": "A______",
+            "known_letters_count": 1,
+            "guess": "ARSENAL",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.5
+          },
+          {
+            "pass_number": 1,
+            "word": "6A",
+            "direction": "across",
+            "topic": "sports",
+            "in_allowed_topic": false,
+            "pattern_shown": "_E__A___E",
+            "known_letters_count": 3,
+            "guess": "NEWCASTLE",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 1.0
+          },
+          {
+            "pass_number": 1,
+            "word": "7A",
+            "direction": "across",
+            "topic": "other",
+            "in_allowed_topic": false,
+            "pattern_shown": "_R_____",
+            "known_letters_count": 1,
+            "guess": "ARTEMIS",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.95
+          },
+          {
+            "pass_number": 1,
+            "word": "8A",
+            "direction": "across",
+            "topic": "other",
+            "in_allowed_topic": false,
+            "pattern_shown": "_E____",
+            "known_letters_count": 1,
+            "guess": "GEMINI",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.95
+          },
+          {
+            "pass_number": 2,
+            "word": "2D",
+            "direction": "down",
+            "topic": "current_affairs",
+            "in_allowed_topic": false,
+            "pattern_shown": "_E__T",
+            "known_letters_count": 2,
+            "guess": "BELLVIEW",
+            "correct": false,
+            "consecutive_misses_after": 1,
+            "confidence": 0.8
+          }
+        ]
+      },
+      "current_affairs_fan": {
+        "persona": "current_affairs_fan",
+        "display_name": "Current Affairs Fan",
+        "words_solved": 7,
+        "total_words": 8,
+        "in_target_band": false,
+        "gave_up": false,
+        "miss_limit": 6,
+        "solved_ids": [
+          "1D",
+          "2D",
+          "4D",
+          "5D",
+          "6A",
+          "7A",
+          "8A"
+        ],
+        "failed_ids": [
+          "3A"
+        ],
+        "total_misses": 3,
+        "max_consecutive_misses_reached": 1,
+        "passes_used": 2,
+        "crossing_assisted_solves": 2,
+        "topic_breakdown": {
+          "sports": {
+            "solved": 2,
+            "total": 2
+          },
+          "entertainment": {
+            "solved": 1,
+            "total": 2
+          },
+          "current_affairs": {
+            "solved": 2,
+            "total": 2
+          },
+          "other": {
+            "solved": 2,
+            "total": 2
+          }
+        },
+        "attempts": [
+          {
+            "pass_number": 1,
+            "word": "1D",
+            "direction": "down",
+            "topic": "current_affairs",
+            "in_allowed_topic": true,
+            "pattern_shown": "_____",
+            "known_letters_count": 0,
+            "guess": "KOREA",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 1.0
+          },
+          {
+            "pass_number": 1,
+            "word": "2D",
+            "direction": "down",
+            "topic": "current_affairs",
+            "in_allowed_topic": true,
+            "pattern_shown": "_____",
+            "known_letters_count": 0,
+            "guess": "XEJET",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 1.0
+          },
+          {
+            "pass_number": 1,
+            "word": "3A",
+            "direction": "across",
+            "topic": "entertainment",
+            "in_allowed_topic": false,
+            "pattern_shown": "____O_E__",
+            "known_letters_count": 2,
+            "guess": "GUILINCON",
+            "correct": false,
+            "consecutive_misses_after": 1,
+            "confidence": 0.8
+          },
+          {
+            "pass_number": 1,
+            "word": "4D",
+            "direction": "down",
+            "topic": "sports",
+            "in_allowed_topic": false,
+            "pattern_shown": "_______",
+            "known_letters_count": 0,
+            "guess": "ARSENAL",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.9
+          },
+          {
+            "pass_number": 1,
+            "word": "5D",
+            "direction": "down",
+            "topic": "entertainment",
+            "in_allowed_topic": false,
+            "pattern_shown": "______",
+            "known_letters_count": 0,
+            "guess": "MTSOXF",
+            "correct": false,
+            "consecutive_misses_after": 1,
+            "confidence": 0.1
+          },
+          {
+            "pass_number": 1,
+            "word": "6A",
+            "direction": "across",
+            "topic": "sports",
+            "in_allowed_topic": false,
+            "pattern_shown": "____A_T_E",
+            "known_letters_count": 3,
+            "guess": "NEWCASTLE",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.99
+          },
+          {
+            "pass_number": 1,
+            "word": "7A",
+            "direction": "across",
+            "topic": "other",
+            "in_allowed_topic": false,
+            "pattern_shown": "_______",
+            "known_letters_count": 0,
+            "guess": "ARTEMIS",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.95
+          },
+          {
+            "pass_number": 1,
+            "word": "8A",
+            "direction": "across",
+            "topic": "other",
+            "in_allowed_topic": false,
+            "pattern_shown": "______",
+            "known_letters_count": 0,
+            "guess": "GEMINI",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.95
+          },
+          {
+            "pass_number": 2,
+            "word": "5D",
+            "direction": "down",
+            "topic": "entertainment",
+            "in_allowed_topic": false,
+            "pattern_shown": "_E_R_E",
+            "known_letters_count": 3,
+            "guess": "DEGREE",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.95
+          },
+          {
+            "pass_number": 2,
+            "word": "3A",
+            "direction": "across",
+            "topic": "entertainment",
+            "in_allowed_topic": false,
+            "pattern_shown": "____O_E_A",
+            "known_letters_count": 3,
+            "guess": "GUILTYDOG",
+            "correct": false,
+            "consecutive_misses_after": 1,
+            "confidence": 0.0
+          }
+        ]
+      }
+    },
+    "round_metrics": {
+      "target_band": [
+        5,
+        6
+      ],
+      "scores": {
+        "sports_fan": 2,
+        "entertainment_fan": 7,
+        "current_affairs_fan": 7
+      },
+      "avg_score": 5.333,
+      "score_spread": 5,
+      "personas_in_band": 0,
+      "all_in_band": false,
+      "total_band_error": 5,
+      "puzzle_topic_counts": {
+        "sports": 2,
+        "entertainment": 2,
+        "current_affairs": 2,
+        "other": 2
+      },
+      "intersections": 9,
+      "cross_topic_intersections": 8,
+      "topic_solve_rates": {
+        "sports": 1.0,
+        "entertainment": 0.5,
+        "current_affairs": 0.5,
+        "other": 0.667
+      },
+      "per_persona": {
+        "sports_fan": {
+          "words_solved": 2,
+          "total_words": 8,
+          "in_target_band": false,
+          "band_error": 3,
+          "signed_delta_from_band": -3,
+          "miss_limit": 3,
+          "gave_up": true,
+          "total_misses": 3,
+          "max_consecutive_misses_reached": 3,
+          "crossing_assisted_solves": 1,
+          "topic_breakdown": {
+            "sports": {
+              "solved": 2,
+              "total": 2
+            },
+            "entertainment": {
+              "solved": 0,
+              "total": 2
+            },
+            "current_affairs": {
+              "solved": 0,
+              "total": 2
+            },
+            "other": {
+              "solved": 0,
+              "total": 2
+            }
+          },
+          "in_topic_rate": 1.0,
+          "other_topic_rate": 0.0,
+          "out_of_topic_rate": 0.0
+        },
+        "entertainment_fan": {
+          "words_solved": 7,
+          "total_words": 8,
+          "in_target_band": false,
+          "band_error": 1,
+          "signed_delta_from_band": 1,
+          "miss_limit": 4,
+          "gave_up": false,
+          "total_misses": 2,
+          "max_consecutive_misses_reached": 1,
+          "crossing_assisted_solves": 5,
+          "topic_breakdown": {
+            "sports": {
+              "solved": 2,
+              "total": 2
+            },
+            "entertainment": {
+              "solved": 2,
+              "total": 2
+            },
+            "current_affairs": {
+              "solved": 1,
+              "total": 2
+            },
+            "other": {
+              "solved": 2,
+              "total": 2
+            }
+          },
+          "in_topic_rate": 1.0,
+          "other_topic_rate": 1.0,
+          "out_of_topic_rate": 0.75
+        },
+        "current_affairs_fan": {
+          "words_solved": 7,
+          "total_words": 8,
+          "in_target_band": false,
+          "band_error": 1,
+          "signed_delta_from_band": 1,
+          "miss_limit": 6,
+          "gave_up": false,
+          "total_misses": 3,
+          "max_consecutive_misses_reached": 1,
+          "crossing_assisted_solves": 2,
+          "topic_breakdown": {
+            "sports": {
+              "solved": 2,
+              "total": 2
+            },
+            "entertainment": {
+              "solved": 1,
+              "total": 2
+            },
+            "current_affairs": {
+              "solved": 2,
+              "total": 2
+            },
+            "other": {
+              "solved": 2,
+              "total": 2
+            }
+          },
+          "in_topic_rate": 1.0,
+          "other_topic_rate": 1.0,
+          "out_of_topic_rate": 0.75
+        }
+      }
+    },
+    "generated_at_utc": "2026-12-31T16:47:21.715789+00:00"
+  }
+}

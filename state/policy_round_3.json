@@ -9,36 +9,36 @@
     "other": 2
   },
   "difficulty_by_topic": {
-    "sports": 2.5,
-    "entertainment": 2.75,
-    "current_affairs": 3.25,
-    "other": 2.75
+    "sports": 3.0,
+    "entertainment": 2.66,
+    "current_affairs": 3.0,
+    "other": 2.69
   },
   "clue_scaffolding_by_topic": {
-    "sports": 0.75,
-    "entertainment": 0.65,
+    "sports": 0.5,
+    "entertainment": 0.63,
     "current_affairs": 0.5,
-    "other": 0.75
+    "other": 0.61
   },
   "target_word_length_min": 4,
   "target_word_length_max": 8,
-  "min_intersections": 7,
+  "min_intersections": 8,
   "prefer_cross_topic_bridges": true,
-  "max_obscure_proper_nouns": 2,
+  "max_obscure_proper_nouns": 1,
   "allow_common_concepts_from_news": true,
   "candidate_pool_size": 40,
-  "clue_style_notes": "Slightly tighten entertainment clue phrasing to prevent over-solving by non-home fans.",
+  "clue_style_notes": "Write concise, crisp, fair crossword clues strictly grounded in each article's facts. Ensure entertainment category clues are extremely transparent and avoid ambiguity.",
   "topic_guidance": {
-    "sports": "Prefer extremely well-known global sports stars and mainstream terminology.",
-    "entertainment": "Prefers slightly more nuanced references within blockbuster titles and cultural icons.",
-    "current_affairs": "Prefer broad diplomatic concepts and widely covered global news items.",
-    "other": "Prefer everyday common science, technology, or nature topics."
+    "sports": "Prefer recognizable teams, sports terms, cities, or headline athletes.",
+    "entertainment": "Prefer exceptionally famous mainstream movie titles, chart-topping songs, major blockbuster franchises, or globally recognized entertainment icons.",
+    "current_affairs": "Prefer major institutions, countries, policy nouns, or leaders.",
+    "other": "Prefer highly accessible, widely known common everyday nouns and familiar scientific or technological concepts."
   },
   "banned_clue_patterns": [
     "meta-references like 'mentioned in paragraph 2' or 'in the article'",
     "answer substrings or direct morphological variants of the answer",
     "cryptic anagrams or unflagged pun clues",
-    "obscure last names of athletes without major global name recognition",
-    "niche geographic properties or local estate names"
+    "overly obscure geographic references without clear everyday anchors",
+    "obscure or niche indie media references lacking widespread cultural penetration"
   ]
 }

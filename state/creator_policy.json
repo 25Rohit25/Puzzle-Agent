@@ -1,6 +1,6 @@
 {
-  "policy_version": 5,
-  "round_created": 5,
+  "policy_version": 0,
+  "round_created": 0,
   "frozen": true,
   "topic_quotas": {
     "sports": 2,
@@ -9,38 +9,34 @@
     "other": 2
   },
   "difficulty_by_topic": {
-    "sports": 2.25,
-    "entertainment": 2.75,
-    "current_affairs": 3.5,
-    "other": 2.5
+    "sports": 3.0,
+    "entertainment": 3.0,
+    "current_affairs": 3.0,
+    "other": 3.0
   },
   "clue_scaffolding_by_topic": {
-    "sports": 0.85,
-    "entertainment": 0.65,
-    "current_affairs": 0.4,
-    "other": 0.9
+    "sports": 0.5,
+    "entertainment": 0.5,
+    "current_affairs": 0.5,
+    "other": 0.5
   },
   "target_word_length_min": 4,
   "target_word_length_max": 8,
   "min_intersections": 7,
   "prefer_cross_topic_bridges": true,
-  "max_obscure_proper_nouns": 1,
+  "max_obscure_proper_nouns": 3,
   "allow_common_concepts_from_news": true,
   "candidate_pool_size": 40,
-  "clue_style_notes": "Make everyday science and technology clues in the 'other' category more accessible with clearer signposts.",
+  "clue_style_notes": "Write concise, crisp, fair crossword clues strictly grounded in each article's facts. Never include the answer word or obvious stems in the clue. Calibrate specificity per topic difficulty and scaffolding scores.",
   "topic_guidance": {
-    "sports": "Focus on mainstream professional teams and clear terminology.",
-    "entertainment": "Use more recognizable cultural references to aid non-fans.",
-    "current_affairs": "Keep broad diplomatic concepts and widely covered global news items.",
-    "other": "Use transparent, straightforward descriptions for everyday science and nature concepts."
+    "sports": "Prefer recognizable teams, sports terms, cities, or headline athletes.",
+    "entertainment": "Prefer widely known titles, genres, awards, or major names.",
+    "current_affairs": "Prefer major institutions, countries, policy nouns, or leaders.",
+    "other": "Prefer accessible science, tech, travel, or everyday news nouns."
   },
   "banned_clue_patterns": [
     "meta-references like 'mentioned in paragraph 2' or 'in the article'",
     "answer substrings or direct morphological variants of the answer",
-    "cryptic anagrams or unflagged pun clues",
-    "obscure last names of athletes without major global name recognition",
-    "niche geographic properties or local estate names",
-    "excessively direct synonyms in cross-topic clues",
-    "overly cryptic jargon in non-home topics"
+    "cryptic anagrams or unflagged pun clues"
   ]
 }

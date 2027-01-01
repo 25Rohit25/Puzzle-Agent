@@ -1,0 +1,1017 @@
+{
+  "puzzle_id": "round-3",
+  "news_date": "2026-12-25",
+  "grid": [
+    "MUSIC####",
+    "##M######",
+    "#VILLAGE#",
+    "##L######",
+    "#CENTURY#",
+    "#H#####E#",
+    "BILLS##A#",
+    "#N#####S#",
+    "WARS###T#"
+  ],
+  "words": [
+    {
+      "id": "1A",
+      "direction": "across",
+      "row": 1,
+      "col": 1,
+      "answer": "MUSIC",
+      "clue": "Art form bought by Gen Z on physical discs",
+      "topic": "entertainment",
+      "source": {
+        "title": "CDs make unlikely comeback as Gen Z buys music it may never play - Reuters",
+        "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxOS0ZPbnVVUnFtQVdkZDFlTFJrcGQ5Q1ZrSjRETG1wVTlBWjJmQTVVS2tEU2hnMVozZnVyZzEyczlSY2xtY0J5a0VNTmRxcGlZZjJTYzBBNjlMWml2UUc0elBqVl8td1gyUEFrMGtRZDZJX0I2YTBuY3FSSm45YVlJVUU4OGFSak9PYklYaTItZXlPNTh5NWVWd2JJLV95dDhfZS1kaS15WlpJeWp2LXBuVmJKcmlhODJMSHcxZw?oc=5",
+        "published_date": "2026-12-25"
+      }
+    },
+    {
+      "id": "2D",
+      "direction": "down",
+      "row": 1,
+      "col": 3,
+      "answer": "SMILE",
+      "clue": "Expression cracked during holiday photos",
+      "topic": "other",
+      "source": {
+        "title": "Hate compulsory cheer at Christmas? Here\u2019s why science is on your side | Helen Pilcher",
+        "url": "https://www.theguardian.com/commentisfree/2026/dec/25/christmas-compulsory-cheer-science-forced-smile-festive-spirit",
+        "published_date": "2026-12-25"
+      }
+    },
+    {
+      "id": "3A",
+      "direction": "across",
+      "row": 3,
+      "col": 2,
+      "answer": "VILLAGE",
+      "clue": "Small rural locality associated with local carols",
+      "topic": "entertainment",
+      "source": {
+        "title": "The Sheffield Carols at Christmas \u2013 in pictures",
+        "url": "https://www.theguardian.com/lifeandstyle/gallery/2026/dec/25/the-sheffield-carols-at-christmas-in-pictures",
+        "published_date": "2026-12-25"
+      }
+    },
+    {
+      "id": "4A",
+      "direction": "across",
+      "row": 5,
+      "col": 2,
+      "answer": "CENTURY",
+      "clue": "Big batting milestone in an Ashes Test",
+      "topic": "sports",
+      "source": {
+        "title": "BBC Sport's big cricket quiz of the year",
+        "url": "https://www.bbc.co.uk/sport/cricket/articles/cmx22k71ngggo?at_medium=RSS&at_campaign=rss",
+        "published_date": "2026-12-25"
+      }
+    },
+    {
+      "id": "4D",
+      "direction": "down",
+      "row": 5,
+      "col": 2,
+      "answer": "CHINA",
+      "clue": "Asian nation issuing warnings over a US chip law",
+      "topic": "current_affairs",
+      "source": {
+        "title": "China warns of global economic chaos over US chip law - BBC",
+        "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE44alk5MDBSbWNrU3JUYWtOeUM0M2FhWkZFQWZUMEp2THZaUVBzbGkyOC1Ra2EtMFRrYVFiQVF0S0RPUi1NZmJoQ2x0R1EzX0JpdHdJVFh6ZEdBd0U?oc=5",
+        "published_date": "2026-12-25"
+      }
+    },
+    {
+      "id": "5D",
+      "direction": "down",
+      "row": 5,
+      "col": 8,
+      "answer": "YEAST",
+      "clue": "Microorganism used to study cell division",
+      "topic": "other",
+      "source": {
+        "title": "The best year: In 1986, my lab made a discovery that would change our understanding of life | Paul Nurse",
+        "url": "https://www.theguardian.com/commentisfree/2026/dec/25/best-year-1986-discovery-human-yeast-cells-life-forms-genes",
+        "published_date": "2026-12-25"
+      }
+    },
+    {
+      "id": "6A",
+      "direction": "across",
+      "row": 7,
+      "col": 1,
+      "answer": "BILLS",
+      "clue": "NFL team playing against the Broncos",
+      "topic": "sports",
+      "source": {
+        "title": "Christmas tripleheader: What We Learned from Packers-Bears, Bills-Broncos, Rams-Seahawks - NFL.com",
+        "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxQRWxST25rS2J2V1dVWEMyYU1YMlNHajFKb0QyMGw3SEhyMF9TeWVaYVRTSkFmZ1lDUTRDY0U4N2hKZ0Z6QjFBaDVHOE0zWWlJeTNBR0ppRXdJLU9XQkREc3liaENsWlc2cEFnb1FXWlh6aGxYTi1RMjlBYmxwM0ctRmliTTlaeDRobkQxYm51SXYyWHRQS2g4eWFkaTc3eHFBanJPN3ZnMWsxSjZJZ0Y0?oc=5",
+        "published_date": "2026-12-25"
+      }
+    },
+    {
+      "id": "7A",
+      "direction": "across",
+      "row": 9,
+      "col": 1,
+      "answer": "WARS",
+      "clue": "Global conflicts mentioned in a papal holiday address",
+      "topic": "current_affairs",
+      "source": {
+        "title": "Pope Leo Issues Christmas 'Wake-Up' Call Over AI and Global Wars - U.S. News & World Report",
+        "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxQZ1lqbDlfWEUtYzF6MHF1OUFNaERLQTMwMnVtYXZXZ1ZkR3ZHc1RSUHZvai1BdlBTMVJMdlFqNXVZcVV2amZRLWx2bkFRaVNGWHhSUVdGTlhyUElCcGFKb0d4QmU3MG00OUlEa0RWUDFPYmR3S1ZxR2xkcXNjemtzXzBSQ18yZFktNnhQS2c4eEFtbnV6X1hzWHVsS191bFBFMnVJcXIzWQ?oc=5",
+        "published_date": "2026-12-25"
+      }
+    }
+  ],
+  "plays": [
+    {
+      "persona": "sports_fan",
+      "attempts": [
+        {
+          "word": "4A",
+          "guess": "CENTURY"
+        },
+        {
+          "word": "6A",
+          "guess": "BILLS"
+        },
+        {
+          "word": "1A",
+          "guess": "VINYL"
+        },
+        {
+          "word": "2D",
+          "guess": "SMILE"
+        },
+        {
+          "word": "3A",
+          "guess": "PIPCHIL"
+        },
+        {
+          "word": "4D",
+          "guess": "CHINA"
+        },
+        {
+          "word": "5D",
+          "guess": "YEAST"
+        },
+        {
+          "word": "7A",
+          "guess": "WARS"
+        },
+        {
+          "word": "1A",
+          "guess": "VINYL"
+        }
+      ],
+      "gave_up": false,
+      "words_solved": 6
+    },
+    {
+      "persona": "entertainment_fan",
+      "attempts": [
+        {
+          "word": "1A",
+          "guess": "MUSIC"
+        },
+        {
+          "word": "3A",
+          "guess": "SHEFFIELD"
+        },
+        {
+          "word": "2D",
+          "guess": "SMILE"
+        },
+        {
+          "word": "4A",
+          "guess": "CENTURY"
+        },
+        {
+          "word": "4D",
+          "guess": "CHINA"
+        },
+        {
+          "word": "5D",
+          "guess": "YEAST"
+        },
+        {
+          "word": "6A",
+          "guess": "CHIEFS"
+        },
+        {
+          "word": "7A",
+          "guess": "WARS"
+        },
+        {
+          "word": "3A",
+          "guess": "VILLAGE"
+        }
+      ],
+      "gave_up": false,
+      "words_solved": 7
+    },
+    {
+      "persona": "current_affairs_fan",
+      "attempts": [
+        {
+          "word": "4D",
+          "guess": "CHINA"
+        },
+        {
+          "word": "7A",
+          "guess": "WARS"
+        },
+        {
+          "word": "1A",
+          "guess": "VINYL"
+        },
+        {
+          "word": "2D",
+          "guess": "SMILE"
+        },
+        {
+          "word": "3A",
+          "guess": "WIDDOP"
+        },
+        {
+          "word": "4A",
+          "guess": "CENTURY"
+        },
+        {
+          "word": "5D",
+          "guess": "YEAST"
+        },
+        {
+          "word": "6A",
+          "guess": "CHIEFS"
+        },
+        {
+          "word": "1A",
+          "guess": "MUSIC"
+        }
+      ],
+      "gave_up": false,
+      "words_solved": 6
+    }
+  ],
+  "metadata": {
+    "round_label": "round-3",
+    "word_count": 8,
+    "creator_model": "gemini-3.5-flash-lite",
+    "policy_version": 2,
+    "policy_frozen": false,
+    "policy_hash": "f18aa749dc6fc1b4",
+    "news_article_count": 25,
+    "news_topic_counts": {
+      "sports": 7,
+      "entertainment": 7,
+      "current_affairs": 7,
+      "other": 4
+    },
+    "candidate_stats": {
+      "raw_generated": 32,
+      "verified_pool_size": 16,
+      "verified_by_topic": {
+        "sports": 5,
+        "entertainment": 3,
+        "current_affairs": 3,
+        "other": 5
+      },
+      "rejected_counts": {
+        "answer_not_in_article": 2,
+        "invalid_answer_format": 1,
+        "duplicate_answer": 13
+      },
+      "clues_refined": 8
+    },
+    "grid_stats": {
+      "intersection_count": 7,
+      "cross_topic_intersections": 6,
+      "topic_counts": {
+        "sports": 2,
+        "entertainment": 2,
+        "current_affairs": 2,
+        "other": 2
+      },
+      "csp_score": 177.0,
+      "csp_nodes_explored": 266,
+      "csp_pass_used": "strict_policy",
+      "bounding_box": [
+        0,
+        0,
+        8,
+        7
+      ],
+      "seed": 1223413951
+    },
+    "word_audit": {
+      "1A": {
+        "number": 1,
+        "length": 5,
+        "source_headline": "CDs make unlikely comeback as Gen Z buys music it may never play",
+        "evidence_quote": "CDs make unlikely comeback as Gen Z buys music",
+        "difficulty": 2.5,
+        "clue_style": "definition",
+        "is_obscure_proper_noun": false
+      },
+      "2D": {
+        "number": 2,
+        "length": 5,
+        "source_headline": "Hate compulsory cheer at Christmas? Here\u2019s why science is on your side | Helen Pilcher",
+        "evidence_quote": "Can a fake smile make us feel happier",
+        "difficulty": 2.75,
+        "clue_style": "definition",
+        "is_obscure_proper_noun": false
+      },
+      "3A": {
+        "number": 3,
+        "length": 7,
+        "source_headline": "The Sheffield Carols at Christmas \u2013 in pictures",
+        "evidence_quote": "pubs and village halls across Sheffield and north Derbyshire",
+        "difficulty": 2.5,
+        "clue_style": "definition",
+        "is_obscure_proper_noun": false
+      },
+      "4A": {
+        "number": 4,
+        "length": 7,
+        "source_headline": "BBC Sport's big cricket quiz of the year",
+        "evidence_quote": "Do you remember who scored their maiden Ashes Test century back in January",
+        "difficulty": 2.5,
+        "clue_style": "definition",
+        "is_obscure_proper_noun": false
+      },
+      "4D": {
+        "number": 4,
+        "length": 5,
+        "source_headline": "China warns of global economic chaos over US chip law",
+        "evidence_quote": "China warns of global economic chaos over US chip law",
+        "difficulty": 3.25,
+        "clue_style": "definition",
+        "is_obscure_proper_noun": false
+      },
+      "5D": {
+        "number": 5,
+        "length": 5,
+        "source_headline": "The best year: In 1986, my lab made a discovery that would change our understanding of life | Paul Nurse",
+        "evidence_quote": "human cells control their division in the same way as yeast cells",
+        "difficulty": 2.75,
+        "clue_style": "definition",
+        "is_obscure_proper_noun": false
+      },
+      "6A": {
+        "number": 6,
+        "length": 5,
+        "source_headline": "Christmas tripleheader: What We Learned from Packers-Bears, Bills-Broncos, Rams-Seahawks",
+        "evidence_quote": "Christmas tripleheader: What We Learned from Packers-Bears, Bills-Broncos, Rams-Seahawks",
+        "difficulty": 2.5,
+        "clue_style": "definition",
+        "is_obscure_proper_noun": false
+      },
+      "7A": {
+        "number": 7,
+        "length": 4,
+        "source_headline": "Pope Leo Issues Christmas 'Wake-Up' Call Over AI and Global Wars",
+        "evidence_quote": "Pope Leo Issues Christmas 'Wake-Up' Call Over AI and Global Wars",
+        "difficulty": 3.25,
+        "clue_style": "definition",
+        "is_obscure_proper_noun": false
+      }
+    },
+    "masked_grid": [
+      "_____####",
+      "##_######",
+      "#_______#",
+      "##_######",
+      "#_______#",
+      "#_#####_#",
+      "_____##_#",
+      "#_#####_#",
+      "____###_#"
+    ],
+    "ascii_grid": "M U S I C # # # #\n# # M # # # # # #\n# V I L L A G E #\n# # L # # # # # #\n# C E N T U R Y #\n# H # # # # # E #\nB I L L S # # A #\n# N # # # # # S #\nW A R S # # # T #",
+    "play_diagnostics": {
+      "sports_fan": {
+        "persona": "sports_fan",
+        "display_name": "Sports Fan",
+        "words_solved": 6,
+        "total_words": 8,
+        "in_target_band": true,
+        "gave_up": false,
+        "miss_limit": 3,
+        "solved_ids": [
+          "2D",
+          "4A",
+          "4D",
+          "5D",
+          "6A",
+          "7A"
+        ],
+        "failed_ids": [
+          "1A",
+          "3A"
+        ],
+        "total_misses": 3,
+        "max_consecutive_misses_reached": 1,
+        "passes_used": 2,
+        "crossing_assisted_solves": 4,
+        "topic_breakdown": {
+          "sports": {
+            "solved": 2,
+            "total": 2
+          },
+          "entertainment": {
+            "solved": 0,
+            "total": 2
+          },
+          "current_affairs": {
+            "solved": 2,
+            "total": 2
+          },
+          "other": {
+            "solved": 2,
+            "total": 2
+          }
+        },
+        "attempts": [
+          {
+            "pass_number": 1,
+            "word": "4A",
+            "direction": "across",
+            "topic": "sports",
+            "in_allowed_topic": true,
+            "pattern_shown": "_______",
+            "known_letters_count": 0,
+            "guess": "CENTURY",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.95
+          },
+          {
+            "pass_number": 1,
+            "word": "6A",
+            "direction": "across",
+            "topic": "sports",
+            "in_allowed_topic": true,
+            "pattern_shown": "_____",
+            "known_letters_count": 0,
+            "guess": "BILLS",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.95
+          },
+          {
+            "pass_number": 1,
+            "word": "1A",
+            "direction": "across",
+            "topic": "entertainment",
+            "in_allowed_topic": false,
+            "pattern_shown": "_____",
+            "known_letters_count": 0,
+            "guess": "VINYL",
+            "correct": false,
+            "consecutive_misses_after": 1,
+            "confidence": 0.9
+          },
+          {
+            "pass_number": 1,
+            "word": "2D",
+            "direction": "down",
+            "topic": "other",
+            "in_allowed_topic": false,
+            "pattern_shown": "____E",
+            "known_letters_count": 1,
+            "guess": "SMILE",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.95
+          },
+          {
+            "pass_number": 1,
+            "word": "3A",
+            "direction": "across",
+            "topic": "entertainment",
+            "in_allowed_topic": false,
+            "pattern_shown": "_I_____",
+            "known_letters_count": 1,
+            "guess": "PIPCHIL",
+            "correct": false,
+            "consecutive_misses_after": 1,
+            "confidence": 0.2
+          },
+          {
+            "pass_number": 1,
+            "word": "4D",
+            "direction": "down",
+            "topic": "current_affairs",
+            "in_allowed_topic": false,
+            "pattern_shown": "C_I__",
+            "known_letters_count": 2,
+            "guess": "CHINA",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.99
+          },
+          {
+            "pass_number": 1,
+            "word": "5D",
+            "direction": "down",
+            "topic": "other",
+            "in_allowed_topic": false,
+            "pattern_shown": "Y____",
+            "known_letters_count": 1,
+            "guess": "YEAST",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.95
+          },
+          {
+            "pass_number": 1,
+            "word": "7A",
+            "direction": "across",
+            "topic": "current_affairs",
+            "in_allowed_topic": false,
+            "pattern_shown": "_A__",
+            "known_letters_count": 1,
+            "guess": "WARS",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.8
+          },
+          {
+            "pass_number": 2,
+            "word": "1A",
+            "direction": "across",
+            "topic": "entertainment",
+            "in_allowed_topic": false,
+            "pattern_shown": "__S__",
+            "known_letters_count": 1,
+            "guess": "VINYL",
+            "correct": false,
+            "consecutive_misses_after": 1,
+            "confidence": 0.9
+          }
+        ]
+      },
+      "entertainment_fan": {
+        "persona": "entertainment_fan",
+        "display_name": "Entertainment Fan",
+        "words_solved": 7,
+        "total_words": 8,
+        "in_target_band": false,
+        "gave_up": false,
+        "miss_limit": 4,
+        "solved_ids": [
+          "1A",
+          "2D",
+          "3A",
+          "4A",
+          "4D",
+          "5D",
+          "7A"
+        ],
+        "failed_ids": [
+          "6A"
+        ],
+        "total_misses": 2,
+        "max_consecutive_misses_reached": 1,
+        "passes_used": 2,
+        "crossing_assisted_solves": 6,
+        "topic_breakdown": {
+          "sports": {
+            "solved": 1,
+            "total": 2
+          },
+          "entertainment": {
+            "solved": 2,
+            "total": 2
+          },
+          "current_affairs": {
+            "solved": 2,
+            "total": 2
+          },
+          "other": {
+            "solved": 2,
+            "total": 2
+          }
+        },
+        "attempts": [
+          {
+            "pass_number": 1,
+            "word": "1A",
+            "direction": "across",
+            "topic": "entertainment",
+            "in_allowed_topic": true,
+            "pattern_shown": "_____",
+            "known_letters_count": 0,
+            "guess": "MUSIC",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.95
+          },
+          {
+            "pass_number": 1,
+            "word": "3A",
+            "direction": "across",
+            "topic": "entertainment",
+            "in_allowed_topic": true,
+            "pattern_shown": "_______",
+            "known_letters_count": 0,
+            "guess": "SHEFFIELD",
+            "correct": false,
+            "consecutive_misses_after": 1,
+            "confidence": 0.85
+          },
+          {
+            "pass_number": 1,
+            "word": "2D",
+            "direction": "down",
+            "topic": "other",
+            "in_allowed_topic": false,
+            "pattern_shown": "S____",
+            "known_letters_count": 1,
+            "guess": "SMILE",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.99
+          },
+          {
+            "pass_number": 1,
+            "word": "4A",
+            "direction": "across",
+            "topic": "sports",
+            "in_allowed_topic": false,
+            "pattern_shown": "_E_____",
+            "known_letters_count": 1,
+            "guess": "CENTURY",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.95
+          },
+          {
+            "pass_number": 1,
+            "word": "4D",
+            "direction": "down",
+            "topic": "current_affairs",
+            "in_allowed_topic": false,
+            "pattern_shown": "C____",
+            "known_letters_count": 1,
+            "guess": "CHINA",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.95
+          },
+          {
+            "pass_number": 1,
+            "word": "5D",
+            "direction": "down",
+            "topic": "other",
+            "in_allowed_topic": false,
+            "pattern_shown": "Y____",
+            "known_letters_count": 1,
+            "guess": "YEAST",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.95
+          },
+          {
+            "pass_number": 1,
+            "word": "6A",
+            "direction": "across",
+            "topic": "sports",
+            "in_allowed_topic": false,
+            "pattern_shown": "_I___",
+            "known_letters_count": 1,
+            "guess": "CHIEFS",
+            "correct": false,
+            "consecutive_misses_after": 1,
+            "confidence": 0.9
+          },
+          {
+            "pass_number": 1,
+            "word": "7A",
+            "direction": "across",
+            "topic": "current_affairs",
+            "in_allowed_topic": false,
+            "pattern_shown": "_A__",
+            "known_letters_count": 1,
+            "guess": "WARS",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.8
+          },
+          {
+            "pass_number": 2,
+            "word": "3A",
+            "direction": "across",
+            "topic": "entertainment",
+            "in_allowed_topic": true,
+            "pattern_shown": "_I_____",
+            "known_letters_count": 1,
+            "guess": "VILLAGE",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.9
+          }
+        ]
+      },
+      "current_affairs_fan": {
+        "persona": "current_affairs_fan",
+        "display_name": "Current Affairs Fan",
+        "words_solved": 6,
+        "total_words": 8,
+        "in_target_band": true,
+        "gave_up": false,
+        "miss_limit": 6,
+        "solved_ids": [
+          "1A",
+          "2D",
+          "4A",
+          "4D",
+          "5D",
+          "7A"
+        ],
+        "failed_ids": [
+          "3A",
+          "6A"
+        ],
+        "total_misses": 3,
+        "max_consecutive_misses_reached": 1,
+        "passes_used": 2,
+        "crossing_assisted_solves": 4,
+        "topic_breakdown": {
+          "sports": {
+            "solved": 1,
+            "total": 2
+          },
+          "entertainment": {
+            "solved": 1,
+            "total": 2
+          },
+          "current_affairs": {
+            "solved": 2,
+            "total": 2
+          },
+          "other": {
+            "solved": 2,
+            "total": 2
+          }
+        },
+        "attempts": [
+          {
+            "pass_number": 1,
+            "word": "4D",
+            "direction": "down",
+            "topic": "current_affairs",
+            "in_allowed_topic": true,
+            "pattern_shown": "_____",
+            "known_letters_count": 0,
+            "guess": "CHINA",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 1.0
+          },
+          {
+            "pass_number": 1,
+            "word": "7A",
+            "direction": "across",
+            "topic": "current_affairs",
+            "in_allowed_topic": true,
+            "pattern_shown": "_A__",
+            "known_letters_count": 1,
+            "guess": "WARS",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.95
+          },
+          {
+            "pass_number": 1,
+            "word": "1A",
+            "direction": "across",
+            "topic": "entertainment",
+            "in_allowed_topic": false,
+            "pattern_shown": "_____",
+            "known_letters_count": 0,
+            "guess": "VINYL",
+            "correct": false,
+            "consecutive_misses_after": 1,
+            "confidence": 0.9
+          },
+          {
+            "pass_number": 1,
+            "word": "2D",
+            "direction": "down",
+            "topic": "other",
+            "in_allowed_topic": false,
+            "pattern_shown": "_____",
+            "known_letters_count": 0,
+            "guess": "SMILE",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.9
+          },
+          {
+            "pass_number": 1,
+            "word": "3A",
+            "direction": "across",
+            "topic": "entertainment",
+            "in_allowed_topic": false,
+            "pattern_shown": "_I_____",
+            "known_letters_count": 1,
+            "guess": "WIDDOP",
+            "correct": false,
+            "consecutive_misses_after": 1,
+            "confidence": 0.8
+          },
+          {
+            "pass_number": 1,
+            "word": "4A",
+            "direction": "across",
+            "topic": "sports",
+            "in_allowed_topic": false,
+            "pattern_shown": "CE_____",
+            "known_letters_count": 2,
+            "guess": "CENTURY",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.95
+          },
+          {
+            "pass_number": 1,
+            "word": "5D",
+            "direction": "down",
+            "topic": "other",
+            "in_allowed_topic": false,
+            "pattern_shown": "Y____",
+            "known_letters_count": 1,
+            "guess": "YEAST",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.95
+          },
+          {
+            "pass_number": 1,
+            "word": "6A",
+            "direction": "across",
+            "topic": "sports",
+            "in_allowed_topic": false,
+            "pattern_shown": "_I___",
+            "known_letters_count": 1,
+            "guess": "CHIEFS",
+            "correct": false,
+            "consecutive_misses_after": 1,
+            "confidence": 0.85
+          },
+          {
+            "pass_number": 2,
+            "word": "1A",
+            "direction": "across",
+            "topic": "entertainment",
+            "in_allowed_topic": false,
+            "pattern_shown": "__S__",
+            "known_letters_count": 1,
+            "guess": "MUSIC",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.85
+          }
+        ]
+      }
+    },
+    "round_metrics": {
+      "target_band": [
+        5,
+        6
+      ],
+      "scores": {
+        "sports_fan": 6,
+        "entertainment_fan": 7,
+        "current_affairs_fan": 6
+      },
+      "avg_score": 6.333,
+      "score_spread": 1,
+      "personas_in_band": 2,
+      "all_in_band": false,
+      "total_band_error": 1,
+      "puzzle_topic_counts": {
+        "sports": 2,
+        "entertainment": 2,
+        "current_affairs": 2,
+        "other": 2
+      },
+      "intersections": 7,
+      "cross_topic_intersections": 6,
+      "topic_solve_rates": {
+        "sports": 0.667,
+        "entertainment": 0.5,
+        "current_affairs": 1.0,
+        "other": 1.0
+      },
+      "per_persona": {
+        "sports_fan": {
+          "words_solved": 6,
+          "total_words": 8,
+          "in_target_band": true,
+          "band_error": 0,
+          "signed_delta_from_band": 0,
+          "miss_limit": 3,
+          "gave_up": false,
+          "total_misses": 3,
+          "max_consecutive_misses_reached": 1,
+          "crossing_assisted_solves": 4,
+          "topic_breakdown": {
+            "sports": {
+              "solved": 2,
+              "total": 2
+            },
+            "entertainment": {
+              "solved": 0,
+              "total": 2
+            },
+            "current_affairs": {
+              "solved": 2,
+              "total": 2
+            },
+            "other": {
+              "solved": 2,
+              "total": 2
+            }
+          },
+          "in_topic_rate": 1.0,
+          "other_topic_rate": 1.0,
+          "out_of_topic_rate": 0.5
+        },
+        "entertainment_fan": {
+          "words_solved": 7,
+          "total_words": 8,
+          "in_target_band": false,
+          "band_error": 1,
+          "signed_delta_from_band": 1,
+          "miss_limit": 4,
+          "gave_up": false,
+          "total_misses": 2,
+          "max_consecutive_misses_reached": 1,
+          "crossing_assisted_solves": 6,
+          "topic_breakdown": {
+            "sports": {
+              "solved": 1,
+              "total": 2
+            },
+            "entertainment": {
+              "solved": 2,
+              "total": 2
+            },
+            "current_affairs": {
+              "solved": 2,
+              "total": 2
+            },
+            "other": {
+              "solved": 2,
+              "total": 2
+            }
+          },
+          "in_topic_rate": 1.0,
+          "other_topic_rate": 1.0,
+          "out_of_topic_rate": 0.75
+        },
+        "current_affairs_fan": {
+          "words_solved": 6,
+          "total_words": 8,
+          "in_target_band": true,
+          "band_error": 0,
+          "signed_delta_from_band": 0,
+          "miss_limit": 6,
+          "gave_up": false,
+          "total_misses": 3,
+          "max_consecutive_misses_reached": 1,
+          "crossing_assisted_solves": 4,
+          "topic_breakdown": {
+            "sports": {
+              "solved": 1,
+              "total": 2
+            },
+            "entertainment": {
+              "solved": 1,
+              "total": 2
+            },
+            "current_affairs": {
+              "solved": 2,
+              "total": 2
+            },
+            "other": {
+              "solved": 2,
+              "total": 2
+            }
+          },
+          "in_topic_rate": 1.0,
+          "other_topic_rate": 1.0,
+          "out_of_topic_rate": 0.5
+        }
+      }
+    },
+    "generated_at_utc": "2026-12-31T16:36:33.907845+00:00"
+  }
+}

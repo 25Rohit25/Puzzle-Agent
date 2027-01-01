@@ -11,13 +11,13 @@
   "difficulty_by_topic": {
     "sports": 3.0,
     "entertainment": 3.0,
-    "current_affairs": 3.5,
+    "current_affairs": 3.0,
     "other": 3.0
   },
   "clue_scaffolding_by_topic": {
     "sports": 0.5,
     "entertainment": 0.5,
-    "current_affairs": 0.4,
+    "current_affairs": 0.5,
     "other": 0.5
   },
   "target_word_length_min": 4,
@@ -27,11 +27,11 @@
   "max_obscure_proper_nouns": 3,
   "allow_common_concepts_from_news": true,
   "candidate_pool_size": 40,
-  "clue_style_notes": "Ensure current affairs clues are slightly more challenging and less trivial to outside personas.",
+  "clue_style_notes": "Write concise, crisp, fair crossword clues strictly grounded in each article's facts. Never include the answer word or obvious stems in the clue. Calibrate specificity per topic difficulty and scaffolding scores.",
   "topic_guidance": {
     "sports": "Prefer recognizable teams, sports terms, cities, or headline athletes.",
     "entertainment": "Prefer widely known titles, genres, awards, or major names.",
-    "current_affairs": "Prefer slightly more specific agency acronyms and less obvious policy nouns.",
+    "current_affairs": "Prefer major institutions, countries, policy nouns, or leaders.",
     "other": "Prefer accessible science, tech, travel, or everyday news nouns."
   },
   "banned_clue_patterns": [

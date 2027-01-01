@@ -155,25 +155,45 @@ When all three personas land in `[5, 6]`, the optimizer can emit `should_hold=Tr
 
 ---
 
-## Live Run Results (`round-1..5`, `final-1..2`)
+## Old vs. New Optimization Trajectory (Damped EMA + `best_policy` + Dynamic Crossings)
 
-> **Model note:** Live runs executed with `gemini-3.5-flash-lite` (with automatic fallback to `gemini-3.1-flash-lite`) via `.env` because Google's free tier returned persistent `429`/`503`/`504` quota and high-demand errors on `gemini-helium` and `gemini-3.8-flash`. Defaults in `config.py` support `gemini-helium` and `gemini-3.8-flash` directly whenever capacity/tier allows.
+> **Model note:** Live runs executed with `gemini-3.5-flash-lite` (fallback `gemini-3.1-flash-lite`) via `.env` because Google's free tier returned persistent `429`/`503`/`504` errors on `gemini-helium` and `gemini-3.8-flash`. `final-3` (`2027-01-02`) is skipped until `2027-01-02` news is published (`FutureNewsDateError`).
 >
-> **Date note:** `final-3` (`2027-01-02`) was intentionally skipped on `2026-12-31` (`FutureNewsDateError`) so no fake news is ever fabricated. Re-run `python run_all.py --mode final --final-dates 2026-12-29 2026-12-30 2027-01-02` once `2027-01-02` news is published.
+> **Apples-to-apples comparison:** Both runs use the exact same 5 training dates (`2026-12-23`..`2026-12-27`), exact same 2 unseen final dates (`2026-12-29`, `2026-12-30`), and the exact same cached news under `data/news/`. The earlier baseline run is preserved under `outputs/baseline_v1/` and `state/baseline_v1/`.
 
-| Round | Date | Policy | `sports_fan` (lim 3) | `entertainment_fan` (lim 4) | `current_affairs_fan` (lim 6) | In `[5, 6]` | Band Err | Crossings | `check_puzzle.py` |
-| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| `round-1` | `2026-12-23` | `v0` | 6 | 6 | 7 | `2/3` | 1 | 8 | `PASS` |
-| `round-2` | `2026-12-24` | `v1` | 4 | 0 *(quit)* | 5 | `1/3` | 6 | 7 | `PASS` |
-| `round-3` | `2026-12-25` | `v2` | 6 | 7 | 6 | `2/3` | 1 | 7 | `PASS` |
-| `round-4` | `2026-12-26` | `v3` | 5 | 8 | 7 | `1/3` | 3 | 8 | `PASS` |
-| `round-5` | `2026-12-27` | `v4` | 4 *(quit)* | 2 *(quit)* | 5 | `1/3` | 4 | 7 | `PASS` |
-| `final-1` | `2026-12-29` | `v5` *(frozen)* | 7 | 7 | 8 | `0/3` | 4 | 9 | `PASS` |
-| `final-2` | `2026-12-30` | `v5` *(frozen)* | 2 *(quit)* | 7 | 7 | `0/3` | 5 | 9 | `PASS` |
+### Summary Comparison
 
-### Key Observations (Honest Post-Run Analysis)
+| Metric | Old Baseline (`baseline_v1`) | New Damped Loop | Change |
+| --- | ---: | ---: | --- |
+| Train mean `total_band_error` (R1–R5) | `3.00` | **`1.60`** | **`-46.7%`** |
+| Train total `band_error` (R1–R5) | `15` | **`8`** | **`-46.7%`** |
+| Train max single-round `band_error` | `6` | **`3`** | **`-50.0%`** |
+| Train max round-to-round swing | `5` (`1 → 6 → 1`) | **`2`** (`0 → 2 → 1 → 3 → 2`) | **`-60.0%`** |
+| Train persona hits inside `[5, 6]` | `7 / 15` | **`9 / 15`** | **`+2`** |
+| Unseen final mean `band_error` (`final-1..2`) | `4.50` | **`3.50`** | **`-22.2%`** |
+| Unseen final persona hits inside `[5, 6]` | `0 / 6` | **`2 / 6`** | **`+2`** |
+| Total give-ups across all 7 puzzles | `4` | **`1`** | **`-75.0%`** |
+| `sports_fan` (limit 3) give-ups | `2` (min `2/8`) | **`0`** (min **`5/8`**) | **`-100%`** |
+| Frozen policy selected for finals | `v5` *(last round)* | **`v0`** (`R1`: `5/6/6`, `err=0`) | Lowest band error |
 
-- **Closed-loop adaptation worked as designed:** All 5 policy diffs (`v0 -> v5`) were bounded, logged with root-cause diagnoses in `outputs/improvement_log.json`, and saved in `state/policy_round_0.json .. policy_round_5.json`. For example, after `round-2`'s obscure-name collapse (`entertainment_fan = 0`), the Optimizer banned obscure athlete surnames and niche property names and lifted scaffolding (`0.5 -> 0.75`), recovering `round-3` immediately to `6 / 7 / 6` (`band_err = 1`).
-- **Why `v5` slightly overshot on unseen finals:** Single-round feedback against varying daily news produced mild oscillation (`round-4`: `5/8/7` → tightened → `round-5`: `4/2/5` → loosened `other` scaffolding to `0.9` → `final-1`: `7/7/8`, `final-2`: `2/7/7` where `sports_fan` hit its stricter 3-miss streak limit early). The policy remained strictly frozen (`frozen=True`, verified by SHA-256 hash) across both unseen days.
-- **Validation:** `python check_puzzle.py outputs/round-1.json ... outputs/final-2.json` → **`7/7 PASS`**. `python -m pytest -v` → **`14 passed`**.
-- **Next engineering improvement:** Smooth optimizer updates with a 2-round moving average / smaller step decay across rounds 3–5, and cap `clue_scaffolding_by_topic.other` to reduce day-to-day overshoot.
+### Per-Round Scores & Band-Error Trajectory (Target: `[5, 6]` / 8)
+
+| Round | Date | Old Scores (`sp/en/ca`) | Old `BandErr` | New Policy | New Scores (`sp/en/ca`) | New `BandErr` | Decay | EMA Err | New `inter` | `check_puzzle.py` |
+| --- | --- | --- | ---: | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `round-1` | `2026-12-23` | `6/6/7` | 1 | `v0` *(best)* | **`5/6/6`** (`3/3`) | **0** | `1.00` | `0.000` | 7 | `PASS` |
+| `round-2` | `2026-12-24` | `4/0*/5` | 6 | `v1` | `6/3*/5` (`2/3`) | **2** | `0.85` | `-0.400` | 7 | `PASS` |
+| `round-3` | `2026-12-25` | `6/7/6` | 1 | `v2` | `6/4/6` (`2/3`) | **1** | `0.722` | `-0.467` | 7 | `PASS` |
+| `round-4` | `2026-12-26` | `5/8/7` | 3 | `v3` | `8/6/7` (`1/3`) | **3** | `0.614` | `+0.467` | 8 | `PASS` |
+| `round-5` | `2026-12-27` | `4*/2*/5` | 4 | `v4` | `5/7/7` (`1/3`) | **2** | `0.522` | `+0.800` | 8 | `PASS` |
+| `final-1` | `2026-12-29` | `7/7/8` (`v5`) | 4 | `v0` *(frozen)* | **`6/6/7`** (`2/3`) | **1** | — | — | 9 | `PASS` |
+| `final-2` | `2026-12-30` | `2*/7/7` (`v5`) | 5 | `v0` *(frozen)* | `8/8/8` (`0/3`) | 6 | — | — | 10 | `PASS` |
+
+*(`*` indicates the persona hit its consecutive miss-streak limit and gave up.)*
+
+### What Changed & Honest Post-Run Takeaway
+
+- **Damped 2-round EMA optimizer (`config.py`, `optimizer.py`):** Tightened mutation caps (`±0.35` difficulty, `±0.12` scaffolding, `0.85` / `0.80` `other` ceilings), blended `0.60 * current + 0.40 * previous` signed errors, applied `0.85^(round-1)` step decay, attenuated opposing single-day swings to `0.35×`, locked Round-1 quotas, and capped new banned patterns to `1`/round.
+- **`best_policy` selection (`state/best_policy.json`, `state/best_policy_meta.json`):** Ranks rounds by `(total_band_error, -personas_in_band, score_spread, quit_count, -round)` and freezes the strictly lowest-error policy (`v0`, `round-1`: `5/6/6`, `band_err=0`, hash `1f6befcc8aca7f59`) for unseen final evaluation instead of blindly freezing Round 5.
+- **Anti-streak protection for fragile `sports_fan` (`grid_builder.py`, `player_agent.py`):** Rewarded `sports` ↔ non-`sports`/`other` bridges in the CSP scorer, and updated the fixed stateless Player loop to re-rank remaining clues dynamically after each solve/miss so revealed crossing letters are exploited immediately (eliminating both `sports_fan` give-ups: `2 → 0`, min score `2 → 5`).
+- **Remaining observation on `final-2`:** With `10` intersections on `2026-12-30`, crossing letters made every word guessable (`8/8/8`, `spread=0`), lifting `final-2` above the `[5, 6]` ceiling. Next lever if iterating further: gently cap grid density around `7–8` crossings (or nudge baseline difficulty up slightly when `inter >= 9`).
+- **Validation:** `python check_puzzle.py outputs/round-1.json ... outputs/final-2.json` → **`7/7 PASS`**. `python -m pytest -v` → **`16 passed in 2.16s`**.

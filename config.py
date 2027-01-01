@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import os
 import random
+import re
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -381,6 +382,17 @@ _NON_RETRYABLE_MARKERS = (
 )
 
 
+def _extract_retry_delay_s(exc: Exception) -> float | None:
+    msg = str(exc)
+    m = re.search(r"retryDelay['\"]?\s*[:=]\s*['\"]?(\d+(?:\.\d+)?)s", msg, flags=re.IGNORECASE)
+    if m:
+        return float(m.group(1))
+    m2 = re.search(r"retry in\s+(\d+(?:\.\d+)?)s", msg, flags=re.IGNORECASE)
+    if m2:
+        return float(m2.group(1))
+    return None
+
+
 def _is_retryable_gemini_error(exc: Exception) -> bool:
     if isinstance(exc, (TimeoutError, ConnectionError)):
         return True
@@ -491,7 +503,11 @@ def generate_content_with_retry(
                     )
                     raise
 
-                delay = min(cap, base * (2 ** (attempt - 1))) + random.uniform(0.0, 1.0)
+                parsed_delay = _extract_retry_delay_s(exc)
+                if parsed_delay is not None:
+                    delay = min(65.0, parsed_delay + 2.0)
+                else:
+                    delay = min(cap, base * (2 ** (attempt - 1))) + random.uniform(0.0, 1.0)
                 if has_more_attempts:
                     logger.warning(
                         "[gemini] %s model=%s transient error after %.1fs (attempt %d/%d): %s — retrying in %.1fs",

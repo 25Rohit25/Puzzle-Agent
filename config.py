@@ -195,7 +195,7 @@ POLICY_MUTATION_BOUNDS: MappingProxyType[str, float | int] = MappingProxyType(
         "max_length_delta": 1,
         "max_intersection_delta": 1,
         "min_intersections": 7,
-        "max_intersections": 12,
+        "max_intersections": 8,  # Sweet spot 7-8 avoids 10-crossing 8/8/8 giveaways
         "max_pool_size_delta": 8,
         "min_pool_size": 24,
         "max_pool_size": 56,
@@ -247,9 +247,9 @@ class CreatorPolicy(BaseModel):
     candidate_pool_size: int = Field(ge=24, le=56, default=40)
     clue_style_notes: str = Field(
         default=(
-            "Write concise, crisp, fair crossword clues strictly grounded in each article's "
-            "facts. Never include the answer word or obvious stems in the clue. Calibrate "
-            "specificity per topic difficulty and scaffolding scores."
+            "Anchor every clue in a specific, factual event from that day's article — never "
+            "write generic dictionary definitions or vague multi-synonym clues. Ban stopwords "
+            "and filler words. Target 1 accessible anchor clue and 1 tighter specific clue per topic."
         ),
         max_length=600,
     )

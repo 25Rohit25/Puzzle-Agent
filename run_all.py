@@ -429,8 +429,9 @@ def main(argv: list[str] | None = None) -> int:
             )
 
         best_policy, best_meta = select_best_policy(log_entries)
-        save_best_policy(best_policy, best_meta)
         policy, frozen_hash = freeze_policy(best_policy)
+        best_meta["frozen_policy_hash"] = frozen_hash
+        save_best_policy(best_policy, best_meta)
         logger.info(
             "Best policy SELECTED & FROZEN: round=%s version=v%d band_err=%s in_band=%s/3 hash=%s",
             best_meta.get("best_round"),

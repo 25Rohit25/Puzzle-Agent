@@ -947,3 +947,22 @@ def test_sports_fan_dynamic_crossings_avoid_blind_out_of_domain_streak():
     assert res.attempts[2].known_letters_count >= 1
     assert res.gave_up is False
     assert res.words_solved >= 5
+
+
+def test_creator_rejects_stopwords_and_generic_textbook_clues():
+    from creator_agent import _verify_raw_candidates
+
+    news = _make_sample_news("2026-12-27")
+    article_map = {i + 1: a for i, a in enumerate(news.articles)}
+    raw = [
+        RawCandidate(article_number=1, answer="WHAT", clue="Query heading for soccer derby match today", evidence_quote="Arsenal secured a dramatic victory over Chelsea"),
+        RawCandidate(article_number=1, answer="SON", clue="Family member referenced during the soccer derby", evidence_quote="Arsenal secured a dramatic victory over Chelsea"),
+        RawCandidate(article_number=7, answer="COMET", clue="Land area surrounded by icy cosmic space", evidence_quote="tracked a bright icy comet passing along"),
+        RawCandidate(article_number=7, answer="ORBIT", clue="Too short clue", evidence_quote="passing along an unusual polar orbit while"),
+        RawCandidate(article_number=7, answer="COMET", clue="Bright icy body tracked nearing inner solar system", evidence_quote="tracked a bright icy comet passing along"),
+    ]
+    verified, rej = _verify_raw_candidates(raw, article_map, "2026-12-27", set())
+    assert [c.answer for c in verified] == ["COMET"]
+    assert rej["banned_filler_word"] == 1
+    assert rej["invalid_answer_format"] == 1  # SON < 4 chars when allow_short_3char=False
+    assert rej["generic_or_vague_clue"] == 2

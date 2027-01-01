@@ -312,9 +312,13 @@ def _score_solution(
         else:
             score -= 18.0 * diff
 
-    score += total_inter * 4.0
+    # Sweet spot is 7-8 crossings: enough bridges for crossing deduction without turning
+    # the board into a 10-crossing 8/8/8 giveaway (observed on final-2 in damped_v2).
+    score += min(total_inter, 8) * 4.0
+    if total_inter > 8:
+        score -= (total_inter - 8) * 6.0
     if policy.prefer_cross_topic_bridges:
-        score += cross_topic_inter * 7.5
+        score += min(cross_topic_inter, 7) * 7.5
     else:
         score += cross_topic_inter * 1.5
 

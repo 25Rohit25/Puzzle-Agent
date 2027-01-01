@@ -43,6 +43,38 @@ logger = logging.getLogger(__name__)
 _ALPHA_RE = re.compile(r"^[A-Z]+$")
 _WS_RE = re.compile(r"\s+")
 
+# Reject stopwords and vague meta-news filler words that caused wild 2/2/4 & 3/0/2 collapses.
+BANNED_FILLER_WORDS: frozenset[str] = frozenset(
+    {
+        "WHAT", "WHEN", "WHERE", "WHICH", "WHOSE", "WHOM", "WITH", "FROM", "INTO", "OVER",
+        "UNDER", "AFTER", "BEFORE", "ABOUT", "ABOVE", "BELOW", "WHILE", "THAT", "THIS",
+        "THESE", "THOSE", "THEIR", "THERE", "THEM", "THEN", "THAN", "THEY", "HAVE", "BEEN",
+        "BEING", "WERE", "WILL", "WOULD", "COULD", "SHOULD", "MIGHT", "MUST", "MORE", "MOST",
+        "MUCH", "MANY", "SOME", "SUCH", "SAME", "SELF", "ONLY", "JUST", "EVEN", "ALSO",
+        "VERY", "HERE", "GOOD", "BEST", "BACK", "DOWN", "NEXT", "LAST", "FIRST", "NEWS",
+        "QUIZ", "WORD", "WORDS", "STORY", "POST", "READ", "READER", "READERS", "LIST",
+        "FACT", "FACTS", "PART", "SIDE", "WAYS", "MADE", "MAKE", "TAKE", "LOOK", "FIND",
+        "TELL", "HELP", "GIVE", "NEED", "KEEP", "COME", "WENT", "SAID", "SAYS", "KNOW",
+        "TIME", "TIMES", "YEAR", "YEARS", "WEEK", "WEEKS", "DAYS", "TODAY", "MONTH",
+        "THING", "THINGS", "ITEM", "ITEMS", "STUFF", "KIND", "TYPE", "CASE", "AREA",
+        "INFO", "NOTE", "NOTES", "TEXT", "LINE", "LINES", "PAGE", "VIEW", "VIEWS", "LIVE",
+        "SHOW", "SHOWS", "MAN", "MEN", "WOMAN", "WOMEN", "GIRL", "GUY", "KID", "BOY", "SON",
+        "ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN", "EIGHT", "NINE", "TEN",
+    }
+)
+
+_GENERIC_CLUE_PATTERNS: tuple[re.Pattern[str], ...] = (
+    re.compile(r"\bland area surrounded by\b", re.IGNORECASE),
+    re.compile(r"\bbasic units? of living\b", re.IGNORECASE),
+    re.compile(r"\bcurrent events information\b", re.IGNORECASE),
+    re.compile(r"\bquery heading\b", re.IGNORECASE),
+    re.compile(r"\bresult tallies?\b", re.IGNORECASE),
+    re.compile(r"\bmentioned in (?:the )?article\b", re.IGNORECASE),
+    re.compile(r"\bword from (?:the )?(?:headline|article|story)\b", re.IGNORECASE),
+)
+MIN_QUALITY_WORD_LEN = 4
+MIN_CLUE_WORD_COUNT = 5
+
 
 class RawCandidate(BaseModel):
     """Structured candidate emitted by the Creator LLM before deterministic verification."""
@@ -214,17 +246,23 @@ def _build_extraction_prompt(
         f"from ONE day's real news ({daily_news.date}) for a 9x9, 8-word connected crossword.\n\n"
         "=== HARD GROUNDING RULES (DETERMINISTICALLY CHECKED) ===\n"
         f"- Generate up to {policy.candidate_pool_size} DIVERSE candidates spread across all 4 topics.\n"
-        f"- Every answer MUST be a single uppercase A-Z word, length {MIN_WORD_LENGTH}-{MAX_WORD_LENGTH} "
-        f"(prefer {policy.target_word_length_min}-{policy.target_word_length_max} letters when possible).\n"
-        "- Every answer MUST appear literally as a word inside its cited ARTICLE's headline or TEXT.\n"
+        "- Every answer MUST be a single uppercase A-Z word, length 4-9 "
+        f"(prefer {max(4, policy.target_word_length_min)}-{policy.target_word_length_max} letters when possible).\n"
+        "- NO stopwords, meta-news words, or vague filler (e.g., WHAT, NEWS, QUIZ, TIME, YEAR, MORE, SON, LIVE).\n"
+        "- Every answer MUST be a concrete, news-specific noun, entity, place, event, or key term literally inside its cited ARTICLE.\n"
         "- Every evidence_quote MUST be copied verbatim from that cited ARTICLE.\n"
         "- Choose vowel-rich, crossing-friendly words (letters like E, A, O, I, R, S, T, N, L) so "
-        "a deterministic CSP solver can intersect 8 words cleanly inside a 9x9 grid.\n"
+        "a deterministic CSP solver can intersect 7-8 words cleanly inside a 9x9 grid.\n"
+        "- NEWS-ANCHORED CLUE QUALITY (critical for hitting [5, 6] / 8 without 8/8/8 or 2/2/4 swings):\n"
+        "  * NEVER write generic textbook/dictionary definitions (BAD: 'Land area surrounded by water' for ISLAND).\n"
+        "  * NEVER write vague multi-synonym clues (BAD: 'Macroeconomic risk factors for 2027' or 'Result tallies').\n"
+        "  * ALWAYS anchor the clue in the article's concrete story hook (GOOD: 'US military operation that drew a defiant response from Havana' for AIRSTRIKE).\n"
+        "  * Balance specificity across each topic: aim for 1 widely recognizable anchor candidate and 1 tighter event-specific candidate (no obscure local surnames).\n"
+        "  * Every clue MUST be at least 5 words long.\n"
         "- STRICT ANTI-LEAK: removing spaces/punctuation from a clue MUST NOT reveal the answer "
         "as a substring (e.g., avoid 'factory' or 'act or' for answer ACTOR).\n"
         "- NO duplicate answers across candidates.\n"
         f"- Keep obscure proper nouns limited (policy max in final grid: {policy.max_obscure_proper_nouns}).\n"
-        f"- Allow common news concepts/nouns: {policy.allow_common_concepts_from_news}.\n\n"
         "=== ACTIVE CREATOR POLICY ===\n"
         f"Policy version: {policy.policy_version}\n"
         f"Clue style notes: {policy.clue_style_notes}\n"
@@ -266,10 +304,15 @@ def _build_refinement_prompt(
     banned_lines = "\n".join(f"  - {item}" for item in policy.banned_clue_patterns)
     return (
         "Refine the clues for these 8 already-placed crossword entries so their difficulty and "
-        "scaffolding accurately match the active Creator Policy.\n"
+        "specificity hit the [5, 6] / 8 target band across all 3 personas consistently.\n"
         "STRICT RULES:\n"
         "- Keep every entry id EXACTLY unchanged.\n"
         "- Do NOT invent facts outside each entry's evidence_quote / article_excerpt.\n"
+        "- Every clue MUST be at least 5 words long and point to ONE unambiguous news-anchored answer.\n"
+        "- NEVER write generic textbook/dictionary definitions or vague multi-synonym clues.\n"
+        "- Calibrate per-puzzle mix: keep 'other' clues concrete and approachable, and within each "
+        "rival topic (sports, entertainment, current_affairs) pair 1 accessible hook with 1 firmer "
+        "event-specific detail so non-fans solve ~half via crossings + context.\n"
         "- STRICT ANTI-LEAK: removing spaces/punctuation from a clue MUST NOT contain the answer "
         "letters as a contiguous substring.\n"
         "- Remember persona miss limits: sports_fan=3, entertainment_fan=4, current_affairs_fan=6. "
@@ -281,19 +324,31 @@ def _build_refinement_prompt(
     )
 
 
+def _is_generic_clue(clue: str) -> bool:
+    if len(re.findall(r"[A-Za-z0-9]+", clue)) < MIN_CLUE_WORD_COUNT:
+        return True
+    return any(pat.search(clue) for pat in _GENERIC_CLUE_PATTERNS)
+
+
 def _verify_raw_candidates(
     raw_candidates: list[RawCandidate],
     article_map: dict[int, NewsArticle],
     expected_date: str,
     seen_answers: set[str],
+    *,
+    allow_short_3char: bool = False,
 ) -> tuple[list[CrosswordCandidate], Counter[str]]:
     verified: list[CrosswordCandidate] = []
     rejections: Counter[str] = Counter()
+    min_len = MIN_WORD_LENGTH if allow_short_3char else MIN_QUALITY_WORD_LEN
 
     for raw in raw_candidates:
         ans = raw.answer.strip().upper()
-        if not _ALPHA_RE.match(ans) or not (MIN_WORD_LENGTH <= len(ans) <= MAX_WORD_LENGTH):
+        if not _ALPHA_RE.match(ans) or not (min_len <= len(ans) <= MAX_WORD_LENGTH):
             rejections["invalid_answer_format"] += 1
+            continue
+        if ans in BANNED_FILLER_WORDS:
+            rejections["banned_filler_word"] += 1
             continue
         if ans in seen_answers:
             rejections["duplicate_answer"] += 1
@@ -311,6 +366,9 @@ def _verify_raw_candidates(
         clue = raw.clue.strip()
         if len(clue) < 8:
             rejections["clue_too_short"] += 1
+            continue
+        if _is_generic_clue(clue):
+            rejections["generic_or_vague_clue"] += 1
             continue
         if clue_contains_answer(ans, clue):
             rejections["clue_leaks_answer"] += 1
@@ -356,7 +414,7 @@ def _make_gemini_helpers(client=None):
             if is_thinking_model(model_name):
                 kwargs["thinking_config"] = types.ThinkingConfig(thinking_level=CREATOR_THINKING_LEVEL)
             else:
-                kwargs["temperature"] = 0.2
+                kwargs["temperature"] = 0.0  # Deterministic extraction & refinement cuts coin-flip variance
             return types.GenerateContentConfig(**kwargs)
 
         return _build
@@ -476,7 +534,7 @@ def create_puzzle(
         rescue_batch = candidate_gen_fn(rescue_prompt, batch)
         raw_count_total += len(rescue_batch.candidates)
         rescue_verified, rescue_rej = _verify_raw_candidates(
-            rescue_batch.candidates, article_map, daily_news.date, seen_answers
+            rescue_batch.candidates, article_map, daily_news.date, seen_answers, allow_short_3char=True
         )
         verified_pool.extend(rescue_verified)
         total_rejections.update(rescue_rej)
@@ -498,7 +556,7 @@ def create_puzzle(
                     continue
                 new_clue = ref.clue.strip()
                 ans = entry["answer"]
-                if len(new_clue) < 8:
+                if len(new_clue) < 8 or _is_generic_clue(new_clue):
                     continue
                 if clue_contains_answer(ans, new_clue):
                     continue

@@ -966,3 +966,100 @@ def test_creator_rejects_stopwords_and_generic_textbook_clues():
     assert rej["banned_filler_word"] == 1
     assert rej["invalid_answer_format"] == 1  # SON < 4 chars when allow_short_3char=False
     assert rej["generic_or_vague_clue"] == 2
+
+
+def test_grid_builder_centers_bounding_box_in_9x9():
+    from grid_builder import PlacedWord, center_placed_words
+
+    news = _make_sample_news("2026-12-27")
+    cands = _make_sample_candidates(news)
+    # Intentionally place a small 5x4 component pushed into the bottom-right corner (rows 4..8, cols 5..8).
+    short_a = cands[8]   # CAST (4)
+    short_d = cands[18]  # COMET (5)
+    corner_placed = [
+        PlacedWord(candidate=short_a, row=5, col=5, direction="across"),  # r=5, c=5..8
+        PlacedWord(candidate=short_d, row=4, col=5, direction="down"),    # r=4..8, c=5
+    ]
+    centered, bbox = center_placed_words(corner_placed, size=GRID_SIZE)
+    min_r, min_c, max_r, max_c = bbox
+    # Height=5 -> target min_r=(9-5)//2=2 (rows 2..6); Width=4 -> target min_c=(9-4)//2=2 (cols 2..5).
+    assert (min_r, max_r) == (2, 6)
+    assert (min_c, max_c) == (2, 5)
+    assert len(centered) == 2
+
+    # Full CSP build must also return centered bounding box (never pushed flush to bottom-right).
+    policy = build_initial_policy()
+    result = build_crossword_grid(cands, policy, seed=123)
+    r0, c0, r1, c1 = result.bounding_box
+    height = r1 - r0 + 1
+    width = c1 - c0 + 1
+    assert r0 == (GRID_SIZE - height) // 2
+    assert c0 == (GRID_SIZE - width) // 2
+
+
+def test_cross_clue_leak_detection_and_repair():
+    from creator_agent import find_cross_clue_leaks
+
+    words = [
+        {"id": "1D", "answer": "ROMVARI", "clue": "Toronto filmmaker featured in the festival premiere"},
+        {"id": "3A", "answer": "TORONTO", "clue": "Canadian city hosting the autumn cinema premiere"},
+        {"id": "5A", "answer": "EAST", "clue": "Storm swept across the eastern coast overnight"},
+    ]
+    leaks = find_cross_clue_leaks(words)
+    assert leaks == [("1D", "3A", "TORONTO")]  # 'eastern' must NOT false-trigger 'EAST'
+
+    # End-to-end repair through create_puzzle's targeted cross-clue leak repair pass.
+    news = _make_sample_news("2026-12-27")
+    policy = build_initial_policy()
+    base_cands = _make_sample_candidates(news)
+    exact_articles = [a for a in news.articles if a.published_date == news.date]
+    idx_by_url = {a.url: i + 1 for i, a in enumerate(exact_articles)}
+
+    def gen(_prompt: str, _prev) -> CandidateBatch:
+        return CandidateBatch(
+            candidates=[
+                RawCandidate(
+                    article_number=idx_by_url[c.source_url],
+                    answer=c.answer,
+                    clue=c.clue,
+                    evidence_quote=c.evidence_quote,
+                    difficulty=3.0,
+                )
+                for c in base_cands
+            ]
+        )
+
+    refine_calls = {"n": 0}
+
+    def refiner(prompt: str) -> RefinedClueBatch:
+        refine_calls["n"] += 1
+        if refine_calls["n"] == 1:
+            # Deliberately inject a cross-clue leak on the first word referencing the second word.
+            # Extract ids/answers from prompt.
+            import re as _re
+            matches = _re.findall(r"- id=(\S+) \| answer=(\S+)", prompt)
+            if len(matches) >= 2:
+                first_id = matches[0][0]
+                second_ans = matches[1][1]
+                return RefinedClueBatch(
+                    clues=[
+                        RefinedClue(
+                            id=first_id,
+                            clue=f"Key item connected directly to {second_ans} news story",
+                            difficulty=3.0,
+                        )
+                    ]
+                )
+        return RefinedClueBatch(clues=[])
+
+    puzzle = create_puzzle(
+        news,
+        policy,
+        puzzle_id="leak-guard-test",
+        round_label="test",
+        candidate_gen_fn=gen,
+        clue_refiner_fn=refiner,
+    )
+    # Stage 3 must reject the injected cross-clue leak so zero leaks remain in the output.
+    assert find_cross_clue_leaks(puzzle["words"]) == []
+    assert puzzle["metadata"]["candidate_stats"]["cross_clue_leaks_remaining"] == 0

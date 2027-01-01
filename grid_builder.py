@@ -290,6 +290,27 @@ def _bounding_box(placed: list[PlacedWord]) -> tuple[int, int, int, int]:
     return (min(rows), min(cols), max(rows), max(cols))
 
 
+def center_placed_words(
+    placed: list[PlacedWord],
+    size: int = GRID_SIZE,
+) -> tuple[list[PlacedWord], tuple[int, int, int, int]]:
+    """Shift a connected placed word set to center its bounding box inside the size x size grid."""
+    if not placed:
+        return [], (0, 0, 0, 0)
+    min_r, min_c, max_r, max_c = _bounding_box(placed)
+    height = max_r - min_r + 1
+    width = max_c - min_c + 1
+    target_r = max(0, (size - height) // 2)
+    target_c = max(0, (size - width) // 2)
+    dr = target_r - min_r
+    dc = target_c - min_c
+    centered = [
+        PlacedWord(candidate=p.candidate, row=p.row + dr, col=p.col + dc, direction=p.direction)
+        for p in placed
+    ]
+    return centered, _bounding_box(centered)
+
+
 def _score_solution(
     placed: list[PlacedWord],
     policy: CreatorPolicy,
@@ -485,16 +506,17 @@ def _run_csp_pass(
                 return
             solutions_found += 1
             if best_result is None or score > best_result.score:
+                centered_placed, centered_bbox = center_placed_words(state.placed, GRID_SIZE)
                 best_result = GridBuildResult(
-                    grid=_build_grid_matrix(state.placed),
-                    entries=_assign_standard_numbering(state.placed),
+                    grid=_build_grid_matrix(centered_placed),
+                    entries=_assign_standard_numbering(centered_placed),
                     intersection_count=total_inter,
                     cross_topic_intersections=cross_inter,
                     topic_counts={t: int(state.topic_counts[t]) for t in TOPICS},
                     score=score,
                     nodes_explored=nodes,
                     pass_used=pass_name,
-                    bounding_box=bbox,
+                    bounding_box=centered_bbox,
                 )
             return
 

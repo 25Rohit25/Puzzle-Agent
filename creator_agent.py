@@ -164,6 +164,40 @@ def clue_contains_answer(answer: str, clue: str) -> bool:
     return answer.lower() in re.sub(r"[^a-z]", "", clue.lower())
 
 
+def clue_mentions_other_answer(other_answer: str, clue: str) -> bool:
+    """Return True if another puzzle word's answer leaks inside this clue.
+
+    Uses whole-word matching for all lengths (>=3) and stripped-substring matching
+    for longer answers (>=5) so e.g. 'Toronto-based' catches TORONTO without false
+    positives on short common letter sequences like 'east' inside 'eastern'.
+    """
+    ans = other_answer.strip()
+    if len(ans) < 3:
+        return False
+    if re.search(rf"\b{re.escape(ans)}\b", clue, flags=re.IGNORECASE):
+        return True
+    if len(ans) >= 5:
+        stripped = re.sub(r"[^a-z]", "", clue.lower())
+        if ans.lower() in stripped:
+            return True
+    return False
+
+
+def find_cross_clue_leaks(words: list[dict[str, Any]]) -> list[tuple[str, str, str]]:
+    """Return list of (clue_word_id, leaked_word_id, leaked_answer) for cross-clue leaks."""
+    leaks: list[tuple[str, str, str]] = []
+    for i, target in enumerate(words):
+        clue = str(target.get("clue", ""))
+        tid = str(target.get("id", ""))
+        for j, other in enumerate(words):
+            if i == j:
+                continue
+            other_ans = str(other.get("answer", "")).upper()
+            if clue_mentions_other_answer(other_ans, clue):
+                leaks.append((tid, str(other.get("id", "")), other_ans))
+    return leaks
+
+
 def _normalize_text(text: str) -> str:
     return _WS_RE.sub(" ", text.lower()).strip()
 
@@ -545,13 +579,15 @@ def create_puzzle(
 
     # Stage 3: Policy-calibrated clue refinement on the exact 8 placed words.
     refined_applied = 0
+    all_answers = {str(e["id"]): str(e["answer"]).upper() for e in entries}
     if enable_refinement and clue_refiner_fn is not None:
         try:
             ref_prompt = _build_refinement_prompt(entries, article_by_url, policy)
             refined_batch = clue_refiner_fn(ref_prompt)
             refined_map = {item.id: item for item in refined_batch.clues}
             for entry in entries:
-                ref = refined_map.get(entry["id"])
+                eid = str(entry["id"])
+                ref = refined_map.get(eid)
                 if ref is None:
                     continue
                 new_clue = ref.clue.strip()
@@ -560,12 +596,57 @@ def create_puzzle(
                     continue
                 if clue_contains_answer(ans, new_clue):
                     continue
+                if any(clue_mentions_other_answer(other_ans, new_clue) for oid, other_ans in all_answers.items() if oid != eid):
+                    continue
                 entry["clue"] = new_clue
                 entry["difficulty"] = round(float(ref.difficulty), 2)
                 entry["clue_style"] = ref.clue_style.strip() or entry["clue_style"]
                 refined_applied += 1
         except Exception as exc:
             logger.warning("Clue refinement skipped due to error (using Stage 1 verified clues): %s", exc)
+
+    # Post-generation cross-clue leak check (+ single targeted repair if a refiner is available).
+    cross_leaks = find_cross_clue_leaks(entries)
+    cross_leaks_repaired = 0
+    if cross_leaks and enable_refinement and clue_refiner_fn is not None:
+        leaking_ids = {tid for tid, _, _ in cross_leaks}
+        forbidden_by_id: dict[str, list[str]] = {}
+        for tid, _, leaked_ans in cross_leaks:
+            forbidden_by_id.setdefault(tid, []).append(leaked_ans)
+        repair_entries = [e for e in entries if e["id"] in leaking_ids]
+        forbidden_lines = "\n".join(
+            f"  - id={tid}: MUST NOT mention {sorted(set(words))}"
+            for tid, words in sorted(forbidden_by_id.items())
+        )
+        try:
+            repair_prompt = (
+                _build_refinement_prompt(repair_entries, article_by_url, policy)
+                + "\n\n=== CROSS-CLUE LEAK REPAIR (MANDATORY) ===\n"
+                "Rewrite ONLY the listed clues so they NEVER reveal another word's answer:\n"
+                f"{forbidden_lines}\n"
+            )
+            repaired_batch = clue_refiner_fn(repair_prompt)
+            repaired_map = {item.id: item for item in repaired_batch.clues}
+            for entry in repair_entries:
+                eid = str(entry["id"])
+                rep = repaired_map.get(eid)
+                if rep is None:
+                    continue
+                cand_clue = rep.clue.strip()
+                if len(cand_clue) < 8 or _is_generic_clue(cand_clue):
+                    continue
+                if clue_contains_answer(entry["answer"], cand_clue):
+                    continue
+                if any(clue_mentions_other_answer(other_ans, cand_clue) for oid, other_ans in all_answers.items() if oid != eid):
+                    continue
+                entry["clue"] = cand_clue
+                cross_leaks_repaired += 1
+        except Exception as exc:
+            logger.warning("Cross-clue leak repair pass skipped due to error: %s", exc)
+        cross_leaks = find_cross_clue_leaks(entries)
+
+    if cross_leaks:
+        logger.warning("Cross-clue leaks remaining in puzzle '%s': %s", puzzle_id, cross_leaks)
 
     # Emit crisp official words schema matching final-1.json sample exactly.
     official_words: list[dict[str, Any]] = []
@@ -619,6 +700,8 @@ def create_puzzle(
                 "verified_by_topic": {t: sum(1 for c in verified_pool if c.topic == t) for t in TOPICS},
                 "rejected_counts": dict(total_rejections),
                 "clues_refined": refined_applied,
+                "cross_clue_leaks_repaired": cross_leaks_repaired,
+                "cross_clue_leaks_remaining": len(cross_leaks),
             },
             "grid_stats": {
                 "intersection_count": grid_result.intersection_count,

@@ -163,6 +163,8 @@ When all three personas land in `[5, 6]`, the optimizer can emit `should_hold=Tr
 
 ### 3-Run Summary Comparison
 
+![Ablation Chart](assets/ablation_chart.png)
+
 | Run | Key Engineering Change | Frozen Policy | Train `[5, 6]` (Avg `Err`) | **Unseen Final `[5, 6]` (Avg `Err`)** | Final Quits | Overall `[5, 6]` |
 | --- | --- | --- | --- | --- | ---: | ---: |
 | **Run 1 (`baseline_v1`)** | Undamped single-round updates, static Pass-1 sort | `v5` *(last round)* | `7/15` (`46.7%`, `err=3.00`) | `0/6` (`0.0%`, `err=4.50`) | `1` | `7/21` (`33.3%`) |
@@ -184,6 +186,30 @@ When all three personas land in `[5, 6]`, the optimizer can emit `should_hold=Tr
 | `final-2` | `2026-12-30` | **`v2` *(frozen)*** | 7 | **6** | 7 | `1/3` | 2 | 9 | `PASS` |
 
 *(`*` indicates the persona hit its consecutive miss-streak limit and gave up.)*
+
+### Quick Verification (`python audit.py` & `viewer.html`)
+
+```powershell
+# Run full read-only audit (official check_puzzle.py, grounding, cross-clue leaks, frozen SHA, 3-run ablation table)
+python audit.py
+
+# Regenerate the 2-panel ablation chart from saved outputs/
+python scripts/generate_ablation_chart.py
+
+# Validate puzzles directly with the verbatim official validator
+python check_puzzle.py outputs/round-*.json outputs/final-*.json
+
+# Run deterministic unit & mocked end-to-end test suite
+python -m pytest -v
+```
+
+> **Interactive viewer (`viewer.html`):** Not yet present in the repo root — add your local `viewer.html` in the root directory if you want browser-based inspection of `outputs/round-*.json` and `outputs/final-*.json`.
+
+### Literature-Backed Design Choices
+
+- **Decoupled clue generation + deterministic CSP grid solver:** Informed by Rigutini et al. (2008, 2012) and Agarwal & Joshi (*"Automation Strategies for Unconstrained Crossword Puzzle Generation"*, `arXiv:2007.04663`, 2020) — keeping grid geometry, connectivity, bounding-box centering, and intersection budgets strictly inside pure Python CSP (`grid_builder.py`) guarantees zero malformed grids.
+- **Discriminative clue verification & anti-leak filtering:** Inspired by Berruti et al. (*"Automatic Crossword Clues Extraction for Language Learning"*, **ACL BEA 2024**) — deterministic post-generation gates reject ungrounded answers, unverified quotes, filler/stopwords, generic textbook definitions, self-clue substring leaks, and cross-clue answer leaks (`creator_agent.py`).
+- **Bounded Reflexion-style iterative updates with frozen checkpointing:** Adapts verbal/structured reflection (Reflexion) with 2-round EMA error damping, exponential round-step decay (`0.85^(r-1)`), `best_policy` selection by lowest `total_band_error`, and SHA-256-verified policy freezing before unseen final days (`optimizer.py`, `run_all.py`).
 
 ### Audit Verification
 - **Official validator:** `python check_puzzle.py outputs/round-1.json ... outputs/final-2.json` → **`7 / 7 PASS`**

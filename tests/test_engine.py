@@ -41,8 +41,10 @@ from optimizer import (
     apply_bounded_proposal,
     compute_policy_diff,
     compute_round_metrics,
+    compute_smoothed_feedback,
     freeze_policy,
     optimize_after_round,
+    select_best_policy,
 )
 from player_agent import ClueGuess, evaluate_all_personas, play_as_persona
 
@@ -682,10 +684,10 @@ def test_optimizer_enforces_bounded_diffs_and_frozen_guard(tmp_path: Path, monke
         prefer_cross_topic_bridges=True,
     )
     updated = apply_bounded_proposal(policy, extreme, next_round_number=1)
-    assert updated.difficulty_by_topic["sports"] == 2.25
-    assert updated.difficulty_by_topic["entertainment"] == 3.75
-    assert updated.clue_scaffolding_by_topic["sports"] == 0.75
-    assert updated.clue_scaffolding_by_topic["entertainment"] == 0.25
+    assert updated.difficulty_by_topic["sports"] == 2.65  # clamped -0.35
+    assert updated.difficulty_by_topic["entertainment"] == 3.35  # clamped +0.35
+    assert updated.clue_scaffolding_by_topic["sports"] == 0.62  # clamped +0.12
+    assert updated.clue_scaffolding_by_topic["entertainment"] == 0.38  # clamped -0.12
     assert sum(updated.topic_quotas.values()) == WORD_COUNT
     assert all(abs(updated.topic_quotas[t] - policy.topic_quotas[t]) <= 1 for t in policy.topic_quotas)
     assert updated.max_obscure_proper_nouns == policy.max_obscure_proper_nouns - 1
@@ -816,3 +818,132 @@ def test_full_closed_loop_5_train_and_3_frozen_final(tmp_path: Path, monkeypatch
         _run_mock_round(f"final-{f_idx}", f_date, frozen)
         after = policy_sha256(opt_mod.load_policy(tmp_path / "state" / "creator_policy.json"))
         assert after == frozen_hash
+
+
+def test_ema_damping_and_best_policy_selection(tmp_path: Path, monkeypatch):
+    import optimizer as opt_mod
+
+    state_dir = tmp_path / "state"
+    state_dir.mkdir(parents=True, exist_ok=True)
+    monkeypatch.setattr(opt_mod, "STATE_DIR", state_dir)
+    monkeypatch.setattr(opt_mod, "POLICY_PATH", state_dir / "creator_policy.json")
+    monkeypatch.setattr(opt_mod, "IMPROVEMENT_LOG_PATH", tmp_path / "outputs" / "improvement_log.json")
+
+    p0 = build_initial_policy()
+    opt_mod.save_policy_snapshot(p0, 0)
+
+    def _fake_metrics(scores: dict[str, int], band_err: int, in_band: int, rate: float, gave_up: bool = False):
+        return {
+            "scores": scores,
+            "total_band_error": band_err,
+            "personas_in_band": in_band,
+            "score_spread": max(scores.values()) - min(scores.values()),
+            "topic_solve_rates": {t: rate for t in ("sports", "entertainment", "current_affairs", "other")},
+            "per_persona": {
+                pname: {
+                    "signed_delta_from_band": (s - 5) if s < 5 else ((s - 6) if s > 6 else 0),
+                    "gave_up": gave_up and s < 5,
+                }
+                for pname, s in scores.items()
+            },
+        }
+
+    # Round 1: all too easy (+2 each). Round 2: slight dip (-1 each) -> EMA stays positive!
+    m1 = _fake_metrics({"sports_fan": 8, "entertainment_fan": 8, "current_affairs_fan": 8}, 6, 0, 1.0)
+    m2 = _fake_metrics({"sports_fan": 4, "entertainment_fan": 4, "current_affairs_fan": 4}, 3, 0, 0.5)
+    prior = [{"round_number": 1, "policy_version_before": 0, "news_date": "2026-12-23", "metrics": m1}]
+    sf = compute_smoothed_feedback(m2, prior)
+    assert sf["window_rounds"] == 2
+    assert sf["smoothed_persona_signed_err"]["sports_fan"] == pytest.approx(0.6 * (-1.0) + 0.4 * 2.0)
+
+    # Opposing LLM swing (trying to slash difficulty -0.35 right after EMA=+0.2/+0.8) gets heavily damped!
+    p_after = apply_bounded_proposal(
+        p0,
+        OptimizerProposal(
+            diagnosis="Single dip",
+            strategy_rationale="Test opposing swing damping",
+            difficulty_deltas={"sports": -0.35, "entertainment": -0.35, "current_affairs": -0.35, "other": -0.35},
+            quota_deltas={"sports": 1, "entertainment": -1, "current_affairs": 0, "other": 0},
+        ),
+        next_round_number=2,
+        smoothed_feedback=sf,
+    )
+    # Must move far less than -0.35 because EMA opposes making clues easier!
+    assert abs(p_after.difficulty_by_topic["sports"] - p0.difficulty_by_topic["sports"]) <= 0.15
+
+    # Round 1 quota shift must be locked (only 1 round of evidence).
+    sf_r1 = compute_smoothed_feedback(m1, [])
+    p_r1 = apply_bounded_proposal(
+        p0,
+        OptimizerProposal(
+            diagnosis="r1",
+            strategy_rationale="lock quotas on round 1",
+            quota_deltas={"sports": 1, "entertainment": -1, "current_affairs": 0, "other": 0},
+        ),
+        next_round_number=1,
+        smoothed_feedback=sf_r1,
+    )
+    assert p_r1.topic_quotas == p0.topic_quotas
+
+    # Verify select_best_policy picks lowest band_error (round 2 using policy v1), NOT last round (round 3)!
+    p1 = p0.model_copy(update={"policy_version": 1, "round_created": 1})
+    p2 = p0.model_copy(update={"policy_version": 2, "round_created": 2})
+    opt_mod.save_policy_snapshot(p1, 1)
+    opt_mod.save_policy_snapshot(p2, 2)
+    fake_log = [
+        {"round_number": 1, "policy_version_before": 0, "news_date": "2026-12-23", "metrics": _fake_metrics({"sports_fan": 6, "entertainment_fan": 6, "current_affairs_fan": 7}, 1, 2, 0.79)},
+        {"round_number": 2, "policy_version_before": 1, "news_date": "2026-12-24", "metrics": _fake_metrics({"sports_fan": 5, "entertainment_fan": 6, "current_affairs_fan": 6}, 0, 3, 0.71)},
+        {"round_number": 3, "policy_version_before": 2, "news_date": "2026-12-25", "metrics": _fake_metrics({"sports_fan": 3, "entertainment_fan": 7, "current_affairs_fan": 6}, 3, 1, 0.67, gave_up=True)},
+    ]
+    best_pol, best_meta = select_best_policy(fake_log, state_dir=state_dir)
+    assert best_pol.policy_version == 1
+    assert best_meta["best_round"] == 2
+    assert best_meta["total_band_error"] == 0
+
+
+def test_sports_fan_dynamic_crossings_avoid_blind_out_of_domain_streak():
+    # Build a synthetic official-schema grid mirroring final-2 where:
+    # sports clues 4D & 6A cross 'other' clues 7A/8A and 'entertainment' 5D,
+    # while 1D(cu), 2D(cu), 3A(en) have ZERO crossings from sports!
+    sample = {
+        "puzzle_id": "fragile-test",
+        "news_date": "2026-12-30",
+        "grid": [
+            "T#####W##",
+            "R#####I##",
+            "ALBUM#C##",
+            "I#U#E#K#M",
+            "L#D#D#E#E",
+            "E#G#ACTOR",
+            "R#E#L###G",
+            "##T#####E",
+            "###SINGER",
+        ],
+        "words": [
+            {"id": "1D", "direction": "down", "row": 1, "col": 1, "answer": "TRAILER", "clue": "c1", "topic": "current_affairs", "source": {"title": "t", "url": "https://example.com/1", "published_date": "2026-12-30"}},
+            {"id": "2D", "direction": "down", "row": 1, "col": 7, "answer": "WICKET", "clue": "c2", "topic": "sports", "source": {"title": "t", "url": "https://example.com/2", "published_date": "2026-12-30"}},
+            {"id": "3A", "direction": "across", "row": 3, "col": 1, "answer": "ALBUM", "clue": "c3", "topic": "current_affairs", "source": {"title": "t", "url": "https://example.com/3", "published_date": "2026-12-30"}},
+            {"id": "4D", "direction": "down", "row": 3, "col": 3, "answer": "BUDGET", "clue": "c4", "topic": "entertainment", "source": {"title": "t", "url": "https://example.com/4", "published_date": "2026-12-30"}},
+            {"id": "5D", "direction": "down", "row": 3, "col": 5, "answer": "MEDAL", "clue": "c5", "topic": "sports", "source": {"title": "t", "url": "https://example.com/5", "published_date": "2026-12-30"}},
+            {"id": "6D", "direction": "down", "row": 4, "col": 9, "answer": "MERGER", "clue": "c6", "topic": "current_affairs", "source": {"title": "t", "url": "https://example.com/6", "published_date": "2026-12-30"}},
+            {"id": "7A", "direction": "across", "row": 6, "col": 5, "answer": "ACTOR", "clue": "c7", "topic": "other", "source": {"title": "t", "url": "https://example.com/7", "published_date": "2026-12-30"}},
+            {"id": "8A", "direction": "across", "row": 9, "col": 4, "answer": "SINGER", "clue": "c8", "topic": "other", "source": {"title": "t", "url": "https://example.com/8", "published_date": "2026-12-30"}},
+        ],
+        "plays": [],
+    }
+    news = _make_sample_news("2026-12-30")
+    ans = {w["id"]: w["answer"] for w in sample["words"]}
+
+    # Sports fan solves home words (2D, 5D) + any clue that HAS crossing letters (7A crossed by 5D!).
+    # Uncrossed clues miss — old fixed-order Pass 1 would hit 1D(cu), 3A(cu), 4D(en) and quit at 2!
+    def _guesser(_persona, sc, pat, _dig):
+        wid = sc["id"]
+        if wid in ("2D", "5D") or any(ch != "_" for ch in pat):
+            return ClueGuess(answer=ans[wid], confidence=0.95)
+        return ClueGuess(answer="", confidence=0.1)
+
+    res = play_as_persona(sample, news, "sports_fan", guess_fn=_guesser)
+    assert res.attempts[2].word == "7A"  # Immediately exploits crossing letter from 5D (MEDAL)!
+    assert res.attempts[2].known_letters_count >= 1
+    assert res.gave_up is False
+    assert res.words_solved >= 5

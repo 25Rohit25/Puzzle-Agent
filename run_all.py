@@ -55,8 +55,10 @@ from optimizer import (
     load_improvement_log,
     load_policy,
     optimize_after_round,
+    save_best_policy,
     save_improvement_log,
     save_policy_snapshot,
+    select_best_policy,
 )
 from player_agent import PersonaPlayResult, evaluate_all_personas
 
@@ -426,8 +428,17 @@ def main(argv: list[str] | None = None) -> int:
                 }
             )
 
-        policy, frozen_hash = freeze_policy(policy)
-        logger.info("Policy FROZEN after round 5: version=v%d hash=%s", policy.policy_version, frozen_hash)
+        best_policy, best_meta = select_best_policy(log_entries)
+        save_best_policy(best_policy, best_meta)
+        policy, frozen_hash = freeze_policy(best_policy)
+        logger.info(
+            "Best policy SELECTED & FROZEN: round=%s version=v%d band_err=%s in_band=%s/3 hash=%s",
+            best_meta.get("best_round"),
+            policy.policy_version,
+            best_meta.get("total_band_error"),
+            best_meta.get("personas_in_band"),
+            frozen_hash,
+        )
     else:
         if not POLICY_PATH.exists():
             raise FileNotFoundError(

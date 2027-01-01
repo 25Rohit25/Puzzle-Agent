@@ -318,6 +318,28 @@ def _score_solution(
     else:
         score += cross_topic_inter * 1.5
 
+    # Protect the most fragile persona (sports_fan, limit 3): reward layouts where sports
+    # words directly bridge into multiple non-sports words (and especially 'other' clues),
+    # giving sports_fan immediate crossing letters instead of blind out-of-domain streaks.
+    cell_owners: dict[tuple[int, int], list[PlacedWord]] = defaultdict(list)
+    for entry in placed:
+        for r, c, _ in entry.cells():
+            cell_owners[(r, c)].append(entry)
+    sports_cross_topics: set[str] = set()
+    sports_other_bridge = False
+    for owners in cell_owners.values():
+        if len(owners) == 2:
+            t0, t1 = owners[0].candidate.topic, owners[1].candidate.topic
+            if (t0 == "sports" and t1 != "sports") or (t1 == "sports" and t0 != "sports"):
+                other_topic = t1 if t0 == "sports" else t0
+                score += 4.5
+                sports_cross_topics.add(other_topic)
+                if other_topic == "other":
+                    sports_other_bridge = True
+    score += 3.0 * len(sports_cross_topics)
+    if sports_other_bridge:
+        score += 5.0
+
     # Reward balanced across/down counts.
     score += max(0.0, 12.0 - 4.0 * abs(across_count - down_count))
 

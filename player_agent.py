@@ -285,20 +285,35 @@ def play_as_persona(
         passes_used = pass_num
         made_progress_this_pass = False
 
-        # Matches official sample play pattern: fan tackles home-topic clues first,
-        # then clues with highest crossing-letter fill ratio, then crossword number.
-        eligible.sort(
-            key=lambda w: (
-                topic_key[w["id"]] not in persona.allowed_topics,
-                -(sum(1 for ch in _extract_pattern(board, w) if ch != "_") / max(1, _word_length(w))),
-                _word_number(w["id"]),
-                0 if w["direction"] == "across" else 1,
-            )
-        )
+        # Dynamically pick the next clue after every solve/miss so crossing letters unlocked by
+        # home-topic words are exploited immediately instead of grinding blind through 3 consecutive
+        # un-crossed out-of-domain clues (critical for fragile sports_fan, limit 3).
+        remaining: list[dict[str, Any]] = list(eligible)
+        last_topic: str | None = None
+        while remaining and streak < persona.max_consecutive_misses:
+            def _pick_key(w: dict[str, Any]) -> tuple[Any, ...]:
+                wid = w["id"]
+                t = topic_key[wid]
+                in_home = t in persona.allowed_topics
+                pat = _extract_pattern(board, w)
+                known_cnt = sum(1 for ch in pat if ch != "_")
+                fill_ratio = known_cnt / max(1, _word_length(w))
+                # Avoid piling onto the same out-of-domain topic after a miss when alternatives exist.
+                same_ood_after_miss = (
+                    not in_home and streak >= 1 and last_topic is not None and t == last_topic
+                )
+                return (
+                    not in_home,              # 1) Home-topic clues first
+                    same_ood_after_miss,      # 2) Break same-topic out-of-domain miss runs
+                    known_cnt == 0,           # 3) Always prefer clues that already have crossings
+                    -round(fill_ratio, 4),    # 4) Highest revealed letter ratio
+                    t != "other",             # 5) General-interest 'other' before niche rival topics
+                    _word_number(wid),        # 6) Standard crossword numbering tie-breaker
+                    0 if w["direction"] == "across" else 1,
+                )
 
-        for word in eligible:
-            if streak >= persona.max_consecutive_misses:
-                break
+            remaining.sort(key=_pick_key)
+            word = remaining.pop(0)
             wid = word["id"]
             if wid in solved_ids:
                 continue
@@ -318,6 +333,8 @@ def play_as_persona(
                 and normalized == answer_key[wid]
             )
 
+            topic = topic_key[wid]
+            last_topic = topic
             if is_correct:
                 _fill_word_on_board(board, word, answer_key[wid])
                 solved_ids.add(wid)
@@ -330,7 +347,6 @@ def play_as_persona(
                 total_misses += 1
                 max_streak = max(max_streak, streak)
 
-            topic = topic_key[wid]
             attempts.append(
                 AttemptRecord(
                     pass_number=pass_num,

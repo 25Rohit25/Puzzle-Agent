@@ -245,6 +245,142 @@ def compute_round_metrics(
     }
 
 
+BEST_POLICY_PATH = STATE_DIR / "best_policy.json"
+BEST_POLICY_META_PATH = STATE_DIR / "best_policy_meta.json"
+TARGET_TOPIC_SOLVE_RATE = 5.5 / WORD_COUNT  # Midpoint of [5, 6] out of 8 (0.6875)
+
+
+def compute_smoothed_feedback(
+    metrics: dict[str, Any],
+    prior_log: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Blend current round signed errors with the previous round (2-round EMA)."""
+    w_curr = float(POLICY_MUTATION_BOUNDS["ema_current_weight"])
+    w_prev = float(POLICY_MUTATION_BOUNDS["ema_prev_weight"])
+
+    curr_persona_err = {
+        p: float(metrics["per_persona"][p]["signed_delta_from_band"])
+        for p in PERSONA_ORDER
+    }
+    curr_avg_signed_err = round(sum(curr_persona_err.values()) / len(PERSONA_ORDER), 3)
+    curr_topic_resid: dict[str, float | None] = {}
+    for t in TOPICS:
+        rate = metrics.get("topic_solve_rates", {}).get(t)
+        curr_topic_resid[t] = round(float(rate) - TARGET_TOPIC_SOLVE_RATE, 3) if rate is not None else None
+
+    prev_entry = prior_log[-1] if prior_log else None
+    if prev_entry is None:
+        return {
+            "window_rounds": 1,
+            "weights": {"current": 1.0, "previous": 0.0},
+            "raw_persona_signed_err": curr_persona_err,
+            "prev_persona_signed_err": None,
+            "smoothed_persona_signed_err": dict(curr_persona_err),
+            "raw_avg_signed_err": curr_avg_signed_err,
+            "smoothed_avg_signed_err": curr_avg_signed_err,
+            "raw_topic_residual": curr_topic_resid,
+            "prev_topic_residual": None,
+            "smoothed_topic_residual": dict(curr_topic_resid),
+        }
+
+    prev_metrics = prev_entry["metrics"]
+    prev_persona_err = {
+        p: float(prev_metrics["per_persona"][p]["signed_delta_from_band"])
+        for p in PERSONA_ORDER
+    }
+    smoothed_persona_err = {
+        p: round(w_curr * curr_persona_err[p] + w_prev * prev_persona_err[p], 3)
+        for p in PERSONA_ORDER
+    }
+    smoothed_avg_signed_err = round(
+        sum(smoothed_persona_err.values()) / len(PERSONA_ORDER), 3
+    )
+
+    prev_topic_resid: dict[str, float | None] = {}
+    smoothed_topic_resid: dict[str, float | None] = {}
+    for t in TOPICS:
+        p_rate = prev_metrics.get("topic_solve_rates", {}).get(t)
+        p_res = round(float(p_rate) - TARGET_TOPIC_SOLVE_RATE, 3) if p_rate is not None else None
+        prev_topic_resid[t] = p_res
+        c_res = curr_topic_resid[t]
+        if c_res is not None and p_res is not None:
+            smoothed_topic_resid[t] = round(w_curr * c_res + w_prev * p_res, 3)
+        else:
+            smoothed_topic_resid[t] = c_res if c_res is not None else p_res
+
+    return {
+        "window_rounds": 2,
+        "weights": {"current": w_curr, "previous": w_prev},
+        "raw_persona_signed_err": curr_persona_err,
+        "prev_persona_signed_err": prev_persona_err,
+        "smoothed_persona_signed_err": smoothed_persona_err,
+        "raw_avg_signed_err": curr_avg_signed_err,
+        "smoothed_avg_signed_err": smoothed_avg_signed_err,
+        "raw_topic_residual": curr_topic_resid,
+        "prev_topic_residual": prev_topic_resid,
+        "smoothed_topic_residual": smoothed_topic_resid,
+    }
+
+
+def _policy_rank_key(metrics: dict[str, Any], round_number: int) -> tuple[int, int, int, int, int]:
+    """Lower tuple is strictly better: band_err, -in_band, spread, quit_count, -round."""
+    quit_count = sum(
+        1 for p in PERSONA_ORDER if metrics.get("per_persona", {}).get(p, {}).get("gave_up")
+    )
+    return (
+        int(metrics["total_band_error"]),
+        -int(metrics["personas_in_band"]),
+        int(metrics["score_spread"]),
+        quit_count,
+        -int(round_number),
+    )
+
+
+def select_best_policy(
+    log_entries: list[dict[str, Any]],
+    *,
+    state_dir: Path | None = None,
+) -> tuple[CreatorPolicy, dict[str, Any]]:
+    """Select the policy snapshot that achieved the strictly lowest band error across rounds.
+
+    Note: round r was evaluated using policy_round_{r-1}.json (policy_version_before).
+    """
+    base_dir = STATE_DIR if state_dir is None else state_dir
+    if not log_entries:
+        p0 = load_policy(base_dir / "policy_round_0.json")
+        return p0, {"best_round": 0, "policy_version": 0, "total_band_error": None}
+
+    best_entry = min(
+        log_entries,
+        key=lambda e: _policy_rank_key(e["metrics"], int(e["round_number"])),
+    )
+    best_pol_ver = int(best_entry["policy_version_before"])
+    snap_path = base_dir / f"policy_round_{best_pol_ver}.json"
+    best_pol = load_policy(snap_path)
+    meta = {
+        "best_round": int(best_entry["round_number"]),
+        "best_news_date": best_entry.get("news_date"),
+        "policy_version": best_pol.policy_version,
+        "policy_hash": policy_sha256(best_pol),
+        "total_band_error": int(best_entry["metrics"]["total_band_error"]),
+        "personas_in_band": int(best_entry["metrics"]["personas_in_band"]),
+        "score_spread": int(best_entry["metrics"]["score_spread"]),
+        "scores": dict(best_entry["metrics"]["scores"]),
+        "quit_count": sum(
+            1 for p in PERSONA_ORDER if best_entry["metrics"]["per_persona"][p].get("gave_up")
+        ),
+    }
+    return best_pol, meta
+
+
+def save_best_policy(policy: CreatorPolicy, meta: dict[str, Any]) -> Path:
+    best_path = STATE_DIR / "best_policy.json"
+    meta_path = STATE_DIR / "best_policy_meta.json"
+    _atomic_write_json(best_path, policy.model_dump())
+    _atomic_write_json(meta_path, meta)
+    return best_path
+
+
 def _clamp(value: float, lo: float, hi: float) -> float:
     return max(lo, min(hi, value))
 
@@ -288,13 +424,49 @@ def _apply_bounded_quotas(
     return proposed
 
 
+def _damp_scalar_delta(
+    raw_delta: float,
+    smoothed_err: float,
+    *,
+    max_step: float,
+    decay: float,
+    deadband: float,
+    sign_positive_means_harder: bool,
+) -> float:
+    """Damp LLM delta using round decay, deadband, and 2-round EMA directional agreement.
+
+    When smoothed_err > 0 (solving TOO many words, above 6): harder (+diff, -scaf) agrees.
+    When smoothed_err < 0 (solving TOO few words, below 5): easier (-diff, +scaf) agrees.
+    If the LLM swings opposite to the 2-round EMA trend, damp it to 35% to kill oscillation.
+    """
+    if abs(smoothed_err) < deadband and abs(raw_delta) < 0.05:
+        return 0.0
+
+    scaled = raw_delta * decay
+    if abs(smoothed_err) >= deadband:
+        # Desired sign: +1 if we should raise value, -1 if we should lower value.
+        desired_sign = (1.0 if smoothed_err > 0 else -1.0) * (1.0 if sign_positive_means_harder else -1.0)
+        if scaled == 0.0:
+            # Gentle deterministic EMA nudge even if LLM emitted 0.0.
+            scaled = desired_sign * max_step * min(1.0, abs(smoothed_err) / 1.5) * 0.5
+        elif (scaled > 0) != (desired_sign > 0):
+            # Opposes the 2-round moving average -> heavily damp single-day over-reaction.
+            scaled *= 0.35
+    else:
+        # Inside deadband: strongly damp tweaks to preserve stability.
+        scaled *= 0.35
+
+    return round(_clamp(scaled, -max_step, max_step), 2)
+
+
 def apply_bounded_proposal(
     current: CreatorPolicy,
     proposal: OptimizerProposal,
     *,
     next_round_number: int,
+    smoothed_feedback: dict[str, Any] | None = None,
 ) -> CreatorPolicy:
-    """Apply an LLM OptimizerProposal deterministically under strict safety clamps."""
+    """Apply an LLM OptimizerProposal with EMA damping, annealing decay, and strict clamps."""
     if current.frozen:
         raise RuntimeError("Cannot mutate a frozen CreatorPolicy.")
 
@@ -311,23 +483,71 @@ def apply_bounded_proposal(
     max_scaf_d = float(POLICY_MUTATION_BOUNDS["max_scaffolding_delta"])
     min_scaf = float(POLICY_MUTATION_BOUNDS["min_scaffolding"])
     max_scaf = float(POLICY_MUTATION_BOUNDS["max_scaffolding"])
+    max_other_scaf = float(POLICY_MUTATION_BOUNDS.get("max_other_scaffolding", max_scaf))
+    round_decay = float(POLICY_MUTATION_BOUNDS["round_decay"])
+    deadband = float(POLICY_MUTATION_BOUNDS["deadband_error"])
+
+    # Gentle exponential decay across rounds 1..5: 1.00, 0.85, 0.72, 0.61, 0.52.
+    decay = round_decay ** max(0, next_round_number - 1)
 
     diff_map = proposal.difficulty_deltas.to_dict() if hasattr(proposal.difficulty_deltas, "to_dict") else dict(proposal.difficulty_deltas)
     scaf_map = proposal.scaffolding_deltas.to_dict() if hasattr(proposal.scaffolding_deltas, "to_dict") else dict(proposal.scaffolding_deltas)
     quota_map = proposal.quota_deltas.to_dict() if hasattr(proposal.quota_deltas, "to_dict") else dict(proposal.quota_deltas)
     guide_map = proposal.topic_guidance_updates.to_dict() if hasattr(proposal.topic_guidance_updates, "to_dict") else dict(proposal.topic_guidance_updates)
 
+    # Map each topic to a relevant 2-round smoothed error signal.
+    avg_err = float(smoothed_feedback["smoothed_avg_signed_err"]) if smoothed_feedback else 0.0
+    p_errs = smoothed_feedback["smoothed_persona_signed_err"] if smoothed_feedback else {}
+    t_resids = smoothed_feedback["smoothed_topic_residual"] if smoothed_feedback else {}
+    persona_for_topic = {
+        "sports": "sports_fan",
+        "entertainment": "entertainment_fan",
+        "current_affairs": "current_affairs_fan",
+    }
+
     for t in TOPICS:
-        d_delta = _clamp(float(diff_map.get(t, 0.0)), -max_diff_d, max_diff_d)
+        if smoothed_feedback is not None:
+            # Blend overall avg persona band error with the topic's own residual (and home persona error).
+            t_res = t_resids.get(t)
+            scaled_res = float(t_res) * 4.0 if t_res is not None else avg_err
+            if t in persona_for_topic:
+                home_err = float(p_errs.get(persona_for_topic[t], avg_err))
+                eff_err = 0.5 * home_err + 0.3 * scaled_res + 0.2 * avg_err
+            else:
+                eff_err = 0.6 * avg_err + 0.4 * scaled_res
+            d_delta = _damp_scalar_delta(
+                float(diff_map.get(t, 0.0)),
+                eff_err,
+                max_step=max_diff_d,
+                decay=decay,
+                deadband=deadband,
+                sign_positive_means_harder=True,
+            )
+            s_delta = _damp_scalar_delta(
+                float(scaf_map.get(t, 0.0)),
+                eff_err,
+                max_step=max_scaf_d,
+                decay=decay,
+                deadband=deadband,
+                sign_positive_means_harder=False,
+            )
+        else:
+            d_delta = round(_clamp(float(diff_map.get(t, 0.0)) * decay, -max_diff_d, max_diff_d), 2)
+            s_delta = round(_clamp(float(scaf_map.get(t, 0.0)) * decay, -max_scaf_d, max_scaf_d), 2)
+
         updated["difficulty_by_topic"][t] = round(
             _clamp(current.difficulty_by_topic[t] + d_delta, min_diff, max_diff), 2
         )
-        s_delta = _clamp(float(scaf_map.get(t, 0.0)), -max_scaf_d, max_scaf_d)
+        topic_scaf_cap = max_other_scaf if t == "other" else max_scaf
         updated["clue_scaffolding_by_topic"][t] = round(
-            _clamp(current.clue_scaffolding_by_topic[t] + s_delta, min_scaf, max_scaf), 2
+            _clamp(current.clue_scaffolding_by_topic[t] + s_delta, min_scaf, topic_scaf_cap), 2
         )
 
-    updated["topic_quotas"] = _apply_bounded_quotas(current.topic_quotas, quota_map)
+    # Only allow topic-quota shifts when we have 2-round evidence of imbalance (prevents single-day thrash).
+    if smoothed_feedback is None or smoothed_feedback.get("window_rounds", 1) >= 2:
+        updated["topic_quotas"] = _apply_bounded_quotas(current.topic_quotas, quota_map)
+    else:
+        updated["topic_quotas"] = dict(current.topic_quotas)
 
     obs_delta = int(_clamp(proposal.obscure_nouns_delta, -1, 1))
     updated["max_obscure_proper_nouns"] = int(
@@ -366,11 +586,16 @@ def apply_bounded_proposal(
         if upd_text and upd_text.strip():
             updated["topic_guidance"][t] = upd_text.strip()[:280]
 
+    # Limit banned-pattern churn to at most 1 new pattern per round to keep Creator prompts stable.
     existing_banned = list(current.banned_clue_patterns)
+    added_this_round = 0
     for item in proposal.add_banned_patterns:
+        if added_this_round >= 1:
+            break
         clean = item.strip()
         if clean and clean.lower() not in {x.lower() for x in existing_banned}:
             existing_banned.append(clean[:160])
+            added_this_round += 1
     updated["banned_clue_patterns"] = existing_banned[:12]
 
     return CreatorPolicy.model_validate(updated)
@@ -445,11 +670,12 @@ def _build_optimizer_prompt(
         "- current_affairs_fan: gives up after 6 consecutive misses (most persistent)\n"
         "Each persona only reads today's news for its own home topic and must solve other topics "
         "+ 'other' from clue phrasing, general knowledge, and crossing letters.\n\n"
-        "=== BOUNDED MUTATION LIMITS (HARD-CLAMPED IN PYTHON) ===\n"
-        "- difficulty_deltas[topic] in [-0.75, +0.75] (negative = easier, positive = harder)\n"
-        "- scaffolding_deltas[topic] in [-0.25, +0.25] (positive = clearer everyday signposts)\n"
-        "- quota_deltas[topic] in {-1, 0, +1} (balanced to sum to 8)\n"
+        "=== BOUNDED DAMPED MUTATION LIMITS (HARD-CLAMPED IN PYTHON) ===\n"
+        f"- difficulty_deltas[topic] in [-{POLICY_MUTATION_BOUNDS['max_difficulty_delta']}, +{POLICY_MUTATION_BOUNDS['max_difficulty_delta']}] (negative = easier, positive = harder)\n"
+        f"- scaffolding_deltas[topic] in [-{POLICY_MUTATION_BOUNDS['max_scaffolding_delta']}, +{POLICY_MUTATION_BOUNDS['max_scaffolding_delta']}] (positive = clearer everyday signposts; capped at {POLICY_MUTATION_BOUNDS['max_scaffolding']}, 'other' capped at {POLICY_MUTATION_BOUNDS['max_other_scaffolding']})\n"
+        "- quota_deltas[topic] in {-1, 0, +1} (balanced to sum to 8; locked on Round 1 until 2-round evidence exists)\n"
         "- obscure_nouns_delta, length_min_delta, length_max_delta, min_intersections_delta in {-1, 0, +1}\n"
+        "- add_banned_patterns: at most 1 new pattern per round to prevent prompt churn.\n"
         "- If ALL 3 personas already solved 5 or 6, set should_hold=True (or make tiny stabilizing tweaks).\n\n"
         "=== STRATEGY HEURISTICS ===\n"
         "- Scores < 5 (too hard / stopped out early on miss streak): lower difficulty and raise "
@@ -555,8 +781,13 @@ def optimize_after_round(
     if current_policy.frozen:
         raise RuntimeError("Optimizer refused to run on a frozen policy.")
 
+    before_snap = STATE_DIR / f"policy_round_{current_policy.policy_version}.json"
+    if not before_snap.exists():
+        _atomic_write_json(before_snap, current_policy.model_dump())
+
     log_history = prior_log if prior_log is not None else load_improvement_log()
     metrics = compute_round_metrics(puzzle, persona_results)
+    smoothed_feedback = compute_smoothed_feedback(metrics, log_history)
     proposer = proposer_fn if proposer_fn is not None else _create_gemini_proposer(client=client)
 
     prompt = _build_optimizer_prompt(
@@ -567,11 +798,20 @@ def optimize_after_round(
         persona_results=persona_results,
         prior_log=log_history,
     )
+    prompt += (
+        "\n\n=== 2-ROUND MOVING-AVERAGE (EMA) ERROR SIGNAL (USE THIS, NOT SINGLE-DAY SPIKES) ===\n"
+        f"{json.dumps(smoothed_feedback, indent=2)}\n"
+        f"NOTE: Hard damped caps enforced in Python: diff in "
+        f"[-{POLICY_MUTATION_BOUNDS['max_difficulty_delta']}, +{POLICY_MUTATION_BOUNDS['max_difficulty_delta']}], "
+        f"scaffolding in [-{POLICY_MUTATION_BOUNDS['max_scaffolding_delta']}, +{POLICY_MUTATION_BOUNDS['max_scaffolding_delta']}] "
+        f"with decay={float(POLICY_MUTATION_BOUNDS['round_decay']) ** max(0, round_number - 1):.2f}.\n"
+    )
     proposal = proposer(prompt)
     new_policy = apply_bounded_proposal(
         current_policy,
         proposal,
         next_round_number=round_number,
+        smoothed_feedback=smoothed_feedback,
     )
     diff = compute_policy_diff(current_policy, new_policy, ignore_metadata=True)
     save_policy_snapshot(new_policy, round_number)
@@ -587,6 +827,8 @@ def optimize_after_round(
         "policy_hash_before": policy_sha256(current_policy),
         "policy_hash_after": policy_sha256(new_policy),
         "metrics": metrics,
+        "smoothed_feedback": smoothed_feedback,
+        "round_decay": round(float(POLICY_MUTATION_BOUNDS["round_decay"]) ** max(0, round_number - 1), 3),
         "should_hold": proposal.should_hold,
         "diagnosis": proposal.diagnosis,
         "reasoning": proposal.strategy_rationale,
@@ -595,6 +837,12 @@ def optimize_after_round(
         "diff_count": len(diff),
     }
     updated_log = [*log_history, log_entry]
+    save_improvement_log(updated_log)
+
+    best_pol, best_meta = select_best_policy(updated_log)
+    save_best_policy(best_pol, best_meta)
+    log_entry["best_policy_so_far"] = best_meta
+    updated_log[-1] = log_entry
     save_improvement_log(updated_log)
 
     return new_policy, log_entry

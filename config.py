@@ -175,15 +175,16 @@ PERSONA_ORDER: tuple[str, ...] = (
     "current_affairs_fan",
 )
 
-# Bounded step limits enforced deterministically by optimizer.py
+# Bounded, damped step limits enforced deterministically by optimizer.py
 POLICY_MUTATION_BOUNDS: MappingProxyType[str, float | int] = MappingProxyType(
     {
-        "max_difficulty_delta": 0.75,
+        "max_difficulty_delta": 0.35,      # Tightened from 0.75 to prevent overshoot/oscillation
         "min_difficulty": 1.0,
         "max_difficulty": 5.0,
-        "max_scaffolding_delta": 0.25,
+        "max_scaffolding_delta": 0.12,     # Tightened from 0.25 to prevent whip-saw
         "min_scaffolding": 0.0,
-        "max_scaffolding": 1.0,
+        "max_scaffolding": 0.85,           # Cap below 1.0 so clues stay non-trivial
+        "max_other_scaffolding": 0.80,     # Prevent 'other' giveaways pushing everyone to 7-8
         "max_quota_delta": 1,
         "min_quota_per_topic": 0,
         "max_quota_per_topic": 4,
@@ -197,6 +198,11 @@ POLICY_MUTATION_BOUNDS: MappingProxyType[str, float | int] = MappingProxyType(
         "max_pool_size_delta": 8,
         "min_pool_size": 24,
         "max_pool_size": 56,
+        # 2-round moving-average (EMA) error weighting + per-round annealing decay
+        "ema_current_weight": 0.60,
+        "ema_prev_weight": 0.40,
+        "round_decay": 0.85,
+        "deadband_error": 0.35,
     }
 )
 

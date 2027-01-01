@@ -2,28 +2,42 @@
   "puzzle_id": "round-1",
   "news_date": "2026-12-23",
   "grid": [
-    "##DEATH#R",
-    "#P###U##U",
-    "#E#V#RAIN",
-    "#R#E#B##S",
-    "#UKRAINE#",
-    "###D#N###",
-    "###I#E###",
-    "###C#####",
-    "###TRAIL#"
+    "P#TRIO##S",
+    "U#H###C#E",
+    "N#E#T#R#L",
+    "J#A#U#Y#E",
+    "ANTHROPIC",
+    "B#R#B#T#T",
+    "##E#I#O#O",
+    "####N###R",
+    "ATHLETICS"
   ],
   "words": [
     {
-      "id": "1A",
+      "id": "1D",
+      "direction": "down",
+      "row": 1,
+      "col": 1,
+      "answer": "PUNJAB",
+      "clue": "April franchise opponent faced by Rahul during Delhi Capitals match",
+      "topic": "sports",
+      "source": {
+        "title": "The Spin | The men\u2019s Test cricket team of the year: from KL Rahul to Mohammad Abbas",
+        "url": "https://www.theguardian.com/sport/2026/dec/23/mens-test-cricket-team-of-the-year-2026",
+        "published_date": "2026-12-23"
+      }
+    },
+    {
+      "id": "2A",
       "direction": "across",
       "row": 1,
       "col": 3,
-      "answer": "DEATH",
-      "clue": "Tragic opening event in a gripping true-crime podcast series",
+      "answer": "TRIO",
+      "clue": "Touring musical group behind the satirical show Bawdacious!",
       "topic": "entertainment",
       "source": {
-        "title": "The 20 best podcasts of 2026",
-        "url": "https://www.theguardian.com/tv-and-radio/ng-interactive/2026/dec/23/20-best-podcasts-of-2026",
+        "title": "\u2018Old wrecks in specs still like to have lots of sex\u2019: Fascinating A\u00efda\u2019s fabulously funny Bawdacious!",
+        "url": "https://www.theguardian.com/stage/2026/dec/23/old-wrecks-in-specs-still-like-to-have-lots-of-sex-fascinating-aida-fabulously-funny-bawdacious",
         "published_date": "2026-12-23"
       }
     },
@@ -31,13 +45,13 @@
       "id": "2D",
       "direction": "down",
       "row": 1,
-      "col": 6,
-      "answer": "TURBINE",
-      "clue": "Equipment production capacity secured by Kairos",
-      "topic": "current_affairs",
+      "col": 3,
+      "answer": "THEATRE",
+      "clue": "Sherman venue in Cardiff hosting Hannah McPake play",
+      "topic": "entertainment",
       "source": {
-        "title": "Kairos 'reserves' Omterra turbine production capacity - World Nuclear News",
-        "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxNWVExTy1WUnlwQ2V5X2Z4UjlNbzJmRzZNTjZwZWhmekoxWW5SczJHeWhyU3VUcGkzR0s3U0c2TERlVFVxUGhYcWJnNVVIellVb3dsaTZYaFpNVkh5dklUUm1DZHBxUzAxS3AyQTRKcXhNNDJPTVRFc2pwOEhNY0U5dUhBZDlLWUtmN2lvTF9RVHRaU2YxUWZ3RXhsUQ?oc=5",
+        "title": "The best theatre, comedy and dance of 2026",
+        "url": "https://www.theguardian.com/stage/2026/dec/23/the-best-theatre-comedy-and-dance-of-2026",
         "published_date": "2026-12-23"
       }
     },
@@ -46,8 +60,8 @@
       "direction": "down",
       "row": 1,
       "col": 9,
-      "answer": "RUNS",
-      "clue": "Batting total accumulated by KL Rahul in Test matches",
+      "answer": "SELECTORS",
+      "clue": "Guardian panel including Ali Martin deciding Test XI",
       "topic": "sports",
       "source": {
         "title": "The Spin | The men\u2019s Test cricket team of the year: from KL Rahul to Mohammad Abbas",
@@ -59,13 +73,13 @@
       "id": "4D",
       "direction": "down",
       "row": 2,
-      "col": 2,
-      "answer": "PERU",
-      "clue": "South American nation hit by deadly mountainous mudslides",
-      "topic": "other",
+      "col": 7,
+      "answer": "CRYPTO",
+      "clue": "Asset industry linked to Trump family seeing UAE pull stake",
+      "topic": "current_affairs",
       "source": {
-        "title": "Dozens killed in second deadly mudslide in Peru in a week",
-        "url": "https://www.bbc.co.uk/news/articles/c8755641ylxeo?at_medium=RSS&at_campaign=rss",
+        "title": "UAE investors are pulling stake in Trump family-linked crypto firm - PBS",
+        "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxOaUJPTzFDendYcXhucVFSMWFwQ09waU54clFkYWJDdzFGc1p2Qy1hWVlDakVBQk41Z0xtX0JmczF2Q0IwRkJaZVBVR2FRclVwMVhKcTJvaWhjX1Z4Q1Y4ZXRKWEctNktpdWRHdmdEZzZBcG0zTDl5Y1Y4X1RoMG1ueHYzMW9hN1Jzc2NpbnZSVWEtT1M0SzVDaHNuOHVBeEYwdzB6aFJ0bw?oc=5",
         "published_date": "2026-12-23"
       }
     },
@@ -73,55 +87,41 @@
       "id": "5D",
       "direction": "down",
       "row": 3,
-      "col": 4,
-      "answer": "VERDICT",
-      "clue": "Outcome awaited by observers before September",
-      "topic": "sports",
+      "col": 5,
+      "answer": "TURBINE",
+      "clue": "Omterra production machinery reserved by developer Kairos",
+      "topic": "current_affairs",
       "source": {
-        "title": "Penisgate, Clicky Ponting and Man City: the year cheating rows consumed sport",
-        "url": "https://www.theguardian.com/sport/2026/dec/23/penisgate-clicky-ponting-and-man-city-the-year-cheating-rows-consumed-sport",
+        "title": "Kairos 'reserves' Omterra turbine production capacity - World Nuclear News",
+        "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxNWVExTy1WUnlwQ2V5X2Z4UjlNbzJmRzZNTjZwZWhmekoxWW5SczJHeWhyU3VUcGkzR0s3U0c2TERlVFVxUGhYcWJnNVVIellVb3dsaTZYaFpNVkh5dklUUm1DZHBxUzAxS3AyQTRKcXhNNDJPTVRFc2pwOEhNY0U5dUhBZDlLWUtmN2lvTF9RVHRaU2YxUWZ3RXhsUQ?oc=5",
         "published_date": "2026-12-23"
       }
     },
     {
       "id": "6A",
       "direction": "across",
-      "row": 3,
-      "col": 6,
-      "answer": "RAIN",
-      "clue": "Heavy downpour that triggered Andean landslides",
+      "row": 5,
+      "col": 1,
+      "answer": "ANTHROPIC",
+      "clue": "Artificial intelligence firm whose internal agents faced safety tests",
       "topic": "other",
       "source": {
-        "title": "Dozens killed in second deadly mudslide in Peru in a week",
-        "url": "https://www.bbc.co.uk/news/articles/c8755641ylxeo?at_medium=RSS&at_campaign=rss",
+        "title": "Anthropic's internal AI agents could cheat safety controls, report says",
+        "url": "https://www.bbc.co.uk/news/articles/cq622mjrxxrdo?at_medium=RSS&at_campaign=rss",
         "published_date": "2026-12-23"
       }
     },
     {
       "id": "7A",
       "direction": "across",
-      "row": 5,
-      "col": 2,
-      "answer": "UKRAINE",
-      "clue": "Nation referenced in reports of deadly briefing attacks",
-      "topic": "current_affairs",
-      "source": {
-        "title": "World News in Brief: Deadly attacks in Ukraine, civilians killed in Afghanistan airstrike, Haiti appeal, record West Bank settler attacks - UN News",
-        "url": "https://news.google.com/rss/articles/CBMiV0FVX3lxTFBhdUVUb21uaFpJcDkwUTd6dS1PRm5CeGtyQ0dHY045dWtRT1ZPSDl6enNmeGdpVkJHdWk1Vm1UYTNZM3pkSE9kMXhzR3dfSVNILXphSVlBSQ?oc=5",
-        "published_date": "2026-12-23"
-      }
-    },
-    {
-      "id": "8A",
-      "direction": "across",
       "row": 9,
-      "col": 4,
-      "answer": "TRAIL",
-      "clue": "Path followed by desperados seeking buried gold in an Eastwood classic",
-      "topic": "entertainment",
+      "col": 1,
+      "answer": "ATHLETICS",
+      "clue": "Global governing body whose president Sebastian Coe discussed clean sport",
+      "topic": "sports",
       "source": {
-        "title": "Five of Clint Eastwood's essential films and how to watch them",
-        "url": "https://www.bbc.co.uk/news/articles/c64ggdnn21peo?at_medium=RSS&at_campaign=rss",
+        "title": "Penisgate, Clicky Ponting and Man City: the year cheating rows consumed sport",
+        "url": "https://www.theguardian.com/sport/2026/dec/23/penisgate-clicky-ponting-and-man-city-the-year-cheating-rows-consumed-sport",
         "published_date": "2026-12-23"
       }
     }
@@ -131,134 +131,122 @@
       "persona": "sports_fan",
       "attempts": [
         {
-          "word": "3D",
-          "guess": "RUNS"
-        },
-        {
-          "word": "5D",
-          "guess": "PENDING"
-        },
-        {
-          "word": "6A",
-          "guess": "RAIN"
-        },
-        {
-          "word": "2D",
-          "guess": "TOOLING"
-        },
-        {
-          "word": "4D",
-          "guess": "PERU"
-        },
-        {
-          "word": "7A",
-          "guess": "UKRAINE"
-        },
-        {
-          "word": "1A",
-          "guess": "PILOT"
-        },
-        {
-          "word": "8A",
-          "guess": "TRAIL"
-        },
-        {
-          "word": "5D",
-          "guess": "HARVEST"
-        },
-        {
-          "word": "2D",
-          "guess": "URANIUM"
-        }
-      ],
-      "gave_up": false,
-      "words_solved": 5
-    },
-    {
-      "persona": "entertainment_fan",
-      "attempts": [
-        {
-          "word": "1A",
-          "guess": "DEATH"
-        },
-        {
-          "word": "8A",
-          "guess": "TRAIL"
-        },
-        {
-          "word": "2D",
-          "guess": "TOOLING"
-        },
-        {
-          "word": "5D",
-          "guess": "RESULTS"
-        },
-        {
-          "word": "4D",
-          "guess": "PERU"
-        },
-        {
-          "word": "7A",
-          "guess": "UKRAINE"
-        },
-        {
-          "word": "6A",
-          "guess": "RAIN"
+          "word": "1D",
+          "guess": "PUNJAB"
         },
         {
           "word": "3D",
-          "guess": ""
+          "guess": "SELECTORS"
         },
         {
-          "word": "2D",
-          "guess": "TURBINE"
+          "word": "7A",
+          "guess": "ATHLETICS"
+        },
+        {
+          "word": "6A",
+          "guess": "ANTHROPIC"
         },
         {
           "word": "5D",
-          "guess": "HARVEST"
+          "guess": "EXCAVATOR"
+        },
+        {
+          "word": "2D",
+          "guess": "THEATRE"
+        },
+        {
+          "word": "2A",
+          "guess": "TRIP"
+        },
+        {
+          "word": "4D",
+          "guess": "CRYPTO"
         }
       ],
       "gave_up": false,
       "words_solved": 6
     },
     {
-      "persona": "current_affairs_fan",
+      "persona": "entertainment_fan",
       "attempts": [
         {
+          "word": "2A",
+          "guess": "FASCINATINGAIDA"
+        },
+        {
           "word": "2D",
-          "guess": "RESERVE"
-        },
-        {
-          "word": "7A",
-          "guess": "UKRAINE"
-        },
-        {
-          "word": "4D",
-          "guess": "PERU"
-        },
-        {
-          "word": "5D",
-          "guess": "VERDICT"
-        },
-        {
-          "word": "8A",
-          "guess": "TRAIL"
+          "guess": "THEATRE"
         },
         {
           "word": "6A",
-          "guess": "RAIN"
+          "guess": "ANTHROPIC"
+        },
+        {
+          "word": "1D",
+          "guess": ""
+        },
+        {
+          "word": "4D",
+          "guess": "CRYPTO"
+        },
+        {
+          "word": "5D",
+          "guess": "TERRANE"
         },
         {
           "word": "3D",
-          "guess": "RUNS"
+          "guess": ""
         },
         {
-          "word": "1A",
-          "guess": "PILOT"
+          "word": "7A",
+          "guess": "WORLDATHLETICS"
+        },
+        {
+          "word": "2A",
+          "guess": "AIDA"
+        }
+      ],
+      "gave_up": true,
+      "words_solved": 3
+    },
+    {
+      "persona": "current_affairs_fan",
+      "attempts": [
+        {
+          "word": "4D",
+          "guess": "CRYPTO"
+        },
+        {
+          "word": "5D",
+          "guess": "TURBINE"
+        },
+        {
+          "word": "6A",
+          "guess": "ANTHROPIC"
+        },
+        {
+          "word": "1D",
+          "guess": "PUNJAB"
         },
         {
           "word": "2D",
-          "guess": "OMTERRA"
+          "guess": "THEATRE"
+        },
+        {
+          "word": "2A",
+          "guess": "ABBA"
+        },
+        {
+          "word": "3D",
+          "guess": "CRICKITERS"
+        },
+        {
+          "word": "7A",
+          "guess": "ATHLETICS"
+        },
+        {
+          "word": "3D",
+          "guess": "CRICKETERS"
         }
       ],
       "gave_up": false,
@@ -271,7 +259,7 @@
     "creator_model": "gemini-3.5-flash-lite",
     "policy_version": 0,
     "policy_frozen": false,
-    "policy_hash": "1f6befcc8aca7f59",
+    "policy_hash": "bcadffc9a90d7b62",
     "news_article_count": 27,
     "news_topic_counts": {
       "sports": 7,
@@ -280,156 +268,156 @@
       "other": 7
     },
     "candidate_stats": {
-      "raw_generated": 37,
-      "verified_pool_size": 34,
+      "raw_generated": 55,
+      "verified_pool_size": 26,
       "verified_by_topic": {
         "sports": 8,
-        "entertainment": 13,
+        "entertainment": 6,
         "current_affairs": 6,
-        "other": 7
+        "other": 6
       },
       "rejected_counts": {
-        "clue_leaks_answer": 1,
-        "answer_not_in_article": 1,
-        "duplicate_answer": 1
+        "answer_not_in_article": 5,
+        "invalid_answer_format": 21,
+        "duplicate_answer": 3
       },
       "clues_refined": 8
     },
     "grid_stats": {
-      "intersection_count": 7,
+      "intersection_count": 8,
       "cross_topic_intersections": 6,
       "topic_counts": {
-        "sports": 2,
+        "sports": 3,
         "entertainment": 2,
         "current_affairs": 2,
-        "other": 2
+        "other": 1
       },
-      "csp_score": 212.5,
-      "csp_nodes_explored": 117,
-      "csp_pass_used": "strict_policy",
+      "csp_score": 110.5,
+      "csp_nodes_explored": 19035,
+      "csp_pass_used": "relaxed_quota_1",
       "bounding_box": [
         0,
-        1,
+        0,
         8,
         8
       ],
       "seed": 3139104996
     },
     "word_audit": {
-      "1A": {
+      "1D": {
         "number": 1,
-        "length": 5,
-        "source_headline": "The 20 best podcasts of 2026",
-        "evidence_quote": "opening with the death of a man from a gunshot wound",
+        "length": 6,
+        "source_headline": "The Spin | The men\u2019s Test cricket team of the year: from KL Rahul to Mohammad Abbas",
+        "evidence_quote": "for Delhi Capitals against Punjab Kings in April.",
         "difficulty": 3.0,
-        "clue_style": "definition",
+        "clue_style": "cryptic_definition",
+        "is_obscure_proper_noun": false
+      },
+      "2A": {
+        "number": 2,
+        "length": 4,
+        "source_headline": "\u2018Old wrecks in specs still like to have lots of sex\u2019: Fascinating A\u00efda\u2019s fabulously funny Bawdacious!",
+        "evidence_quote": "After 43 years delivering their knuckleduster-in-a-velvet-glove songs, you wouldn\u2019t expect any change to this trio\u2019s formula \u2013 think after-dinner recital",
+        "difficulty": 3.0,
+        "clue_style": "cryptic_definition",
         "is_obscure_proper_noun": false
       },
       "2D": {
         "number": 2,
         "length": 7,
-        "source_headline": "Kairos 'reserves' Omterra turbine production capacity",
-        "evidence_quote": "Kairos 'reserves' Omterra turbine production capacity",
+        "source_headline": "The best theatre, comedy and dance of 2026",
+        "evidence_quote": "At the Sherman theatre in Cardiff, writer-director Hannah McPake told a local story",
         "difficulty": 3.0,
-        "clue_style": "definition",
+        "clue_style": "cryptic_definition",
         "is_obscure_proper_noun": false
       },
       "3D": {
         "number": 3,
-        "length": 4,
+        "length": 9,
         "source_headline": "The Spin | The men\u2019s Test cricket team of the year: from KL Rahul to Mohammad Abbas",
-        "evidence_quote": "KL Rahul: 458 runs at an average of 76",
+        "evidence_quote": "The panel of selectors this year included Ali Martin, Vic Marks, Jonathan Liew, Tanya Aldred, Rob Smyth, Taha Hashim, Adam Collins, Daniel Gallan, Tim de Lisle and James Wallace.",
         "difficulty": 3.0,
-        "clue_style": "definition",
+        "clue_style": "cryptic_definition",
         "is_obscure_proper_noun": false
       },
       "4D": {
         "number": 4,
-        "length": 4,
-        "source_headline": "Dozens killed in second deadly mudslide in Peru in a week",
-        "evidence_quote": "Dozens killed in second deadly mudslide in Peru in a week",
+        "length": 6,
+        "source_headline": "UAE investors are pulling stake in Trump family-linked crypto firm",
+        "evidence_quote": "UAE investors are pulling stake in Trump family-linked crypto firm",
         "difficulty": 3.0,
-        "clue_style": "definition",
+        "clue_style": "cryptic_definition",
         "is_obscure_proper_noun": false
       },
       "5D": {
         "number": 5,
         "length": 7,
-        "source_headline": "Penisgate, Clicky Ponting and Man City: the year cheating rows consumed sport",
-        "evidence_quote": "Before the verdict was announced in September, most observers expected a narrow win for one side",
+        "source_headline": "Kairos 'reserves' Omterra turbine production capacity",
+        "evidence_quote": "Kairos 'reserves' Omterra turbine production capacity",
         "difficulty": 3.0,
-        "clue_style": "definition",
+        "clue_style": "cryptic_definition",
         "is_obscure_proper_noun": false
       },
       "6A": {
         "number": 6,
-        "length": 4,
-        "source_headline": "Dozens killed in second deadly mudslide in Peru in a week",
-        "evidence_quote": "Both landslides happened after heavy rainfall in the area.",
+        "length": 9,
+        "source_headline": "Anthropic's internal AI agents could cheat safety controls, report says",
+        "evidence_quote": "Anthropic's internal AI agents could cheat safety controls, report says",
         "difficulty": 3.0,
-        "clue_style": "definition",
+        "clue_style": "cryptic_definition",
         "is_obscure_proper_noun": false
       },
       "7A": {
         "number": 7,
-        "length": 7,
-        "source_headline": "World News in Brief: Deadly attacks in Ukraine, civilians killed in Afghanistan airstrike, Haiti appeal, record West Bank settler attacks",
-        "evidence_quote": "World News in Brief: Deadly attacks in Ukraine, civilians killed in Afghanistan airstrike, Haiti appeal, record West Bank settler attacks",
+        "length": 9,
+        "source_headline": "Penisgate, Clicky Ponting and Man City: the year cheating rows consumed sport",
+        "evidence_quote": "the World Athletics president, Sebastian Coe, was ruminating over the idea of clean sport.",
         "difficulty": 3.0,
-        "clue_style": "definition",
-        "is_obscure_proper_noun": false
-      },
-      "8A": {
-        "number": 8,
-        "length": 5,
-        "source_headline": "Five of Clint Eastwood's essential films and how to watch them",
-        "evidence_quote": "classic story of three desperados on the trail of buried gold",
-        "difficulty": 3.0,
-        "clue_style": "definition",
+        "clue_style": "cryptic_definition",
         "is_obscure_proper_noun": false
       }
     },
     "masked_grid": [
-      "##_____#_",
-      "#_###_##_",
-      "#_#_#____",
-      "#_#_#_##_",
-      "#_______#",
-      "###_#_###",
-      "###_#_###",
-      "###_#####",
-      "###_____#"
+      "_#____##_",
+      "_#_###_#_",
+      "_#_#_#_#_",
+      "_#_#_#_#_",
+      "_________",
+      "_#_#_#_#_",
+      "##_#_#_#_",
+      "####_###_",
+      "_________"
     ],
-    "ascii_grid": "# # D E A T H # R\n# P # # # U # # U\n# E # V # R A I N\n# R # E # B # # S\n# U K R A I N E #\n# # # D # N # # #\n# # # I # E # # #\n# # # C # # # # #\n# # # T R A I L #",
+    "ascii_grid": "P # T R I O # # S\nU # H # # # C # E\nN # E # T # R # L\nJ # A # U # Y # E\nA N T H R O P I C\nB # R # B # T # T\n# # E # I # O # O\n# # # # N # # # R\nA T H L E T I C S",
     "play_diagnostics": {
       "sports_fan": {
         "persona": "sports_fan",
         "display_name": "Sports Fan",
-        "words_solved": 5,
+        "words_solved": 6,
         "total_words": 8,
         "in_target_band": true,
         "gave_up": false,
         "miss_limit": 3,
         "solved_ids": [
+          "1D",
+          "2D",
           "3D",
           "4D",
           "6A",
-          "7A",
-          "8A"
+          "7A"
         ],
         "failed_ids": [
-          "1A",
-          "2D",
+          "2A",
           "5D"
         ],
-        "total_misses": 5,
-        "max_consecutive_misses_reached": 2,
-        "passes_used": 2,
-        "crossing_assisted_solves": 2,
+        "total_misses": 2,
+        "max_consecutive_misses_reached": 1,
+        "passes_used": 1,
+        "crossing_assisted_solves": 4,
         "topic_breakdown": {
           "sports": {
-            "solved": 1,
-            "total": 2
+            "solved": 3,
+            "total": 3
           },
           "entertainment": {
             "solved": 1,
@@ -440,36 +428,49 @@
             "total": 2
           },
           "other": {
-            "solved": 2,
-            "total": 2
+            "solved": 1,
+            "total": 1
           }
         },
         "attempts": [
+          {
+            "pass_number": 1,
+            "word": "1D",
+            "direction": "down",
+            "topic": "sports",
+            "in_allowed_topic": true,
+            "pattern_shown": "______",
+            "known_letters_count": 0,
+            "guess": "PUNJAB",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.85
+          },
           {
             "pass_number": 1,
             "word": "3D",
             "direction": "down",
             "topic": "sports",
             "in_allowed_topic": true,
-            "pattern_shown": "____",
+            "pattern_shown": "_________",
             "known_letters_count": 0,
-            "guess": "RUNS",
+            "guess": "SELECTORS",
             "correct": true,
             "consecutive_misses_after": 0,
-            "confidence": 0.9
+            "confidence": 0.95
           },
           {
             "pass_number": 1,
-            "word": "5D",
-            "direction": "down",
+            "word": "7A",
+            "direction": "across",
             "topic": "sports",
             "in_allowed_topic": true,
-            "pattern_shown": "_______",
-            "known_letters_count": 0,
-            "guess": "PENDING",
-            "correct": false,
-            "consecutive_misses_after": 1,
-            "confidence": 0.8
+            "pattern_shown": "________S",
+            "known_letters_count": 1,
+            "guess": "ATHLETICS",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.99
           },
           {
             "pass_number": 1,
@@ -477,226 +478,135 @@
             "direction": "across",
             "topic": "other",
             "in_allowed_topic": false,
-            "pattern_shown": "___N",
-            "known_letters_count": 1,
-            "guess": "RAIN",
-            "correct": true,
-            "consecutive_misses_after": 0,
-            "confidence": 0.85
-          },
-          {
-            "pass_number": 1,
-            "word": "2D",
-            "direction": "down",
-            "topic": "current_affairs",
-            "in_allowed_topic": false,
-            "pattern_shown": "__R____",
-            "known_letters_count": 1,
-            "guess": "TOOLING",
-            "correct": false,
-            "consecutive_misses_after": 1,
-            "confidence": 0.8
-          },
-          {
-            "pass_number": 1,
-            "word": "4D",
-            "direction": "down",
-            "topic": "other",
-            "in_allowed_topic": false,
-            "pattern_shown": "____",
-            "known_letters_count": 0,
-            "guess": "PERU",
-            "correct": true,
-            "consecutive_misses_after": 0,
-            "confidence": 0.9
-          },
-          {
-            "pass_number": 1,
-            "word": "7A",
-            "direction": "across",
-            "topic": "current_affairs",
-            "in_allowed_topic": false,
-            "pattern_shown": "U______",
-            "known_letters_count": 1,
-            "guess": "UKRAINE",
-            "correct": true,
-            "consecutive_misses_after": 0,
-            "confidence": 0.85
-          },
-          {
-            "pass_number": 1,
-            "word": "1A",
-            "direction": "across",
-            "topic": "entertainment",
-            "in_allowed_topic": false,
-            "pattern_shown": "_____",
-            "known_letters_count": 0,
-            "guess": "PILOT",
-            "correct": false,
-            "consecutive_misses_after": 1,
-            "confidence": 0.85
-          },
-          {
-            "pass_number": 1,
-            "word": "8A",
-            "direction": "across",
-            "topic": "entertainment",
-            "in_allowed_topic": false,
-            "pattern_shown": "_____",
-            "known_letters_count": 0,
-            "guess": "TRAIL",
+            "pattern_shown": "A_______C",
+            "known_letters_count": 2,
+            "guess": "ANTHROPIC",
             "correct": true,
             "consecutive_misses_after": 0,
             "confidence": 0.95
           },
           {
-            "pass_number": 2,
+            "pass_number": 1,
             "word": "5D",
             "direction": "down",
-            "topic": "sports",
-            "in_allowed_topic": true,
-            "pattern_shown": "__R___T",
+            "topic": "current_affairs",
+            "in_allowed_topic": false,
+            "pattern_shown": "__R___E",
             "known_letters_count": 2,
-            "guess": "HARVEST",
+            "guess": "EXCAVATOR",
             "correct": false,
             "consecutive_misses_after": 1,
             "confidence": 0.85
           },
           {
-            "pass_number": 2,
+            "pass_number": 1,
             "word": "2D",
+            "direction": "down",
+            "topic": "entertainment",
+            "in_allowed_topic": false,
+            "pattern_shown": "____T__",
+            "known_letters_count": 1,
+            "guess": "THEATRE",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.85
+          },
+          {
+            "pass_number": 1,
+            "word": "2A",
+            "direction": "across",
+            "topic": "entertainment",
+            "in_allowed_topic": false,
+            "pattern_shown": "T___",
+            "known_letters_count": 1,
+            "guess": "TRIP",
+            "correct": false,
+            "consecutive_misses_after": 1,
+            "confidence": 0.5
+          },
+          {
+            "pass_number": 1,
+            "word": "4D",
             "direction": "down",
             "topic": "current_affairs",
             "in_allowed_topic": false,
-            "pattern_shown": "__R_I__",
-            "known_letters_count": 2,
-            "guess": "URANIUM",
-            "correct": false,
-            "consecutive_misses_after": 2,
-            "confidence": 0.5
+            "pattern_shown": "___P__",
+            "known_letters_count": 1,
+            "guess": "CRYPTO",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.95
           }
         ]
       },
       "entertainment_fan": {
         "persona": "entertainment_fan",
         "display_name": "Entertainment Fan",
-        "words_solved": 6,
+        "words_solved": 3,
         "total_words": 8,
-        "in_target_band": true,
-        "gave_up": false,
+        "in_target_band": false,
+        "gave_up": true,
         "miss_limit": 4,
         "solved_ids": [
-          "1A",
           "2D",
           "4D",
-          "6A",
-          "7A",
-          "8A"
+          "6A"
         ],
         "failed_ids": [
+          "1D",
+          "2A",
           "3D",
-          "5D"
+          "5D",
+          "7A"
         ],
-        "total_misses": 4,
-        "max_consecutive_misses_reached": 2,
+        "total_misses": 6,
+        "max_consecutive_misses_reached": 4,
         "passes_used": 2,
         "crossing_assisted_solves": 2,
         "topic_breakdown": {
           "sports": {
             "solved": 0,
-            "total": 2
+            "total": 3
           },
           "entertainment": {
-            "solved": 2,
+            "solved": 1,
             "total": 2
           },
           "current_affairs": {
-            "solved": 2,
+            "solved": 1,
             "total": 2
           },
           "other": {
-            "solved": 2,
-            "total": 2
+            "solved": 1,
+            "total": 1
           }
         },
         "attempts": [
           {
             "pass_number": 1,
-            "word": "1A",
+            "word": "2A",
             "direction": "across",
             "topic": "entertainment",
             "in_allowed_topic": true,
-            "pattern_shown": "_____",
+            "pattern_shown": "____",
             "known_letters_count": 0,
-            "guess": "DEATH",
-            "correct": true,
-            "consecutive_misses_after": 0,
-            "confidence": 0.85
-          },
-          {
-            "pass_number": 1,
-            "word": "8A",
-            "direction": "across",
-            "topic": "entertainment",
-            "in_allowed_topic": true,
-            "pattern_shown": "_____",
-            "known_letters_count": 0,
-            "guess": "TRAIL",
-            "correct": true,
-            "consecutive_misses_after": 0,
-            "confidence": 0.95
+            "guess": "FASCINATINGAIDA",
+            "correct": false,
+            "consecutive_misses_after": 1,
+            "confidence": 0.1
           },
           {
             "pass_number": 1,
             "word": "2D",
             "direction": "down",
-            "topic": "current_affairs",
-            "in_allowed_topic": false,
-            "pattern_shown": "T______",
-            "known_letters_count": 1,
-            "guess": "TOOLING",
-            "correct": false,
-            "consecutive_misses_after": 1,
-            "confidence": 0.8
-          },
-          {
-            "pass_number": 1,
-            "word": "5D",
-            "direction": "down",
-            "topic": "sports",
-            "in_allowed_topic": false,
-            "pattern_shown": "______T",
-            "known_letters_count": 1,
-            "guess": "RESULTS",
-            "correct": false,
-            "consecutive_misses_after": 2,
-            "confidence": 0.8
-          },
-          {
-            "pass_number": 1,
-            "word": "4D",
-            "direction": "down",
-            "topic": "other",
-            "in_allowed_topic": false,
-            "pattern_shown": "____",
+            "topic": "entertainment",
+            "in_allowed_topic": true,
+            "pattern_shown": "_______",
             "known_letters_count": 0,
-            "guess": "PERU",
+            "guess": "THEATRE",
             "correct": true,
             "consecutive_misses_after": 0,
-            "confidence": 0.9
-          },
-          {
-            "pass_number": 1,
-            "word": "7A",
-            "direction": "across",
-            "topic": "current_affairs",
-            "in_allowed_topic": false,
-            "pattern_shown": "U______",
-            "known_letters_count": 1,
-            "guess": "UKRAINE",
-            "correct": true,
-            "consecutive_misses_after": 0,
-            "confidence": 0.5
+            "confidence": 0.85
           },
           {
             "pass_number": 1,
@@ -704,20 +614,20 @@
             "direction": "across",
             "topic": "other",
             "in_allowed_topic": false,
-            "pattern_shown": "____",
-            "known_letters_count": 0,
-            "guess": "RAIN",
+            "pattern_shown": "__T______",
+            "known_letters_count": 1,
+            "guess": "ANTHROPIC",
             "correct": true,
             "consecutive_misses_after": 0,
             "confidence": 0.9
           },
           {
             "pass_number": 1,
-            "word": "3D",
+            "word": "1D",
             "direction": "down",
             "topic": "sports",
             "in_allowed_topic": false,
-            "pattern_shown": "__N_",
+            "pattern_shown": "____A_",
             "known_letters_count": 1,
             "guess": "",
             "correct": false,
@@ -725,30 +635,69 @@
             "confidence": 0.0
           },
           {
-            "pass_number": 2,
-            "word": "2D",
+            "pass_number": 1,
+            "word": "4D",
             "direction": "down",
             "topic": "current_affairs",
             "in_allowed_topic": false,
-            "pattern_shown": "T_R_I__",
-            "known_letters_count": 3,
-            "guess": "TURBINE",
+            "pattern_shown": "___P__",
+            "known_letters_count": 1,
+            "guess": "CRYPTO",
             "correct": true,
             "consecutive_misses_after": 0,
-            "confidence": 0.6
+            "confidence": 0.95
           },
           {
-            "pass_number": 2,
+            "pass_number": 1,
             "word": "5D",
+            "direction": "down",
+            "topic": "current_affairs",
+            "in_allowed_topic": false,
+            "pattern_shown": "__R____",
+            "known_letters_count": 1,
+            "guess": "TERRANE",
+            "correct": false,
+            "consecutive_misses_after": 1,
+            "confidence": 0.8
+          },
+          {
+            "pass_number": 1,
+            "word": "3D",
             "direction": "down",
             "topic": "sports",
             "in_allowed_topic": false,
-            "pattern_shown": "__R___T",
-            "known_letters_count": 2,
-            "guess": "HARVEST",
+            "pattern_shown": "____C____",
+            "known_letters_count": 1,
+            "guess": "",
             "correct": false,
-            "consecutive_misses_after": 1,
-            "confidence": 0.85
+            "consecutive_misses_after": 2,
+            "confidence": 0.0
+          },
+          {
+            "pass_number": 1,
+            "word": "7A",
+            "direction": "across",
+            "topic": "sports",
+            "in_allowed_topic": false,
+            "pattern_shown": "_________",
+            "known_letters_count": 0,
+            "guess": "WORLDATHLETICS",
+            "correct": false,
+            "consecutive_misses_after": 3,
+            "confidence": 0.8
+          },
+          {
+            "pass_number": 2,
+            "word": "2A",
+            "direction": "across",
+            "topic": "entertainment",
+            "in_allowed_topic": true,
+            "pattern_shown": "T___",
+            "known_letters_count": 1,
+            "guess": "AIDA",
+            "correct": false,
+            "consecutive_misses_after": 4,
+            "confidence": 1.0
           }
         ]
       },
@@ -761,16 +710,16 @@
         "gave_up": false,
         "miss_limit": 6,
         "solved_ids": [
-          "3D",
+          "1D",
+          "2D",
           "4D",
           "5D",
           "6A",
-          "7A",
-          "8A"
+          "7A"
         ],
         "failed_ids": [
-          "1A",
-          "2D"
+          "2A",
+          "3D"
         ],
         "total_misses": 3,
         "max_consecutive_misses_reached": 2,
@@ -779,83 +728,44 @@
         "topic_breakdown": {
           "sports": {
             "solved": 2,
-            "total": 2
+            "total": 3
           },
           "entertainment": {
             "solved": 1,
             "total": 2
           },
           "current_affairs": {
-            "solved": 1,
+            "solved": 2,
             "total": 2
           },
           "other": {
-            "solved": 2,
-            "total": 2
+            "solved": 1,
+            "total": 1
           }
         },
         "attempts": [
           {
             "pass_number": 1,
-            "word": "2D",
+            "word": "4D",
             "direction": "down",
             "topic": "current_affairs",
             "in_allowed_topic": true,
-            "pattern_shown": "_______",
+            "pattern_shown": "______",
             "known_letters_count": 0,
-            "guess": "RESERVE",
-            "correct": false,
-            "consecutive_misses_after": 1,
-            "confidence": 0.9
-          },
-          {
-            "pass_number": 1,
-            "word": "7A",
-            "direction": "across",
-            "topic": "current_affairs",
-            "in_allowed_topic": true,
-            "pattern_shown": "_______",
-            "known_letters_count": 0,
-            "guess": "UKRAINE",
+            "guess": "CRYPTO",
             "correct": true,
             "consecutive_misses_after": 0,
             "confidence": 0.95
           },
           {
             "pass_number": 1,
-            "word": "4D",
-            "direction": "down",
-            "topic": "other",
-            "in_allowed_topic": false,
-            "pattern_shown": "___U",
-            "known_letters_count": 1,
-            "guess": "PERU",
-            "correct": true,
-            "consecutive_misses_after": 0,
-            "confidence": 0.9
-          },
-          {
-            "pass_number": 1,
             "word": "5D",
             "direction": "down",
-            "topic": "sports",
-            "in_allowed_topic": false,
-            "pattern_shown": "__R____",
-            "known_letters_count": 1,
-            "guess": "VERDICT",
-            "correct": true,
-            "consecutive_misses_after": 0,
-            "confidence": 0.85
-          },
-          {
-            "pass_number": 1,
-            "word": "8A",
-            "direction": "across",
-            "topic": "entertainment",
-            "in_allowed_topic": false,
-            "pattern_shown": "T____",
-            "known_letters_count": 1,
-            "guess": "TRAIL",
+            "topic": "current_affairs",
+            "in_allowed_topic": true,
+            "pattern_shown": "_______",
+            "known_letters_count": 0,
+            "guess": "TURBINE",
             "correct": true,
             "consecutive_misses_after": 0,
             "confidence": 0.95
@@ -866,12 +776,51 @@
             "direction": "across",
             "topic": "other",
             "in_allowed_topic": false,
-            "pattern_shown": "____",
-            "known_letters_count": 0,
-            "guess": "RAIN",
+            "pattern_shown": "____R_P__",
+            "known_letters_count": 2,
+            "guess": "ANTHROPIC",
             "correct": true,
             "consecutive_misses_after": 0,
-            "confidence": 0.8
+            "confidence": 0.95
+          },
+          {
+            "pass_number": 1,
+            "word": "1D",
+            "direction": "down",
+            "topic": "sports",
+            "in_allowed_topic": false,
+            "pattern_shown": "____A_",
+            "known_letters_count": 1,
+            "guess": "PUNJAB",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.85
+          },
+          {
+            "pass_number": 1,
+            "word": "2D",
+            "direction": "down",
+            "topic": "entertainment",
+            "in_allowed_topic": false,
+            "pattern_shown": "____T__",
+            "known_letters_count": 1,
+            "guess": "THEATRE",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.85
+          },
+          {
+            "pass_number": 1,
+            "word": "2A",
+            "direction": "across",
+            "topic": "entertainment",
+            "in_allowed_topic": false,
+            "pattern_shown": "T___",
+            "known_letters_count": 1,
+            "guess": "ABBA",
+            "correct": false,
+            "consecutive_misses_after": 1,
+            "confidence": 0.4
           },
           {
             "pass_number": 1,
@@ -879,38 +828,38 @@
             "direction": "down",
             "topic": "sports",
             "in_allowed_topic": false,
-            "pattern_shown": "__N_",
+            "pattern_shown": "____C____",
             "known_letters_count": 1,
-            "guess": "RUNS",
+            "guess": "CRICKITERS",
+            "correct": false,
+            "consecutive_misses_after": 2,
+            "confidence": 0.85
+          },
+          {
+            "pass_number": 1,
+            "word": "7A",
+            "direction": "across",
+            "topic": "sports",
+            "in_allowed_topic": false,
+            "pattern_shown": "____E____",
+            "known_letters_count": 1,
+            "guess": "ATHLETICS",
             "correct": true,
             "consecutive_misses_after": 0,
             "confidence": 0.95
           },
           {
-            "pass_number": 1,
-            "word": "1A",
-            "direction": "across",
-            "topic": "entertainment",
+            "pass_number": 2,
+            "word": "3D",
+            "direction": "down",
+            "topic": "sports",
             "in_allowed_topic": false,
-            "pattern_shown": "_____",
-            "known_letters_count": 0,
-            "guess": "PILOT",
+            "pattern_shown": "____C___S",
+            "known_letters_count": 2,
+            "guess": "CRICKETERS",
             "correct": false,
             "consecutive_misses_after": 1,
             "confidence": 0.8
-          },
-          {
-            "pass_number": 2,
-            "word": "2D",
-            "direction": "down",
-            "topic": "current_affairs",
-            "in_allowed_topic": true,
-            "pattern_shown": "__R_I__",
-            "known_letters_count": 2,
-            "guess": "OMTERRA",
-            "correct": false,
-            "consecutive_misses_after": 2,
-            "confidence": 0.95
           }
         ]
       }
@@ -921,45 +870,45 @@
         6
       ],
       "scores": {
-        "sports_fan": 5,
-        "entertainment_fan": 6,
+        "sports_fan": 6,
+        "entertainment_fan": 3,
         "current_affairs_fan": 6
       },
-      "avg_score": 5.667,
-      "score_spread": 1,
-      "personas_in_band": 3,
-      "all_in_band": true,
-      "total_band_error": 0,
+      "avg_score": 5.0,
+      "score_spread": 3,
+      "personas_in_band": 2,
+      "all_in_band": false,
+      "total_band_error": 2,
       "puzzle_topic_counts": {
-        "sports": 2,
+        "sports": 3,
         "entertainment": 2,
         "current_affairs": 2,
-        "other": 2
+        "other": 1
       },
-      "intersections": 7,
+      "intersections": 8,
       "cross_topic_intersections": 6,
       "topic_solve_rates": {
-        "sports": 0.5,
-        "entertainment": 0.667,
+        "sports": 0.556,
+        "entertainment": 0.5,
         "current_affairs": 0.667,
         "other": 1.0
       },
       "per_persona": {
         "sports_fan": {
-          "words_solved": 5,
+          "words_solved": 6,
           "total_words": 8,
           "in_target_band": true,
           "band_error": 0,
           "signed_delta_from_band": 0,
           "miss_limit": 3,
           "gave_up": false,
-          "total_misses": 5,
-          "max_consecutive_misses_reached": 2,
-          "crossing_assisted_solves": 2,
+          "total_misses": 2,
+          "max_consecutive_misses_reached": 1,
+          "crossing_assisted_solves": 4,
           "topic_breakdown": {
             "sports": {
-              "solved": 1,
-              "total": 2
+              "solved": 3,
+              "total": 3
             },
             "entertainment": {
               "solved": 1,
@@ -970,46 +919,46 @@
               "total": 2
             },
             "other": {
-              "solved": 2,
-              "total": 2
-            }
-          },
-          "in_topic_rate": 0.5,
-          "other_topic_rate": 1.0,
-          "out_of_topic_rate": 0.5
-        },
-        "entertainment_fan": {
-          "words_solved": 6,
-          "total_words": 8,
-          "in_target_band": true,
-          "band_error": 0,
-          "signed_delta_from_band": 0,
-          "miss_limit": 4,
-          "gave_up": false,
-          "total_misses": 4,
-          "max_consecutive_misses_reached": 2,
-          "crossing_assisted_solves": 2,
-          "topic_breakdown": {
-            "sports": {
-              "solved": 0,
-              "total": 2
-            },
-            "entertainment": {
-              "solved": 2,
-              "total": 2
-            },
-            "current_affairs": {
-              "solved": 2,
-              "total": 2
-            },
-            "other": {
-              "solved": 2,
-              "total": 2
+              "solved": 1,
+              "total": 1
             }
           },
           "in_topic_rate": 1.0,
           "other_topic_rate": 1.0,
           "out_of_topic_rate": 0.5
+        },
+        "entertainment_fan": {
+          "words_solved": 3,
+          "total_words": 8,
+          "in_target_band": false,
+          "band_error": 2,
+          "signed_delta_from_band": -2,
+          "miss_limit": 4,
+          "gave_up": true,
+          "total_misses": 6,
+          "max_consecutive_misses_reached": 4,
+          "crossing_assisted_solves": 2,
+          "topic_breakdown": {
+            "sports": {
+              "solved": 0,
+              "total": 3
+            },
+            "entertainment": {
+              "solved": 1,
+              "total": 2
+            },
+            "current_affairs": {
+              "solved": 1,
+              "total": 2
+            },
+            "other": {
+              "solved": 1,
+              "total": 1
+            }
+          },
+          "in_topic_rate": 0.5,
+          "other_topic_rate": 1.0,
+          "out_of_topic_rate": 0.2
         },
         "current_affairs_fan": {
           "words_solved": 6,
@@ -1025,27 +974,27 @@
           "topic_breakdown": {
             "sports": {
               "solved": 2,
-              "total": 2
+              "total": 3
             },
             "entertainment": {
               "solved": 1,
               "total": 2
             },
             "current_affairs": {
-              "solved": 1,
+              "solved": 2,
               "total": 2
             },
             "other": {
-              "solved": 2,
-              "total": 2
+              "solved": 1,
+              "total": 1
             }
           },
-          "in_topic_rate": 0.5,
+          "in_topic_rate": 1.0,
           "other_topic_rate": 1.0,
-          "out_of_topic_rate": 0.75
+          "out_of_topic_rate": 0.6
         }
       }
     },
-    "generated_at_utc": "2027-01-01T07:50:01.418939+00:00"
+    "generated_at_utc": "2027-01-01T10:09:16.820486+00:00"
   }
 }

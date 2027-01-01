@@ -27,7 +27,7 @@
   "max_obscure_proper_nouns": 3,
   "allow_common_concepts_from_news": true,
   "candidate_pool_size": 40,
-  "clue_style_notes": "Write concise, crisp, fair crossword clues strictly grounded in each article's facts. Never include the answer word or obvious stems in the clue. Calibrate specificity per topic difficulty and scaffolding scores.",
+  "clue_style_notes": "Anchor every clue in a specific, factual event from that day's article \u2014 never write generic dictionary definitions or vague multi-synonym clues. Ban stopwords and filler words. Target 1 accessible anchor clue and 1 tighter specific clue per topic.",
   "topic_guidance": {
     "sports": "Prefer recognizable teams, sports terms, cities, or headline athletes.",
     "entertainment": "Prefer widely known titles, genres, awards, or major names.",

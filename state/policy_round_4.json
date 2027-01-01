@@ -9,37 +9,37 @@
     "other": 2
   },
   "difficulty_by_topic": {
-    "sports": 3.09,
-    "entertainment": 2.66,
+    "sports": 3.16,
+    "entertainment": 2.58,
     "current_affairs": 3.09,
-    "other": 2.78
+    "other": 3.16
   },
   "clue_scaffolding_by_topic": {
-    "sports": 0.47,
-    "entertainment": 0.63,
+    "sports": 0.45,
+    "entertainment": 0.66,
     "current_affairs": 0.47,
-    "other": 0.58
+    "other": 0.45
   },
   "target_word_length_min": 4,
   "target_word_length_max": 8,
-  "min_intersections": 8,
+  "min_intersections": 7,
   "prefer_cross_topic_bridges": true,
-  "max_obscure_proper_nouns": 1,
+  "max_obscure_proper_nouns": 3,
   "allow_common_concepts_from_news": true,
   "candidate_pool_size": 40,
-  "clue_style_notes": "Maintain concise and clear clues, but slightly tighten constraints and lower scaffolding on sports and current affairs topics to rein in high solve rates.",
+  "clue_style_notes": "Slightly tighten clue phrasing to increase difficulty and prevent over-solves, ensuring words require more cross-letter validation.",
   "topic_guidance": {
-    "sports": "Prefer slightly less obvious professional teams or require more precise athletic context.",
-    "entertainment": "Prefer exceptionally famous mainstream movie titles, chart-topping songs, major blockbuster franchises, or globally recognized entertainment icons.",
-    "current_affairs": "Prefer major institutions, countries, policy nouns, or leaders with slightly less direct synonyms.",
-    "other": "Prefer highly accessible, widely known common everyday nouns and familiar scientific or technological concepts."
+    "sports": "Introduce slightly more nuanced vocabulary and remove overly direct signposts.",
+    "entertainment": "Make cultural references moderately more challenging to decode without full crossings.",
+    "current_affairs": "Use slightly more sophisticated institutional or political terminology.",
+    "other": "Incorporate slightly broader conceptual wording for science, tech, and travel topics."
   },
   "banned_clue_patterns": [
     "meta-references like 'mentioned in paragraph 2' or 'in the article'",
     "answer substrings or direct morphological variants of the answer",
     "cryptic anagrams or unflagged pun clues",
-    "overly obscure geographic references without clear everyday anchors",
-    "obscure or niche indie media references lacking widespread cultural penetration",
-    "overly direct geographic or professional sports franchise name associations without modifiers"
+    "obscure local theatre or fringe event names without mainstream recognition",
+    "overly cryptic biographical hints without mainstream cultural anchors",
+    "excessively transparent direct synonyms in clue phrasing that give away the answer instantly"
   ]
 }

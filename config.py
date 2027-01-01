@@ -504,6 +504,15 @@ def generate_content_with_retry(
                     raise
 
                 parsed_delay = _extract_retry_delay_s(exc)
+                # Daily quota exhaustion (retryDelay > 120s, e.g., 77409s) -> switch fallback immediately!
+                if parsed_delay is not None and parsed_delay > 120.0 and has_next_model:
+                    logger.warning(
+                        "[gemini] %s model=%s hit daily quota (retryDelay=%.0fs) — switching to next fallback model immediately",
+                        label,
+                        active_model,
+                        parsed_delay,
+                    )
+                    break
                 if parsed_delay is not None:
                     delay = min(65.0, parsed_delay + 2.0)
                 else:

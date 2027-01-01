@@ -2,28 +2,28 @@
   "puzzle_id": "final-1",
   "news_date": "2026-12-29",
   "grid": [
-    "##STORM#A",
-    "######I#C",
-    "#CAMERA#T",
-    "G###S#M#R",
+    "#R#H#####",
+    "TORONTO#G",
+    "#M#R####L",
+    "#V#N#S##A",
+    "MAVERICKS",
+    "#R#T#E##S",
     "AIRSTRIKE",
-    "D###A###S",
-    "G#MATCHES",
-    "E###E####",
-    "T########"
+    "#####R##S",
+    "##HAVANA#"
   ],
   "words": [
     {
-      "id": "1A",
-      "direction": "across",
+      "id": "1D",
+      "direction": "down",
       "row": 1,
-      "col": 3,
-      "answer": "STORM",
-      "clue": "Powerful weather event sweeping across the US East Coast",
-      "topic": "other",
+      "col": 2,
+      "answer": "ROMVARI",
+      "clue": "Director of the acclaimed debut film Blue Heron who is based in Toronto",
+      "topic": "entertainment",
       "source": {
-        "title": "Flooding and power outages as storms hit US coasts",
-        "url": "https://www.bbc.co.uk/news/videos/c3kgg1ygyq09o?at_medium=RSS&at_campaign=rss",
+        "title": "Canada is turning its cultural hits into a soft power play",
+        "url": "https://www.bbc.co.uk/news/articles/ckwy99w40rrjo?at_medium=RSS&at_campaign=rss",
         "published_date": "2026-12-29"
       }
     },
@@ -31,65 +31,37 @@
       "id": "2D",
       "direction": "down",
       "row": 1,
-      "col": 7,
-      "answer": "MIAMI",
-      "clue": "Florida city reacting to foreign policy developments regarding Cuba",
-      "topic": "current_affairs",
-      "source": {
-        "title": "UN Condemns U.S. Strikes while Miami cheers",
-        "url": "https://www.npr.org/2026/12/29/nx-s1-6094504/un-condemns-u-s-strikes-while-miami-cheers",
-        "published_date": "2026-12-29"
-      }
-    },
-    {
-      "id": "3D",
-      "direction": "down",
-      "row": 1,
-      "col": 9,
-      "answer": "ACTRESS",
-      "clue": "Performer Samantha Morton starring in The Odyssey",
-      "topic": "entertainment",
-      "source": {
-        "title": "Samantha Morton says being in The Odyssey 'has changed my life'",
-        "url": "https://www.bbc.co.uk/news/articles/cm3ww8xqgqjlo?at_medium=RSS&at_campaign=rss",
-        "published_date": "2026-12-29"
-      }
-    },
-    {
-      "id": "4A",
-      "direction": "across",
-      "row": 3,
-      "col": 2,
-      "answer": "CAMERA",
-      "clue": "Recording equipment used by goalkeepers to capture training highlights",
+      "col": 4,
+      "answer": "HORNETS",
+      "clue": "Early professional basketball team franchise where Anthony Davis began his notable NBA career",
       "topic": "sports",
       "source": {
-        "title": "The amateur goalkeepers with millions of online fans",
-        "url": "https://www.bbc.co.uk/sport/football/articles/cm4gn9xpngz9o?at_medium=RSS&at_campaign=rss",
+        "title": "Can Anthony Davis give Steph Curry and the Warriors one last shot at an NBA title?",
+        "url": "https://www.theguardian.com/sport/2026/dec/29/anthony-davis-trade-golden-state-warriors-steph-curry-draymond-green-nba-analysis",
         "published_date": "2026-12-29"
       }
     },
     {
-      "id": "5D",
-      "direction": "down",
-      "row": 3,
-      "col": 5,
-      "answer": "ESTATE",
-      "clue": "Rural property tied to film director Guy Ritchie under bird flu investigation",
+      "id": "3A",
+      "direction": "across",
+      "row": 2,
+      "col": 1,
+      "answer": "TORONTO",
+      "clue": "Canadian city where the BBC was told about the background of the debut feature film Blue Heron",
       "topic": "entertainment",
       "source": {
-        "title": "Guy Ritchie estate investigated over bird flu rule",
-        "url": "https://www.bbc.co.uk/news/articles/c6lyyjnxj509o?at_medium=RSS&at_campaign=rss",
+        "title": "Canada is turning its cultural hits into a soft power play",
+        "url": "https://www.bbc.co.uk/news/articles/ckwy99w40rrjo?at_medium=RSS&at_campaign=rss",
         "published_date": "2026-12-29"
       }
     },
     {
-      "id": "6D",
+      "id": "4D",
       "direction": "down",
-      "row": 4,
-      "col": 1,
-      "answer": "GADGET",
-      "clue": "Technology product expected to launch in 2027",
+      "row": 2,
+      "col": 9,
+      "answer": "GLASSES",
+      "clue": "Wearable gadget expected to launch in 2027 alongside game consoles and other tech showcases",
       "topic": "other",
       "source": {
         "title": "VR glasses, new Xbox and 116-inch TVs - five gadgets to look out for in 2027",
@@ -98,12 +70,40 @@
       }
     },
     {
-      "id": "7A",
+      "id": "5D",
+      "direction": "down",
+      "row": 4,
+      "col": 6,
+      "answer": "SIERRA",
+      "clue": "Mountain range expecting heavy snow as storms hit central and northern California",
+      "topic": "other",
+      "source": {
+        "title": "Flooding and power outages as storms hit US coasts",
+        "url": "https://www.bbc.co.uk/news/videos/c3kgg1ygyq09o?at_medium=RSS&at_campaign=rss",
+        "published_date": "2026-12-29"
+      }
+    },
+    {
+      "id": "6A",
       "direction": "across",
       "row": 5,
       "col": 1,
+      "answer": "MAVERICKS",
+      "clue": "Dallas basketball franchise that traded their star player Luka Doncic for Anthony Davis",
+      "topic": "sports",
+      "source": {
+        "title": "Can Anthony Davis give Steph Curry and the Warriors one last shot at an NBA title?",
+        "url": "https://www.theguardian.com/sport/2026/dec/29/anthony-davis-trade-golden-state-warriors-steph-curry-draymond-green-nba-analysis",
+        "published_date": "2026-12-29"
+      }
+    },
+    {
+      "id": "7A",
+      "direction": "across",
+      "row": 7,
+      "col": 1,
       "answer": "AIRSTRIKE",
-      "clue": "Military action prompting Cuba to vow it will never kneel",
+      "clue": "Military action by the US that prompted a Caribbean nation to vow never to kneel",
       "topic": "current_affairs",
       "source": {
         "title": "Cuba vows never to 'kneel' before US in wake of airstrike - AFP.com",
@@ -114,14 +114,14 @@
     {
       "id": "8A",
       "direction": "across",
-      "row": 7,
+      "row": 9,
       "col": 3,
-      "answer": "MATCHES",
-      "clue": "Competitive football fixtures where players record their performances",
-      "topic": "sports",
+      "answer": "HAVANA",
+      "clue": "Capital city reflecting a sharply differing view of Washington actions compared to Miami",
+      "topic": "current_affairs",
       "source": {
-        "title": "The amateur goalkeepers with millions of online fans",
-        "url": "https://www.bbc.co.uk/sport/football/articles/cm4gn9xpngz9o?at_medium=RSS&at_campaign=rss",
+        "title": "UN Condemns U.S. Strikes while Miami cheers",
+        "url": "https://www.npr.org/2026/12/29/nx-s1-6094504/un-condemns-u-s-strikes-while-miami-cheers",
         "published_date": "2026-12-29"
       }
     }
@@ -131,87 +131,87 @@
       "persona": "sports_fan",
       "attempts": [
         {
-          "word": "4A",
-          "guess": "CAMERA"
+          "word": "2D",
+          "guess": "HORNETS"
         },
         {
-          "word": "8A",
-          "guess": "MATCHES"
+          "word": "6A",
+          "guess": "MAVERICKS"
         },
         {
           "word": "5D",
-          "guess": "ESTATE"
-        },
-        {
-          "word": "2D",
-          "guess": "MIAMI"
+          "guess": "SIERRA"
         },
         {
           "word": "7A",
-          "guess": "BLOCKADE"
+          "guess": "GRANADAIR"
         },
         {
-          "word": "1A",
-          "guess": "STORM"
-        },
-        {
-          "word": "3D",
-          "guess": "ACTRESS"
-        },
-        {
-          "word": "6D",
+          "word": "4D",
           "guess": ""
         },
         {
-          "word": "7A",
-          "guess": "BLOCKADE"
+          "word": "8A",
+          "guess": "HAVANA"
+        },
+        {
+          "word": "1D",
+          "guess": ""
+        },
+        {
+          "word": "3A",
+          "guess": "TORONTO"
+        },
+        {
+          "word": "1D",
+          "guess": ""
         }
       ],
       "gave_up": false,
-      "words_solved": 6
+      "words_solved": 5
     },
     {
       "persona": "entertainment_fan",
       "attempts": [
         {
-          "word": "3D",
-          "guess": "SAMANTHA"
+          "word": "1D",
+          "guess": "ROMVARI"
         },
         {
-          "word": "5D",
-          "guess": "ESTATE"
-        },
-        {
-          "word": "4A",
-          "guess": "CAMERA"
+          "word": "3A",
+          "guess": "TORONTO"
         },
         {
           "word": "2D",
-          "guess": "MIAMI"
+          "guess": "PELICANS"
         },
         {
           "word": "7A",
-          "guess": "BLOCKADE"
+          "guess": "INVASIONS"
         },
         {
-          "word": "1A",
-          "guess": "STORM"
+          "word": "6A",
+          "guess": "MAVERICKS"
+        },
+        {
+          "word": "5D",
+          "guess": "SIERRA"
         },
         {
           "word": "8A",
-          "guess": "MATCHES"
+          "guess": "HAVANA"
         },
         {
-          "word": "6D",
-          "guess": ""
-        },
-        {
-          "word": "3D",
-          "guess": "ACTRESS"
+          "word": "4D",
+          "guess": "GLASSES"
         },
         {
           "word": "7A",
-          "guess": ""
+          "guess": "GRENADAIR"
+        },
+        {
+          "word": "2D",
+          "guess": "PELICAN"
         }
       ],
       "gave_up": false,
@@ -221,53 +221,61 @@
       "persona": "current_affairs_fan",
       "attempts": [
         {
-          "word": "2D",
-          "guess": "MIAMI"
-        },
-        {
           "word": "7A",
           "guess": "AIRSTRIKE"
         },
         {
-          "word": "1A",
-          "guess": "STORM"
-        },
-        {
-          "word": "6D",
-          "guess": "APPLEV"
-        },
-        {
-          "word": "4A",
-          "guess": "CAMERA"
+          "word": "8A",
+          "guess": "HAVANA"
         },
         {
           "word": "5D",
-          "guess": "ESTATE"
+          "guess": "SIERRA"
         },
         {
-          "word": "3D",
-          "guess": "SAMANTHA"
+          "word": "4D",
+          "guess": "HEADSET"
         },
         {
-          "word": "8A",
-          "guess": "MATCHES"
+          "word": "1D",
+          "guess": ""
         },
         {
-          "word": "3D",
-          "guess": "ACTRESS"
+          "word": "2D",
+          "guess": "PELICAN"
+        },
+        {
+          "word": "3A",
+          "guess": "TORONTO"
+        },
+        {
+          "word": "6A",
+          "guess": "MAVERICKS"
+        },
+        {
+          "word": "1D",
+          "guess": "TORONTO"
+        },
+        {
+          "word": "2D",
+          "guess": "HORNETS"
+        },
+        {
+          "word": "4D",
+          "guess": "ARGLASS"
         }
       ],
       "gave_up": false,
-      "words_solved": 7
+      "words_solved": 6
     }
   ],
   "metadata": {
     "round_label": "final-1",
     "word_count": 8,
     "creator_model": "gemini-3.5-flash-lite",
-    "policy_version": 0,
+    "policy_version": 2,
     "policy_frozen": true,
-    "policy_hash": "79a4cadfb59d86df",
+    "policy_hash": "87c860cf2100f72a",
     "news_article_count": 28,
     "news_topic_counts": {
       "sports": 7,
@@ -276,31 +284,34 @@
       "other": 7
     },
     "candidate_stats": {
-      "raw_generated": 60,
-      "verified_pool_size": 34,
+      "raw_generated": 85,
+      "verified_pool_size": 58,
       "verified_by_topic": {
-        "sports": 11,
-        "entertainment": 8,
-        "current_affairs": 8,
+        "sports": 24,
+        "entertainment": 20,
+        "current_affairs": 7,
         "other": 7
       },
       "rejected_counts": {
-        "answer_not_in_article": 22,
-        "duplicate_answer": 4
+        "invalid_answer_format": 8,
+        "answer_not_in_article": 8,
+        "duplicate_answer": 8,
+        "banned_filler_word": 2,
+        "evidence_not_in_article": 1
       },
       "clues_refined": 8
     },
     "grid_stats": {
-      "intersection_count": 9,
-      "cross_topic_intersections": 8,
+      "intersection_count": 11,
+      "cross_topic_intersections": 9,
       "topic_counts": {
         "sports": 2,
         "entertainment": 2,
         "current_affairs": 2,
         "other": 2
       },
-      "csp_score": 229.0,
-      "csp_nodes_explored": 142,
+      "csp_score": 209.0,
+      "csp_nodes_explored": 18,
       "csp_pass_used": "strict_policy",
       "bounding_box": [
         0,
@@ -308,41 +319,41 @@
         8,
         8
       ],
-      "seed": 4157322041
+      "seed": 1592867442
     },
     "word_audit": {
-      "1A": {
+      "1D": {
         "number": 1,
-        "length": 5,
-        "source_headline": "Flooding and power outages as storms hit US coasts",
-        "evidence_quote": "A powerful storm has swept across the US East Coast",
-        "difficulty": 3.0,
+        "length": 7,
+        "source_headline": "Canada is turning its cultural hits into a soft power play",
+        "evidence_quote": "Sophy Romvari's debut feature film Blue Heron won critics' awards",
+        "difficulty": 2.0,
         "clue_style": "definition",
         "is_obscure_proper_noun": false
       },
       "2D": {
         "number": 2,
-        "length": 5,
-        "source_headline": "UN Condemns U.S. Strikes while Miami cheers",
-        "evidence_quote": "International criticism of the U.S. strikes on Cuba is growing, while reactions from Havana and Miami reflect sharply differing views",
+        "length": 7,
+        "source_headline": "Can Anthony Davis give Steph Curry and the Warriors one last shot at an NBA title?",
+        "evidence_quote": "He began his career on the New Orleans Hornets.",
         "difficulty": 3.0,
         "clue_style": "definition",
         "is_obscure_proper_noun": false
       },
-      "3D": {
+      "3A": {
         "number": 3,
         "length": 7,
-        "source_headline": "Samantha Morton says being in The Odyssey 'has changed my life'",
-        "evidence_quote": "\"I feel like the cat who's got the cream,\" says actress Samantha Morton about starring in this year's blockbuster The Odyssey.",
-        "difficulty": 3.0,
+        "source_headline": "Canada is turning its cultural hits into a soft power play",
+        "evidence_quote": "both filmed in Toronto, or Brokeback Mountain's Wyoming, filmed in Alberta",
+        "difficulty": 2.0,
         "clue_style": "definition",
         "is_obscure_proper_noun": false
       },
-      "4A": {
+      "4D": {
         "number": 4,
-        "length": 6,
-        "source_headline": "The amateur goalkeepers with millions of online fans",
-        "evidence_quote": "would place a camera in his goal to record performances",
+        "length": 7,
+        "source_headline": "VR glasses, new Xbox and 116-inch TVs - five gadgets to look out for in 2027",
+        "evidence_quote": "From smart glasses to game consoles, 2027 is shaping up to be another bumper year",
         "difficulty": 3.0,
         "clue_style": "definition",
         "is_obscure_proper_noun": false
@@ -350,17 +361,17 @@
       "5D": {
         "number": 5,
         "length": 6,
-        "source_headline": "Guy Ritchie estate investigated over bird flu rule",
-        "evidence_quote": "Film director Guy Ritchie's shooting estate is under investigation for a second time over alleged breaches of bird flu rules.",
+        "source_headline": "Flooding and power outages as storms hit US coasts",
+        "evidence_quote": "alongside heavy snow in the Sierra Nevada later this week",
         "difficulty": 3.0,
         "clue_style": "definition",
         "is_obscure_proper_noun": false
       },
-      "6D": {
+      "6A": {
         "number": 6,
-        "length": 6,
-        "source_headline": "VR glasses, new Xbox and 116-inch TVs - five gadgets to look out for in 2027",
-        "evidence_quote": "Here are just five gadgets set to launch in 2027...",
+        "length": 9,
+        "source_headline": "Can Anthony Davis give Steph Curry and the Warriors one last shot at an NBA title?",
+        "evidence_quote": "The Dallas Mavericks traded their star, Luka Don\u010di\u0107, for Davis",
         "difficulty": 3.0,
         "clue_style": "definition",
         "is_obscure_proper_noun": false
@@ -376,48 +387,48 @@
       },
       "8A": {
         "number": 8,
-        "length": 7,
-        "source_headline": "The amateur goalkeepers with millions of online fans",
-        "evidence_quote": "On TikTok, Instagram and YouTube, they post highlights of their performances, in training and matches, to an audience hungry for any football content.",
+        "length": 6,
+        "source_headline": "UN Condemns U.S. Strikes while Miami cheers",
+        "evidence_quote": "while reactions from Havana and Miami reflect sharply differing views",
         "difficulty": 3.0,
         "clue_style": "definition",
         "is_obscure_proper_noun": false
       }
     },
     "masked_grid": [
-      "##_____#_",
-      "######_#_",
-      "#______#_",
-      "_###_#_#_",
+      "#_#_#####",
+      "_______#_",
+      "#_#_####_",
+      "#_#_#_##_",
       "_________",
-      "_###_###_",
-      "_#_______",
-      "_###_####",
-      "_########"
+      "#_#_#_##_",
+      "_________",
+      "#####_##_",
+      "##______#"
     ],
-    "ascii_grid": "# # S T O R M # A\n# # # # # # I # C\n# C A M E R A # T\nG # # # S # M # R\nA I R S T R I K E\nD # # # A # # # S\nG # M A T C H E S\nE # # # E # # # #\nT # # # # # # # #",
+    "ascii_grid": "# R # H # # # # #\nT O R O N T O # G\n# M # R # # # # L\n# V # N # S # # A\nM A V E R I C K S\n# R # T # E # # S\nA I R S T R I K E\n# # # # # R # # S\n# # H A V A N A #",
     "play_diagnostics": {
       "sports_fan": {
         "persona": "sports_fan",
         "display_name": "Sports Fan",
-        "words_solved": 6,
+        "words_solved": 5,
         "total_words": 8,
         "in_target_band": true,
         "gave_up": false,
         "miss_limit": 3,
         "solved_ids": [
-          "1A",
           "2D",
-          "3D",
-          "4A",
+          "3A",
           "5D",
+          "6A",
           "8A"
         ],
         "failed_ids": [
-          "6D",
+          "1D",
+          "4D",
           "7A"
         ],
-        "total_misses": 3,
+        "total_misses": 4,
         "max_consecutive_misses_reached": 2,
         "passes_used": 2,
         "crossing_assisted_solves": 4,
@@ -427,7 +438,7 @@
             "total": 2
           },
           "entertainment": {
-            "solved": 2,
+            "solved": 1,
             "total": 2
           },
           "current_affairs": {
@@ -442,120 +453,120 @@
         "attempts": [
           {
             "pass_number": 1,
-            "word": "4A",
-            "direction": "across",
-            "topic": "sports",
-            "in_allowed_topic": true,
-            "pattern_shown": "______",
-            "known_letters_count": 0,
-            "guess": "CAMERA",
-            "correct": true,
-            "consecutive_misses_after": 0,
-            "confidence": 0.95
-          },
-          {
-            "pass_number": 1,
-            "word": "8A",
-            "direction": "across",
+            "word": "2D",
+            "direction": "down",
             "topic": "sports",
             "in_allowed_topic": true,
             "pattern_shown": "_______",
             "known_letters_count": 0,
-            "guess": "MATCHES",
-            "correct": true,
-            "consecutive_misses_after": 0,
-            "confidence": 0.9
-          },
-          {
-            "pass_number": 1,
-            "word": "5D",
-            "direction": "down",
-            "topic": "entertainment",
-            "in_allowed_topic": false,
-            "pattern_shown": "E___T_",
-            "known_letters_count": 2,
-            "guess": "ESTATE",
-            "correct": true,
-            "consecutive_misses_after": 0,
-            "confidence": 0.95
-          },
-          {
-            "pass_number": 1,
-            "word": "2D",
-            "direction": "down",
-            "topic": "current_affairs",
-            "in_allowed_topic": false,
-            "pattern_shown": "__A__",
-            "known_letters_count": 1,
-            "guess": "MIAMI",
+            "guess": "HORNETS",
             "correct": true,
             "consecutive_misses_after": 0,
             "confidence": 0.99
           },
           {
             "pass_number": 1,
-            "word": "7A",
+            "word": "6A",
             "direction": "across",
-            "topic": "current_affairs",
-            "in_allowed_topic": false,
-            "pattern_shown": "____T_I__",
-            "known_letters_count": 2,
-            "guess": "BLOCKADE",
-            "correct": false,
-            "consecutive_misses_after": 1,
-            "confidence": 0.5
-          },
-          {
-            "pass_number": 1,
-            "word": "1A",
-            "direction": "across",
-            "topic": "other",
-            "in_allowed_topic": false,
-            "pattern_shown": "____M",
+            "topic": "sports",
+            "in_allowed_topic": true,
+            "pattern_shown": "___E_____",
             "known_letters_count": 1,
-            "guess": "STORM",
+            "guess": "MAVERICKS",
             "correct": true,
             "consecutive_misses_after": 0,
             "confidence": 0.95
           },
           {
             "pass_number": 1,
-            "word": "3D",
-            "direction": "down",
-            "topic": "entertainment",
-            "in_allowed_topic": false,
-            "pattern_shown": "______S",
-            "known_letters_count": 1,
-            "guess": "ACTRESS",
-            "correct": true,
-            "consecutive_misses_after": 0,
-            "confidence": 0.85
-          },
-          {
-            "pass_number": 1,
-            "word": "6D",
+            "word": "5D",
             "direction": "down",
             "topic": "other",
             "in_allowed_topic": false,
-            "pattern_shown": "______",
-            "known_letters_count": 0,
+            "pattern_shown": "_I____",
+            "known_letters_count": 1,
+            "guess": "SIERRA",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.95
+          },
+          {
+            "pass_number": 1,
+            "word": "7A",
+            "direction": "across",
+            "topic": "current_affairs",
+            "in_allowed_topic": false,
+            "pattern_shown": "___S_R___",
+            "known_letters_count": 2,
+            "guess": "GRANADAIR",
+            "correct": false,
+            "consecutive_misses_after": 1,
+            "confidence": 0.3
+          },
+          {
+            "pass_number": 1,
+            "word": "4D",
+            "direction": "down",
+            "topic": "other",
+            "in_allowed_topic": false,
+            "pattern_shown": "___S___",
+            "known_letters_count": 1,
+            "guess": "",
+            "correct": false,
+            "consecutive_misses_after": 2,
+            "confidence": 0.0
+          },
+          {
+            "pass_number": 1,
+            "word": "8A",
+            "direction": "across",
+            "topic": "current_affairs",
+            "in_allowed_topic": false,
+            "pattern_shown": "___A__",
+            "known_letters_count": 1,
+            "guess": "HAVANA",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.95
+          },
+          {
+            "pass_number": 1,
+            "word": "1D",
+            "direction": "down",
+            "topic": "entertainment",
+            "in_allowed_topic": false,
+            "pattern_shown": "____A__",
+            "known_letters_count": 1,
             "guess": "",
             "correct": false,
             "consecutive_misses_after": 1,
             "confidence": 0.0
           },
           {
-            "pass_number": 2,
-            "word": "7A",
+            "pass_number": 1,
+            "word": "3A",
             "direction": "across",
-            "topic": "current_affairs",
+            "topic": "entertainment",
             "in_allowed_topic": false,
-            "pattern_shown": "____T_I_E",
-            "known_letters_count": 3,
-            "guess": "BLOCKADE",
+            "pattern_shown": "___O___",
+            "known_letters_count": 1,
+            "guess": "TORONTO",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.9
+          },
+          {
+            "pass_number": 2,
+            "word": "1D",
+            "direction": "down",
+            "topic": "entertainment",
+            "in_allowed_topic": false,
+            "pattern_shown": "_O__A__",
+            "known_letters_count": 2,
+            "guess": "",
             "correct": false,
-            "consecutive_misses_after": 2,
-            "confidence": 0.3
+            "consecutive_misses_after": 1,
+            "confidence": 0.0
           }
         ]
       },
@@ -568,24 +579,24 @@
         "gave_up": false,
         "miss_limit": 4,
         "solved_ids": [
-          "1A",
-          "2D",
-          "3D",
-          "4A",
+          "1D",
+          "3A",
+          "4D",
           "5D",
+          "6A",
           "8A"
         ],
         "failed_ids": [
-          "6D",
+          "2D",
           "7A"
         ],
         "total_misses": 4,
-        "max_consecutive_misses_reached": 1,
-        "passes_used": 3,
+        "max_consecutive_misses_reached": 2,
+        "passes_used": 2,
         "crossing_assisted_solves": 5,
         "topic_breakdown": {
           "sports": {
-            "solved": 2,
+            "solved": 1,
             "total": 2
           },
           "entertainment": {
@@ -597,174 +608,174 @@
             "total": 2
           },
           "other": {
-            "solved": 1,
+            "solved": 2,
             "total": 2
           }
         },
         "attempts": [
           {
             "pass_number": 1,
-            "word": "3D",
+            "word": "1D",
             "direction": "down",
             "topic": "entertainment",
             "in_allowed_topic": true,
             "pattern_shown": "_______",
             "known_letters_count": 0,
-            "guess": "SAMANTHA",
-            "correct": false,
-            "consecutive_misses_after": 1,
-            "confidence": 0.9
+            "guess": "ROMVARI",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.95
           },
           {
             "pass_number": 1,
-            "word": "5D",
-            "direction": "down",
+            "word": "3A",
+            "direction": "across",
             "topic": "entertainment",
             "in_allowed_topic": true,
-            "pattern_shown": "______",
-            "known_letters_count": 0,
-            "guess": "ESTATE",
+            "pattern_shown": "_O_____",
+            "known_letters_count": 1,
+            "guess": "TORONTO",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.8
+          },
+          {
+            "pass_number": 1,
+            "word": "2D",
+            "direction": "down",
+            "topic": "sports",
+            "in_allowed_topic": false,
+            "pattern_shown": "_O_____",
+            "known_letters_count": 1,
+            "guess": "PELICANS",
+            "correct": false,
+            "consecutive_misses_after": 1,
+            "confidence": 0.95
+          },
+          {
+            "pass_number": 1,
+            "word": "7A",
+            "direction": "across",
+            "topic": "current_affairs",
+            "in_allowed_topic": false,
+            "pattern_shown": "_I_______",
+            "known_letters_count": 1,
+            "guess": "INVASIONS",
+            "correct": false,
+            "consecutive_misses_after": 2,
+            "confidence": 0.4
+          },
+          {
+            "pass_number": 1,
+            "word": "6A",
+            "direction": "across",
+            "topic": "sports",
+            "in_allowed_topic": false,
+            "pattern_shown": "_A_______",
+            "known_letters_count": 1,
+            "guess": "MAVERICKS",
             "correct": true,
             "consecutive_misses_after": 0,
             "confidence": 1.0
           },
           {
             "pass_number": 1,
-            "word": "4A",
-            "direction": "across",
-            "topic": "sports",
-            "in_allowed_topic": false,
-            "pattern_shown": "___E__",
-            "known_letters_count": 1,
-            "guess": "CAMERA",
-            "correct": true,
-            "consecutive_misses_after": 0,
-            "confidence": 0.5
-          },
-          {
-            "pass_number": 1,
-            "word": "2D",
+            "word": "5D",
             "direction": "down",
-            "topic": "current_affairs",
+            "topic": "other",
             "in_allowed_topic": false,
-            "pattern_shown": "__A__",
+            "pattern_shown": "_I____",
             "known_letters_count": 1,
-            "guess": "MIAMI",
+            "guess": "SIERRA",
             "correct": true,
             "consecutive_misses_after": 0,
             "confidence": 0.95
-          },
-          {
-            "pass_number": 1,
-            "word": "7A",
-            "direction": "across",
-            "topic": "current_affairs",
-            "in_allowed_topic": false,
-            "pattern_shown": "____T_I__",
-            "known_letters_count": 2,
-            "guess": "BLOCKADE",
-            "correct": false,
-            "consecutive_misses_after": 1,
-            "confidence": 0.5
-          },
-          {
-            "pass_number": 1,
-            "word": "1A",
-            "direction": "across",
-            "topic": "other",
-            "in_allowed_topic": false,
-            "pattern_shown": "____M",
-            "known_letters_count": 1,
-            "guess": "STORM",
-            "correct": true,
-            "consecutive_misses_after": 0,
-            "confidence": 0.9
           },
           {
             "pass_number": 1,
             "word": "8A",
             "direction": "across",
-            "topic": "sports",
+            "topic": "current_affairs",
             "in_allowed_topic": false,
-            "pattern_shown": "__T____",
+            "pattern_shown": "___A__",
             "known_letters_count": 1,
-            "guess": "MATCHES",
-            "correct": true,
-            "consecutive_misses_after": 0,
-            "confidence": 0.9
-          },
-          {
-            "pass_number": 1,
-            "word": "6D",
-            "direction": "down",
-            "topic": "other",
-            "in_allowed_topic": false,
-            "pattern_shown": "______",
-            "known_letters_count": 0,
-            "guess": "",
-            "correct": false,
-            "consecutive_misses_after": 1,
-            "confidence": 0.0
-          },
-          {
-            "pass_number": 2,
-            "word": "3D",
-            "direction": "down",
-            "topic": "entertainment",
-            "in_allowed_topic": true,
-            "pattern_shown": "______S",
-            "known_letters_count": 1,
-            "guess": "ACTRESS",
+            "guess": "HAVANA",
             "correct": true,
             "consecutive_misses_after": 0,
             "confidence": 0.95
           },
           {
-            "pass_number": 3,
+            "pass_number": 1,
+            "word": "4D",
+            "direction": "down",
+            "topic": "other",
+            "in_allowed_topic": false,
+            "pattern_shown": "___S___",
+            "known_letters_count": 1,
+            "guess": "GLASSES",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.8
+          },
+          {
+            "pass_number": 2,
             "word": "7A",
             "direction": "across",
             "topic": "current_affairs",
             "in_allowed_topic": false,
-            "pattern_shown": "____T_I_E",
+            "pattern_shown": "_I___R__E",
             "known_letters_count": 3,
-            "guess": "",
+            "guess": "GRENADAIR",
             "correct": false,
             "consecutive_misses_after": 1,
-            "confidence": 0.0
+            "confidence": 0.5
+          },
+          {
+            "pass_number": 2,
+            "word": "2D",
+            "direction": "down",
+            "topic": "sports",
+            "in_allowed_topic": false,
+            "pattern_shown": "_O__E__",
+            "known_letters_count": 2,
+            "guess": "PELICAN",
+            "correct": false,
+            "consecutive_misses_after": 2,
+            "confidence": 0.9
           }
         ]
       },
       "current_affairs_fan": {
         "persona": "current_affairs_fan",
         "display_name": "Current Affairs Fan",
-        "words_solved": 7,
+        "words_solved": 6,
         "total_words": 8,
-        "in_target_band": false,
+        "in_target_band": true,
         "gave_up": false,
         "miss_limit": 6,
         "solved_ids": [
-          "1A",
           "2D",
-          "3D",
-          "4A",
+          "3A",
           "5D",
+          "6A",
           "7A",
           "8A"
         ],
         "failed_ids": [
-          "6D"
+          "1D",
+          "4D"
         ],
-        "total_misses": 2,
-        "max_consecutive_misses_reached": 1,
+        "total_misses": 5,
+        "max_consecutive_misses_reached": 3,
         "passes_used": 2,
-        "crossing_assisted_solves": 6,
+        "crossing_assisted_solves": 3,
         "topic_breakdown": {
           "sports": {
             "solved": 2,
             "total": 2
           },
           "entertainment": {
-            "solved": 2,
+            "solved": 1,
             "total": 2
           },
           "current_affairs": {
@@ -779,25 +790,12 @@
         "attempts": [
           {
             "pass_number": 1,
-            "word": "2D",
-            "direction": "down",
-            "topic": "current_affairs",
-            "in_allowed_topic": true,
-            "pattern_shown": "_____",
-            "known_letters_count": 0,
-            "guess": "MIAMI",
-            "correct": true,
-            "consecutive_misses_after": 0,
-            "confidence": 1.0
-          },
-          {
-            "pass_number": 1,
             "word": "7A",
             "direction": "across",
             "topic": "current_affairs",
             "in_allowed_topic": true,
-            "pattern_shown": "______I__",
-            "known_letters_count": 1,
+            "pattern_shown": "_________",
+            "known_letters_count": 0,
             "guess": "AIRSTRIKE",
             "correct": true,
             "consecutive_misses_after": 0,
@@ -805,94 +803,133 @@
           },
           {
             "pass_number": 1,
-            "word": "1A",
+            "word": "8A",
             "direction": "across",
-            "topic": "other",
-            "in_allowed_topic": false,
-            "pattern_shown": "____M",
-            "known_letters_count": 1,
-            "guess": "STORM",
+            "topic": "current_affairs",
+            "in_allowed_topic": true,
+            "pattern_shown": "______",
+            "known_letters_count": 0,
+            "guess": "HAVANA",
             "correct": true,
             "consecutive_misses_after": 0,
-            "confidence": 0.95
-          },
-          {
-            "pass_number": 1,
-            "word": "6D",
-            "direction": "down",
-            "topic": "other",
-            "in_allowed_topic": false,
-            "pattern_shown": "_A____",
-            "known_letters_count": 1,
-            "guess": "APPLEV",
-            "correct": false,
-            "consecutive_misses_after": 1,
-            "confidence": 0.4
-          },
-          {
-            "pass_number": 1,
-            "word": "4A",
-            "direction": "across",
-            "topic": "sports",
-            "in_allowed_topic": false,
-            "pattern_shown": "_____A",
-            "known_letters_count": 1,
-            "guess": "CAMERA",
-            "correct": true,
-            "consecutive_misses_after": 0,
-            "confidence": 0.9
+            "confidence": 0.99
           },
           {
             "pass_number": 1,
             "word": "5D",
             "direction": "down",
-            "topic": "entertainment",
+            "topic": "other",
             "in_allowed_topic": false,
-            "pattern_shown": "E_T___",
+            "pattern_shown": "___R_A",
             "known_letters_count": 2,
-            "guess": "ESTATE",
+            "guess": "SIERRA",
             "correct": true,
             "consecutive_misses_after": 0,
             "confidence": 0.95
           },
           {
             "pass_number": 1,
-            "word": "3D",
+            "word": "4D",
             "direction": "down",
-            "topic": "entertainment",
+            "topic": "other",
             "in_allowed_topic": false,
-            "pattern_shown": "____E__",
+            "pattern_shown": "_____E_",
             "known_letters_count": 1,
-            "guess": "SAMANTHA",
+            "guess": "HEADSET",
             "correct": false,
             "consecutive_misses_after": 1,
-            "confidence": 0.4
+            "confidence": 0.85
           },
           {
             "pass_number": 1,
-            "word": "8A",
-            "direction": "across",
-            "topic": "sports",
-            "in_allowed_topic": false,
-            "pattern_shown": "__T____",
-            "known_letters_count": 1,
-            "guess": "MATCHES",
-            "correct": true,
-            "consecutive_misses_after": 0,
-            "confidence": 0.9
-          },
-          {
-            "pass_number": 2,
-            "word": "3D",
+            "word": "1D",
             "direction": "down",
             "topic": "entertainment",
             "in_allowed_topic": false,
-            "pattern_shown": "____E_S",
-            "known_letters_count": 2,
-            "guess": "ACTRESS",
+            "pattern_shown": "______I",
+            "known_letters_count": 1,
+            "guess": "",
+            "correct": false,
+            "consecutive_misses_after": 2,
+            "confidence": 0.0
+          },
+          {
+            "pass_number": 1,
+            "word": "2D",
+            "direction": "down",
+            "topic": "sports",
+            "in_allowed_topic": false,
+            "pattern_shown": "______S",
+            "known_letters_count": 1,
+            "guess": "PELICAN",
+            "correct": false,
+            "consecutive_misses_after": 3,
+            "confidence": 0.8
+          },
+          {
+            "pass_number": 1,
+            "word": "3A",
+            "direction": "across",
+            "topic": "entertainment",
+            "in_allowed_topic": false,
+            "pattern_shown": "_______",
+            "known_letters_count": 0,
+            "guess": "TORONTO",
             "correct": true,
             "consecutive_misses_after": 0,
-            "confidence": 0.9
+            "confidence": 0.85
+          },
+          {
+            "pass_number": 1,
+            "word": "6A",
+            "direction": "across",
+            "topic": "sports",
+            "in_allowed_topic": false,
+            "pattern_shown": "_____I___",
+            "known_letters_count": 1,
+            "guess": "MAVERICKS",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.95
+          },
+          {
+            "pass_number": 2,
+            "word": "1D",
+            "direction": "down",
+            "topic": "entertainment",
+            "in_allowed_topic": false,
+            "pattern_shown": "_O__A_I",
+            "known_letters_count": 3,
+            "guess": "TORONTO",
+            "correct": false,
+            "consecutive_misses_after": 1,
+            "confidence": 0.2
+          },
+          {
+            "pass_number": 2,
+            "word": "2D",
+            "direction": "down",
+            "topic": "sports",
+            "in_allowed_topic": false,
+            "pattern_shown": "_O__E_S",
+            "known_letters_count": 3,
+            "guess": "HORNETS",
+            "correct": true,
+            "consecutive_misses_after": 0,
+            "confidence": 0.95
+          },
+          {
+            "pass_number": 2,
+            "word": "4D",
+            "direction": "down",
+            "topic": "other",
+            "in_allowed_topic": false,
+            "pattern_shown": "___S_E_",
+            "known_letters_count": 2,
+            "guess": "ARGLASS",
+            "correct": false,
+            "consecutive_misses_after": 1,
+            "confidence": 0.8
           }
         ]
       }
@@ -903,39 +940,39 @@
         6
       ],
       "scores": {
-        "sports_fan": 6,
+        "sports_fan": 5,
         "entertainment_fan": 6,
-        "current_affairs_fan": 7
+        "current_affairs_fan": 6
       },
-      "avg_score": 6.333,
+      "avg_score": 5.667,
       "score_spread": 1,
-      "personas_in_band": 2,
-      "all_in_band": false,
-      "total_band_error": 1,
+      "personas_in_band": 3,
+      "all_in_band": true,
+      "total_band_error": 0,
       "puzzle_topic_counts": {
         "sports": 2,
         "entertainment": 2,
         "current_affairs": 2,
         "other": 2
       },
-      "intersections": 9,
-      "cross_topic_intersections": 8,
+      "intersections": 11,
+      "cross_topic_intersections": 9,
       "topic_solve_rates": {
-        "sports": 1.0,
-        "entertainment": 1.0,
+        "sports": 0.833,
+        "entertainment": 0.667,
         "current_affairs": 0.667,
-        "other": 0.5
+        "other": 0.667
       },
       "per_persona": {
         "sports_fan": {
-          "words_solved": 6,
+          "words_solved": 5,
           "total_words": 8,
           "in_target_band": true,
           "band_error": 0,
           "signed_delta_from_band": 0,
           "miss_limit": 3,
           "gave_up": false,
-          "total_misses": 3,
+          "total_misses": 4,
           "max_consecutive_misses_reached": 2,
           "crossing_assisted_solves": 4,
           "topic_breakdown": {
@@ -944,7 +981,7 @@
               "total": 2
             },
             "entertainment": {
-              "solved": 2,
+              "solved": 1,
               "total": 2
             },
             "current_affairs": {
@@ -958,7 +995,7 @@
           },
           "in_topic_rate": 1.0,
           "other_topic_rate": 0.5,
-          "out_of_topic_rate": 0.75
+          "out_of_topic_rate": 0.5
         },
         "entertainment_fan": {
           "words_solved": 6,
@@ -969,11 +1006,11 @@
           "miss_limit": 4,
           "gave_up": false,
           "total_misses": 4,
-          "max_consecutive_misses_reached": 1,
+          "max_consecutive_misses_reached": 2,
           "crossing_assisted_solves": 5,
           "topic_breakdown": {
             "sports": {
-              "solved": 2,
+              "solved": 1,
               "total": 2
             },
             "entertainment": {
@@ -982,6 +1019,39 @@
             },
             "current_affairs": {
               "solved": 1,
+              "total": 2
+            },
+            "other": {
+              "solved": 2,
+              "total": 2
+            }
+          },
+          "in_topic_rate": 1.0,
+          "other_topic_rate": 1.0,
+          "out_of_topic_rate": 0.5
+        },
+        "current_affairs_fan": {
+          "words_solved": 6,
+          "total_words": 8,
+          "in_target_band": true,
+          "band_error": 0,
+          "signed_delta_from_band": 0,
+          "miss_limit": 6,
+          "gave_up": false,
+          "total_misses": 5,
+          "max_consecutive_misses_reached": 3,
+          "crossing_assisted_solves": 3,
+          "topic_breakdown": {
+            "sports": {
+              "solved": 2,
+              "total": 2
+            },
+            "entertainment": {
+              "solved": 1,
+              "total": 2
+            },
+            "current_affairs": {
+              "solved": 2,
               "total": 2
             },
             "other": {
@@ -992,42 +1062,9 @@
           "in_topic_rate": 1.0,
           "other_topic_rate": 0.5,
           "out_of_topic_rate": 0.75
-        },
-        "current_affairs_fan": {
-          "words_solved": 7,
-          "total_words": 8,
-          "in_target_band": false,
-          "band_error": 1,
-          "signed_delta_from_band": 1,
-          "miss_limit": 6,
-          "gave_up": false,
-          "total_misses": 2,
-          "max_consecutive_misses_reached": 1,
-          "crossing_assisted_solves": 6,
-          "topic_breakdown": {
-            "sports": {
-              "solved": 2,
-              "total": 2
-            },
-            "entertainment": {
-              "solved": 2,
-              "total": 2
-            },
-            "current_affairs": {
-              "solved": 2,
-              "total": 2
-            },
-            "other": {
-              "solved": 1,
-              "total": 2
-            }
-          },
-          "in_topic_rate": 1.0,
-          "other_topic_rate": 0.5,
-          "out_of_topic_rate": 1.0
         }
       }
     },
-    "generated_at_utc": "2027-01-01T08:00:16.152895+00:00"
+    "generated_at_utc": "2027-01-01T10:23:18.063900+00:00"
   }
 }

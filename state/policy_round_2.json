@@ -9,35 +9,36 @@
     "other": 2
   },
   "difficulty_by_topic": {
-    "sports": 3.0,
-    "entertainment": 2.91,
+    "sports": 3.07,
+    "entertainment": 2.49,
     "current_affairs": 3.0,
-    "other": 2.74
+    "other": 3.07
   },
   "clue_scaffolding_by_topic": {
-    "sports": 0.5,
-    "entertainment": 0.54,
+    "sports": 0.48,
+    "entertainment": 0.69,
     "current_affairs": 0.5,
-    "other": 0.59
+    "other": 0.48
   },
   "target_word_length_min": 4,
   "target_word_length_max": 8,
   "min_intersections": 7,
   "prefer_cross_topic_bridges": true,
-  "max_obscure_proper_nouns": 2,
+  "max_obscure_proper_nouns": 3,
   "allow_common_concepts_from_news": true,
   "candidate_pool_size": 40,
-  "clue_style_notes": "Write concise, crisp, fair crossword clues strictly grounded in each article's facts. Ensure 'other' category clues are especially transparent and avoid ambiguity.",
+  "clue_style_notes": "Ensure entertainment clues use very clear, everyday cultural anchors with strong contextual signposts to prevent early stop-outs for entertainment_fan.",
   "topic_guidance": {
-    "sports": "Prefer recognizable teams, sports terms, cities, or headline athletes.",
-    "entertainment": "Prefer widely known titles, genres, awards, or major names.",
+    "sports": "Keep sports clues slightly more technical or specific.",
+    "entertainment": "Use highly recognizable mainstream titles and stars with clear contextual hints.",
     "current_affairs": "Prefer major institutions, countries, policy nouns, or leaders.",
-    "other": "Prefer highly accessible, widely known common everyday nouns and familiar scientific or technological concepts."
+    "other": "Prefer accessible science, tech, travel, or everyday news nouns."
   },
   "banned_clue_patterns": [
     "meta-references like 'mentioned in paragraph 2' or 'in the article'",
     "answer substrings or direct morphological variants of the answer",
     "cryptic anagrams or unflagged pun clues",
-    "overly obscure geographic references without clear everyday anchors"
+    "obscure local theatre or fringe event names without mainstream recognition",
+    "overly cryptic biographical hints without mainstream cultural anchors"
   ]
 }

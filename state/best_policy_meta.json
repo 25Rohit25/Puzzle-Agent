@@ -1,15 +1,16 @@
 {
-  "best_round": 1,
-  "best_news_date": "2026-12-23",
-  "policy_version": 0,
-  "policy_hash": "1f6befcc8aca7f59",
+  "best_round": 3,
+  "best_news_date": "2026-12-25",
+  "policy_version": 2,
+  "policy_hash": "bad1317be6e006ef",
   "total_band_error": 0,
   "personas_in_band": 3,
-  "score_spread": 1,
+  "score_spread": 0,
   "scores": {
-    "sports_fan": 5,
+    "sports_fan": 6,
     "entertainment_fan": 6,
     "current_affairs_fan": 6
   },
-  "quit_count": 0
+  "quit_count": 0,
+  "frozen_policy_hash": "87c860cf2100f72a"
 }

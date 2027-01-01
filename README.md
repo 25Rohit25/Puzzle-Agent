@@ -201,9 +201,12 @@ python check_puzzle.py outputs/round-*.json outputs/final-*.json
 
 # Run deterministic unit & mocked end-to-end test suite
 python -m pytest -v
+# Launch the zero-dependency interactive viewer (Solution / Play / Replay / Grounding / Ablation)
+python -m http.server 8090 --bind 127.0.0.1
+# Open http://127.0.0.1:8090/viewer.html
 ```
 
-> **Interactive viewer (`viewer.html`):** Not yet present in the repo root — add your local `viewer.html` in the root directory if you want browser-based inspection of `outputs/round-*.json` and `outputs/final-*.json`.
+> **Interactive viewer (`viewer.html`):** Includes **Solution**, **Play** (keyboard + arrow navigation + `Check`/`Clear`), and **Replay** (step/auto-play persona attempts with live miss-streak pips) modes, plus **Clues & Grounding**, **Persona Scores**, **Optimizer Log**, and **Ablation (3 Runs)** tabs (and a **Load JSON** fallback for offline `file://` use).
 
 ### Literature-Backed Design Choices
 
@@ -215,5 +218,5 @@ python -m pytest -v
 - **Official validator:** `python check_puzzle.py outputs/round-1.json ... outputs/final-2.json` → **`7 / 7 PASS`**
 - **Grounding & quality (56 words across 7 live puzzles):** `exact_date=56/56`, `answer_in_article=56/56`, `evidence_quote_matched=56/56`, `leak_free=56/56`, `example.com=0`, `banned_filler=0`
 - **Frozen policy integrity:** `best_policy_meta.json`, `creator_policy.json`, `final-1.json`, and `final-2.json` all share exact frozen `v2` hash **`87c860cf2100f72a`** (`frozen=True`, `matches_best_frozen=True`).
-- **Unit & E2E tests:** `python -m pytest -v` → **`17 passed in 3.32s`**.
+- **Unit & E2E tests:** `python -m pytest -v` → **`19 passed in 2.82s`**.
 - **Note on `round-4/5` variance:** Even with quality gates and `temp=0`, daily news richness still causes occasional training swings (which is exactly why selecting `best_policy` `v2` — learned from `R1–R2` and achieving `6/6/6` on `R3` — generalized far better to unseen days than blindly freezing `R5`'s `v4`/`v5`).

@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crossword Engine — Interactive Studio</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --ink: #0f172a;
+      --ink-2: #334155;
+      --ink-muted: #64748b;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --emerald-mid: #10b981;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --violet: #7c3aed;
+      --violet-soft: #f5f3ff;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px -12px rgba(15, 23, 42, 0.14);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-variant-numeric: tabular-nums; }
+    .serif { font-family: Georgia, "Times New Roman", Cambria, serif; }
+
+    /* Header */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+    .brand h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+    .brand .sub { font-size: 13px; color: var(--ink-muted); }
+    .header-badges { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      color: var(--ink-2);
+    }
+    .badge.pass { background: var(--emerald-soft); border-color: #a7f3d0; color: #047857; }
+    .badge.warn { background: var(--amber-soft); border-color: #fde68a; color: #b45309; }
+    .badge.fail { background: var(--rose-soft); border-color: #fecdd3; color: #be123c; }
+    .badge.frozen { background: var(--blue-soft); border-color: #bfdbfe; color: #1d4ed8; }
+    .dot { width: 7px; height: 7px; border-radius: 999px; background: currentColor; }
+
+    /* Round Strip */
+    .round-strip {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 14px 24px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .round-divider { width: 1px; height: 28px; background: var(--border-strong); margin: 0 6px; }
+    .round-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-2);
+      border-radius: 10px;
+      padding: 7px 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      min-width: 96px;
+      box-shadow: var(--shadow-sm);
+      transition: all 140ms ease;
+    }
+    .round-btn:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+    .round-btn.active {
+      border-color: var(--emerald);
+      background: var(--emerald-soft);
+      color: var(--ink);
+      box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.14);
+    }
+    .round-btn .r-top { font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 5px; width: 100%; }
+    .round-btn .r-date { font-size: 11px; color: var(--ink-muted); }
+    .round-btn .r-scores { font-size: 11px; font-weight: 600; color: var(--ink-2); }
+    .star { color: var(--amber); font-size: 12px; }
+
+    /* Layout */
+    .shell {
+      max-width: 1320px;
+      margin: 18px auto 48px;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: minmax(380px, 500px) minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      .shell { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+    .card-pad { padding: 18px 20px; }
+
+    /* Controls bar */
+    .mode-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: var(--subtle);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .seg {
+      display: inline-flex;
+      padding: 3px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      gap: 2px;
+    }
+    .seg button {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 120ms ease;
+    }
+    .seg button.active { background: var(--ink); color: #ffffff; }
+    .seg button:hover:not(.active) { color: var(--ink); background: var(--subtle); }
+
+    .btn-ghost {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-2);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .btn-ghost:hover { background: var(--subtle); }
+    .btn-primary {
+      border: 1px solid var(--emerald);
+      background: var(--emerald);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: #047857; }
+
+    /* Active Clue Banner */
+    .active-clue-banner {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: #fefefe;
+      min-height: 62px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .clue-id-pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--ink);
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .active-clue-text { font-size: 13.5px; font-weight: 500; color: var(--ink); }
+
+    /* 9x9 Grid */
+    .grid-wrap {
+      padding: 18px;
+      display: flex;
+      justify-content: center;
+      background: var(--surface);
+    }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      width: 100%;
+      max-width: 448px;
+      aspect-ratio: 1 / 1;
+      border: 2.5px solid var(--ink);
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--ink);
+      gap: 1.5px;
+      user-select: none;
+    }
+    .cell {
+      position: relative;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 110ms ease;
+    }
+    .cell.block { background: var(--ink); cursor: default; }
+    .cell.in-word { background: #ecfdf5; }
+    .cell.selected { background: #a7f3d0; box-shadow: inset 0 0 0 2px var(--emerald); }
+    .cell.flash-ok { background: #bbf7d0 !important; }
+    .cell.flash-miss { background: #fecdd3 !important; }
+    .cell.check-bad .cell-letter { color: var(--rose); }
+    .cell.check-ok .cell-letter { color: #047857; }
+    .cell-num {
+      position: absolute;
+      top: 2px;
+      left: 3px;
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      line-height: 1;
+    }
+    .cell-letter {
+      font-size: clamp(16px, 2.2vw, 22px);
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: 0.02em;
+      transform: translateY(2px);
+    }
+    .cell-letter.ghost { color: #94a3b8; }
+
+    /* Replay Bar */
+    .replay-panel {
+      border-top: 1px solid var(--border);
+      background: var(--subtle);
+      padding: 14px 16px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .replay-panel.visible { display: flex; }
+    .replay-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pips { display: inline-flex; align-items: center; gap: 4px; }
+    .pip {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      background: #fff;
+    }
+    .pip.hit { background: var(--rose); border-color: var(--rose); }
+    .replay-status {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Footer stats */
+    .grid-meta {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      background: #fbfdff;
+    }
+    .mini-stat { display: flex; flex-direction: column; gap: 2px; }
+    .mini-stat .label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-muted); font-weight: 600; }
+    .mini-stat .val { font-size: 15px; font-weight: 700; color: var(--ink); }
+
+    /* Right panel tabs */
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: var(--subtle);
+      padding: 0 12px;
+      gap: 4px;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 12px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      border-bottom: 2.5px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 120ms ease;
+    }
+    .tab-btn:hover { color: var(--ink); }
+    .tab-btn.active { color: var(--emerald); border-bottom-color: var(--emerald); background: #ffffff88; }
+
+    .tab-pane { display: none; padding: 18px 20px; }
+    .tab-pane.active { display: block; }
+
+    /* Topic Chips */
+    .topic-chip {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .topic-sports { background: var(--blue-soft); color: var(--blue); }
+    .topic-entertainment { background: var(--violet-soft); color: var(--violet); }
+    .topic-current_affairs { background: var(--amber-soft); color: var(--amber); }
+    .topic-other { background: var(--emerald-soft); color: var(--emerald); }
+
+    /* Clues */
+    .clue-group-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      margin: 4px 0 10px;
+    }
+    .clue-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 720px) { .clue-cols { grid-template-columns: 1fr; } }
+    .clue-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: all 120ms ease;
+      background: var(--surface);
+    }
+    .clue-item:hover { border-color: var(--border-strong); background: #fafcff; }
+    .clue-item.active { border-color: var(--emerald); background: var(--emerald-soft); }
+    .clue-item-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
+    .clue-item-id { font-size: 12px; font-weight: 800; color: var(--ink); }
+    .clue-item-text { font-size: 13px; color: var(--ink-2); }
+    .clue-ans-tag { font-size: 11px; font-weight: 700; color: var(--emerald); letter-spacing: 0.06em; }
+
+    /* Grounding Card */
+    .evidence-box {
+      margin-top: 14px;
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .evidence-box h4 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted); }
+    .evidence-quote {
+      font-size: 13px;
+      color: var(--ink);
+      border-left: 3px solid var(--emerald);
+      padding: 2px 0 2px 10px;
+      margin: 8px 0;
+      font-style: italic;
+    }
+    .evidence-link { font-size: 12px; color: var(--blue); text-decoration: none; word-break: break-all; }
+    .evidence-link:hover { text-decoration: underline; }
+
+    /* Persona Cards */
+    .persona-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (max-width: 720px) { .persona-grid { grid-template-columns: 1fr; } }
+    .p-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .p-card.in-band { border-color: #a7f3d0; background: #f0fdf4; }
+    .p-name { font-size: 13px; font-weight: 700; }
+    .p-score { font-size: 28px; font-weight: 800; line-height: 1; }
+    .p-score span { font-size: 14px; font-weight: 600; color: var(--ink-muted); }
+    .attempt-pills { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+    .att {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+    }
+    .att.ok { background: #dcfce7; color: #166534; border-color: #bbf7d0; }
+    .att.miss { background: #ffe4e6; color: #9f1239; border-color: #fecdd3; }
+    .att.pass { background: var(--subtle); color: var(--ink-muted); border-color: var(--border); }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-muted); font-weight: 700; background: var(--subtle); }
+    td.num, th.num { text-align: right; }
+
+    .opt-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      background: var(--surface);
+    }
+    .opt-card-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+    .chart-img { width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--border); display: block; margin-bottom: 16px; }
+
+    .empty-state { padding: 48px 24px; text-align: center; color: var(--ink-muted); }
+    .file-fallback { margin-top: 12px; display: inline-flex; gap: 8px; align-items: center; }
+    .hint { font-size: 11.5px; color: var(--ink-muted); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1 class="serif">Daily News Crossword Studio</h1>
+        <span class="sub">Closed-Loop Creator × Fixed Stateless Player · Target <span class="mono">[5, 6] / 8</span></span>
+      </div>
+      <div class="header-badges">
+        <span id="frozenBadge" class="badge frozen"><span class="dot"></span> Loading policy…</span>
+        <span id="statusBadge" class="badge pass"><span class="dot"></span> Loading check…</span>
+        <label class="btn-ghost" title="Load any local puzzle JSON manually">
+          Load JSON
+          <input id="fileInput" type="file" accept=".json" multiple style="display:none" />
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <nav class="round-strip" id="roundStrip"></nav>
+
+  <main class="shell">
+    <!-- Left: Interactive Board -->
+    <section class="card">
+      <div class="mode-bar">
+        <div class="seg" id="modeSeg">
+          <button data-mode="solution" class="active">Solution</button>
+          <button data-mode="play">Play</button>
+          <button data-mode="replay">Replay</button>
+        </div>
+        <div id="playActions" style="display:none; gap:6px; align-items:center;">
+          <button class="btn-ghost" id="btnCheck">Check</button>
+          <button class="btn-ghost" id="btnClear">Clear</button>
+        </div>
+        <span id="boardHint" class="hint">Click any cell or clue to inspect grounding</span>
+      </div>
+
+      <div class="active-clue-banner" id="activeClueBanner">
+        <span class="clue-id-pill mono" id="activeClueId">—</span>
+        <div class="active-clue-text" id="activeClueText">Select a clue or cell to begin.</div>
+      </div>
+
+      <div class="grid-wrap">
+        <div class="board" id="board" tabindex="0" aria-label="9 by 9 Crossword Grid"></div>
+      </div>
+
+      <div class="replay-panel" id="replayPanel">
+        <div class="replay-row">
+          <div class="seg" id="personaSeg">
+            <button data-persona="sports_fan" class="active">Sports (lim 3)</button>
+            <button data-persona="entertainment_fan">Entertainment (lim 4)</button>
+            <button data-persona="current_affairs_fan">Current Affairs (lim 6)</button>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <span class="hint">Streak:</span>
+            <div class="pips" id="streakPips"></div>
+          </div>
+        </div>
+        <div class="replay-row">
+          <div style="display:flex; gap:6px;">
+            <button class="btn-ghost" id="btnReset">Reset</button>
+            <button class="btn-ghost" id="btnPrev">← Prev</button>
+            <button class="btn-primary" id="btnAuto">▶ Play</button>
+            <button class="btn-ghost" id="btnNext">Next →</button>
+          </div>
+          <span class="mono hint" id="stepCounter">Step 0 / 0</span>
+        </div>
+        <div class="replay-status" id="replayStatus">
+          <span>Press <strong>Play</strong> or <strong>Next →</strong> to step through this persona's recorded attempts.</span>
+        </div>
+      </div>
+
+      <div class="grid-meta" id="gridMeta">
+        <div class="mini-stat"><span class="label">Puzzle</span><span class="val mono" id="metaId">—</span></div>
+        <div class="mini-stat"><span class="label">News Date</span><span class="val mono" id="metaDate">—</span></div>
+        <div class="mini-stat"><span class="label">Crossings</span><span class="val mono" id="metaInter">—</span></div>
+        <div class="mini-stat"><span class="label">In Band [5,6]</span><span class="val mono" id="metaInBand">—</span></div>
+      </div>
+    </section>
+
+    <!-- Right: Clues, Scores, Optimizer, Ablation -->
+    <section class="card">
+      <div class="tabs" id="rightTabs">
+        <button class="tab-btn active" data-tab="clues">Clues &amp; Grounding</button>
+        <button class="tab-btn" data-tab="personas">Persona Scores</button>
+        <button class="tab-btn" data-tab="optimizer">Optimizer Log</button>
+        <button class="tab-btn" data-tab="ablation">Ablation (3 Runs)</button>
+      </div>
+
+      <div class="tab-pane active" id="tab-clues">
+        <div class="clue-cols">
+          <div>
+            <div class="clue-group-title">Across</div>
+            <div id="acrossList"></div>
+          </div>
+          <div>
+            <div class="clue-group-title">Down</div>
+            <div id="downList"></div>
+          </div>
+        </div>
+        <div class="evidence-box" id="evidenceBox">
+          <h4>Source Grounding &amp; Audit</h4>
+          <div style="font-size:13px; color:var(--ink-muted);">Click any clue to inspect its verbatim article evidence quote and publisher link.</div>
+        </div>
+      </div>
+
+      <div class="tab-pane" id="tab-personas">
+        <div class="persona-grid" id="personaCards"></div>
+        <div style="margin-top:16px;">
+          <div class="clue-group-title">Sequential Attempt Trace (Exact Official Plays)</div>
+          <div id="attemptTrace"></div>
+        </div>
+      </div>
+
+      <div class="tab-pane" id="tab-optimizer">
+        <div id="optimizerLogView"></div>
+      </div>
+
+      <div class="tab-pane" id="tab-ablation">
+        <img src="assets/ablation_chart.png" alt="Crossword Engine 3-Run Ablation Chart" class="chart-img" onerror="this.style.display='none'" />
+        <div id="ablationTableView"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const CANDIDATE_FILES = [
+      "outputs/round-1.json",
+      "outputs/round-2.json",
+      "outputs/round-3.json",
+      "outputs/round-4.json",
+      "outputs/round-5.json",
+      "outputs/final-1.json",
+      "outputs/final-2.json",
+      "outputs/final-3.json",
+    ];
+    const PERSONA_LIMITS = { sports_fan: 3, entertainment_fan: 4, current_affairs_fan: 6 };
+    const PERSONA_LABELS = {
+      sports_fan: "Sports Fan",
+      entertainment_fan: "Entertainment Fan",
+      current_affairs_fan: "Current Affairs Fan",
+    };
+
+    const state = {
+      puzzles: [],
+      log: [],
+      bestMeta: null,
+      activeIdx: 0,
+      mode: "solution", // solution | play | replay
+      selectedWordId: null,
+      selectedCell: null, // [r, c] 0-indexed
+      userEntries: {}, // "r,c" -> char
+      checkedState: {}, // "r,c" -> "ok" | "bad"
+      replayPersona: "sports_fan",
+      replayStep: 0,
+      replayTimer: null,
+      ablationRows: [],
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function esc(v) {
+      return String(v ?? "").replace(/[&<>"']/g, (ch) => (
+        { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]
+      ));
+    }
+
+    function safeUrl(url) {
+      return /^https?:\/\//i.test(String(url || "")) ? url : "#";
+    }
+
+    function formatDiffValue(val) {
+      if (typeof val === "object" && val !== null) return JSON.stringify(val);
+      return String(val);
+    }
+
+    function formatDiffCells(before, after) {
+      if (Array.isArray(before) && Array.isArray(after)) {
+        const added = after.filter((x) => !before.includes(x));
+        const removed = before.filter((x) => !after.includes(x));
+        const parts = [];
+        if (added.length) parts.push(`<span style="color:var(--emerald); font-weight:600;">+ ${added.map(esc).join("; ")}</span>`);
+        if (removed.length) parts.push(`<span style="color:var(--rose);">− ${removed.map(esc).join("; ")}</span>`);
+        return `<td colspan="2" class="mono" style="font-size:11.5px;">${parts.join("<br/>") || "—"}</td>`;
+      }
+      return `<td class="mono" style="color:var(--ink-muted);">${esc(formatDiffValue(before).slice(0, 56))}</td><td class="mono" style="color:var(--emerald); font-weight:600;">${esc(formatDiffValue(after).slice(0, 56))}</td>`;
+    }
+
+    function validatePuzzleLite(p) {
+      if (!p || !Array.isArray(p.grid) || p.grid.length !== 9) return [false, "Grid != 9 rows"];
+      if (p.grid.some((row) => typeof row !== "string" || !/^[A-Z#]{9}$/.test(row))) return [false, "Bad grid chars"];
+      if (!Array.isArray(p.words) || p.words.length !== 8) return [false, "Words != 8"];
+      const seen = new Set();
+      for (const w of p.words) {
+        if (seen.has(w.answer)) return [false, "Duplicate answer"];
+        seen.add(w.answer);
+        if (!w.source || w.source.published_date !== p.news_date) return [false, "Date mismatch"];
+      }
+      if (!Array.isArray(p.plays) || p.plays.length !== 3) return [false, "Plays != 3"];
+      return [true, "Schema OK · 8w · Exact date"];
+    }
+
+    function currentPuzzle() { return state.puzzles[state.activeIdx] || null; }
+
+    function wordCells(word) {
+      const cells = [];
+      const dr = word.direction === "down" ? 1 : 0;
+      const dc = word.direction === "across" ? 1 : 0;
+      for (let i = 0; i < word.answer.length; i++) {
+        cells.push([word.row - 1 + i * dr, word.col - 1 + i * dc]);
+      }
+      return cells;
+    }
+
+    function wordNumberMap(puzzle) {
+      const map = {};
+      for (const w of puzzle.words) {
+        const m = /^(\d+)/.exec(w.id);
+        if (m) map[`${w.row - 1},${w.col - 1}`] = m[1];
+      }
+      return map;
+    }
+
+    function wordsAtCell(puzzle, r, c) {
+      return puzzle.words.filter((w) => wordCells(w).some(([wr, wc]) => wr === r && wc === c));
+    }
+
+    function selectWord(wordId, cell = null) {
+      state.selectedWordId = wordId;
+      const p = currentPuzzle();
+      const w = p?.words.find((x) => x.id === wordId);
+      if (cell) {
+        state.selectedCell = cell;
+      } else if (w) {
+        state.selectedCell = [w.row - 1, w.col - 1];
+      }
+      renderBoard();
+      renderClues();
+      renderEvidence();
+    }
+
+    function stopAutoReplay() {
+      if (state.replayTimer) {
+        clearInterval(state.replayTimer);
+        state.replayTimer = null;
+      }
+      $("btnAuto").textContent = "▶ Play";
+    }
+
+    function switchRound(idx) {
+      stopAutoReplay();
+      state.activeIdx = idx;
+      state.userEntries = {};
+      state.checkedState = {};
+      state.replayStep = 0;
+      const p = currentPuzzle();
+      state.selectedWordId = p?.words[0]?.id || null;
+      state.selectedCell = p?.words[0] ? [p.words[0].row - 1, p.words[0].col - 1] : null;
+      renderAll();
+    }
+
+    function replayBoardState() {
+      const p = currentPuzzle();
+      const play = p.plays.find((x) => x.persona === state.replayPersona);
+      const board = {};
+      let streak = 0;
+      let solved = new Set();
+      let lastAttempt = null;
+      let flashCells = {};
+      const limit = PERSONA_LIMITS[state.replayPersona];
+      const byId = Object.fromEntries(p.words.map((w) => [w.id, w]));
+
+      for (let i = 0; i < Math.min(state.replayStep, play.attempts.length); i++) {
+        const a = play.attempts[i];
+        const w = byId[a.word];
+        const correct = a.guess === w.answer;
+        if (correct) {
+          solved.add(a.word);
+          streak = 0;
+          for (const [r, c] of wordCells(w)) {
+            board[`${r},${c}`] = w.answer[w.direction === "across" ? c - (w.col - 1) : r - (w.row - 1)];
+          }
+        } else {
+          streak += 1;
+        }
+        if (i === state.replayStep - 1) {
+          lastAttempt = { ...a, wordObj: w, correct, streakAfter: streak };
+          for (const [r, c] of wordCells(w)) {
+            flashCells[`${r},${c}`] = correct ? "flash-ok" : "flash-miss";
+          }
+        }
+      }
+      return { play, board, streak, limit, solvedCount: solved.size, lastAttempt, flashCells };
+    }
+
+    function renderRoundStrip() {
+      const strip = $("roundStrip");
+      strip.innerHTML = "";
+      let insertedDiv = false;
+      state.puzzles.forEach((p, i) => {
+        if (!insertedDiv && p.puzzle_id.startsWith("final-")) {
+          const d = document.createElement("div");
+          d.className = "round-divider";
+          strip.appendChild(d);
+          insertedDiv = true;
+        }
+        const btn = document.createElement("button");
+        btn.className = "round-btn" + (i === state.activeIdx ? " active" : "");
+        const m = p.metadata?.round_metrics;
+        const sc = m?.scores;
+        const isBest = state.bestMeta && p.puzzle_id === `round-${state.bestMeta.best_round}`;
+        const scoreLine = sc ? `${sc.sports_fan}/${sc.entertainment_fan}/${sc.current_affairs_fan}` : "—";
+        btn.innerHTML = `
+          <div class="r-top mono">${p.puzzle_id.toUpperCase()} ${isBest ? '<span class="star" title="Best Policy Selected">★</span>' : ""}</div>
+          <div class="r-date mono">${p.news_date}</div>
+          <div class="r-scores mono">${scoreLine} · ${m ? m.personas_in_band + "/3" : ""}</div>
+        `;
+        btn.onclick = () => switchRound(i);
+        strip.appendChild(btn);
+      });
+    }
+
+    function renderHeader() {
+      const p = currentPuzzle();
+      if (!p) return;
+      const meta = p.metadata || {};
+      const fb = $("frozenBadge");
+      if (meta.policy_frozen) {
+        fb.className = "badge frozen";
+        fb.innerHTML = `<span class="dot"></span> v${meta.policy_version} FROZEN · <span class="mono">${meta.policy_hash}</span>`;
+      } else {
+        fb.className = "badge warn";
+        fb.innerHTML = `<span class="dot"></span> Training · Policy v${meta.policy_version ?? 0}`;
+      }
+      const [ok, reason] = validatePuzzleLite(p);
+      const sb = $("statusBadge");
+      sb.className = "badge " + (ok ? "pass" : "fail");
+      sb.innerHTML = `<span class="dot"></span> ${esc(reason)}`;
+      const m = meta.round_metrics;
+      $("metaId").textContent = p.puzzle_id;
+      $("metaDate").textContent = p.news_date;
+      $("metaInter").textContent = meta.grid_stats?.intersection_count ?? "—";
+      $("metaInBand").textContent = m ? `${m.personas_in_band}/3 (err ${m.total_band_error})` : "—";
+    }
+
+    function renderBoard() {
+      const p = currentPuzzle();
+      const boardEl = $("board");
+      boardEl.innerHTML = "";
+      if (!p) return;
+
+      const nums = wordNumberMap(p);
+      const rState = state.mode === "replay" ? replayBoardState() : null;
+      const activeWord = (rState?.lastAttempt?.wordObj) || p.words.find((w) => w.id === state.selectedWordId);
+      const activeSet = new Set((activeWord ? wordCells(activeWord) : []).map(([r, c]) => `${r},${c}`));
+
+      $("activeClueId").textContent = activeWord ? `${activeWord.id} ${activeWord.direction.toUpperCase()}` : "—";
+      $("activeClueText").textContent = activeWord ? `${activeWord.clue} (${activeWord.answer.length})` : "Select a word.";
+      $("playActions").style.display = state.mode === "play" ? "inline-flex" : "none";
+      $("boardHint").style.display = state.mode === "play" ? "none" : "inline";
+      $("replayPanel").classList.toggle("visible", state.mode === "replay");
+
+      for (let r = 0; r < 9; r++) {
+        for (let c = 0; c < 9; c++) {
+          const sol = p.grid[r][c];
+          const cell = document.createElement("div");
+          const key = `${r},${c}`;
+          if (sol === "#") {
+            cell.className = "cell block";
+            boardEl.appendChild(cell);
+            continue;
+          }
+          const classes = ["cell"];
+          if (activeSet.has(key)) classes.push("in-word");
+          if (state.selectedCell && state.selectedCell[0] === r && state.selectedCell[1] === c) classes.push("selected");
+          if (state.mode === "play" && state.checkedState[key]) {
+            classes.push(state.checkedState[key] === "ok" ? "check-ok" : "check-bad");
+          }
+          if (rState && rState.flashCells[key]) classes.push(rState.flashCells[key]);
+          cell.className = classes.join(" ");
+
+          if (nums[key]) {
+            const numEl = document.createElement("span");
+            numEl.className = "cell-num mono";
+            numEl.textContent = nums[key];
+            cell.appendChild(numEl);
+          }
+
+          const letterEl = document.createElement("span");
+          letterEl.className = "cell-letter mono";
+          if (state.mode === "solution") {
+            letterEl.textContent = sol;
+          } else if (state.mode === "play") {
+            letterEl.textContent = state.userEntries[key] || "";
+          } else {
+            letterEl.textContent = rState.board[key] || "";
+          }
+          cell.appendChild(letterEl);
+
+          cell.onclick = () => {
+            const here = wordsAtCell(p, r, c);
+            if (!here.length) return;
+            if (state.selectedCell && state.selectedCell[0] === r && state.selectedCell[1] === c && here.length > 1) {
+              const other = here.find((w) => w.id !== state.selectedWordId) || here[0];
+              selectWord(other.id, [r, c]);
+            } else {
+              const prefer = here.find((w) => w.id === state.selectedWordId) || here[0];
+              selectWord(prefer.id, [r, c]);
+            }
+            if (state.mode === "play") boardEl.focus();
+          };
+          boardEl.appendChild(cell);
+        }
+      }
+
+      if (rState) renderReplayBar(rState);
+    }
+
+    function renderReplayBar(rState) {
+      const pips = $("streakPips");
+      pips.innerHTML = "";
+      for (let i = 0; i < rState.limit; i++) {
+        const pip = document.createElement("span");
+        pip.className = "pip" + (i < rState.streak ? " hit" : "");
+        pips.appendChild(pip);
+      }
+      $("stepCounter").textContent = `Step ${Math.min(state.replayStep, rState.play.attempts.length)} / ${rState.play.attempts.length}`;
+      const status = $("replayStatus");
+      if (!rState.lastAttempt) {
+        status.innerHTML = `<span><strong>${PERSONA_LABELS[state.replayPersona]}</strong> · Solved <strong class="mono">${rState.solvedCount}/8</strong> · Press Play or Next →</span>`;
+        return;
+      }
+      const la = rState.lastAttempt;
+      const guessTxt = la.guess ? `<span class="mono">${esc(la.guess)}</span>` : `<em>PASS ("")</em>`;
+      const outcomeBadge = la.correct
+        ? `<span class="badge pass">SOLVED</span>`
+        : `<span class="badge fail">${la.guess ? "WRONG" : "MISS"} (streak ${la.streakAfter}/${rState.limit})</span>`;
+      const quitTag = la.streakAfter >= rState.limit ? ` <span class="badge fail">GAVE UP</span>` : "";
+      status.innerHTML = `
+        <span><strong class="mono">${esc(la.word)}</strong> (${esc(la.wordObj.topic)}): guessed ${guessTxt}</span>
+        <span>${outcomeBadge}${quitTag} · Total <strong class="mono">${rState.solvedCount}/8</strong></span>
+      `;
+    }
+
+    function renderClues() {
+      const p = currentPuzzle();
+      const acrossEl = $("acrossList");
+      const downEl = $("downList");
+      acrossEl.innerHTML = "";
+      downEl.innerHTML = "";
+      if (!p) return;
+
+      for (const w of p.words) {
+        const div = document.createElement("div");
+        div.className = "clue-item" + (w.id === state.selectedWordId ? " active" : "");
+        const showAns = state.mode === "solution";
+        div.innerHTML = `
+          <div class="clue-item-head">
+            <span class="clue-item-id mono">${esc(w.id)}</span>
+            <span class="topic-chip topic-${esc(w.topic)}">${esc(w.topic.replace("_", " "))}</span>
+          </div>
+          <div class="clue-item-text">${esc(w.clue)}</div>
+          ${showAns ? `<div class="clue-ans-tag mono" style="margin-top:4px;">${esc(w.answer)} (${w.answer.length})</div>` : `<div class="hint mono" style="margin-top:3px;">${w.answer.length} letters</div>`}
+        `;
+        div.onclick = () => selectWord(w.id);
+        (w.direction === "across" ? acrossEl : downEl).appendChild(div);
+      }
+    }
+
+    function renderEvidence() {
+      const p = currentPuzzle();
+      const box = $("evidenceBox");
+      const w = p?.words.find((x) => x.id === state.selectedWordId);
+      if (!w) { box.innerHTML = "<h4>Source Grounding</h4><div class='hint'>Select a clue.</div>"; return; }
+      const aud = p.metadata?.word_audit?.[w.id] || {};
+      box.innerHTML = `
+        <h4>Source Grounding &amp; Audit · <span class="mono">${esc(w.id)}</span></h4>
+        <div style="font-size:13px; font-weight:600; color:var(--ink);">${esc(w.source.title)}</div>
+        ${aud.evidence_quote ? `<div class="evidence-quote">“${esc(aud.evidence_quote)}”</div>` : ""}
+        <div style="display:flex; gap:10px; flex-wrap:wrap; font-size:12px; color:var(--ink-muted); margin-bottom:6px;">
+          <span>Published: <strong class="mono">${esc(w.source.published_date)}</strong></span>
+          <span>Difficulty: <strong class="mono">${esc(aud.difficulty ?? "—")}</strong></span>
+          <span>Style: <strong>${esc(aud.clue_style ?? "—")}</strong></span>
+        </div>
+        <a class="evidence-link" href="${esc(safeUrl(w.source.url))}" target="_blank" rel="noopener noreferrer">${esc(w.source.url)}</a>
+      `;
+    }
+
+    function renderPersonas() {
+      const p = currentPuzzle();
+      const grid = $("personaCards");
+      const trace = $("attemptTrace");
+      grid.innerHTML = "";
+      trace.innerHTML = "";
+      if (!p) return;
+
+      const byId = Object.fromEntries(p.words.map((w) => [w.id, w]));
+      for (const pl of p.plays) {
+        const inBand = pl.words_solved >= 5 && pl.words_solved <= 6;
+        const limit = PERSONA_LIMITS[pl.persona];
+        const card = document.createElement("div");
+        card.className = "p-card" + (inBand ? " in-band" : "");
+        const diag = p.metadata?.play_diagnostics?.[pl.persona];
+        card.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="p-name">${PERSONA_LABELS[pl.persona]}</span>
+            <span class="badge ${inBand ? "pass" : pl.gave_up ? "fail" : "warn"}">${inBand ? "IN [5,6]" : pl.gave_up ? "GAVE UP" : "OFF BAND"}</span>
+          </div>
+          <div class="p-score mono">${pl.words_solved}<span> / 8</span></div>
+          <div class="hint mono">Miss limit: ${limit} · Cross-assisted: ${diag?.crossing_assisted_solves ?? "—"} · Attempts: ${pl.attempts.length}</div>
+          <div class="attempt-pills">
+            ${pl.attempts.map((a) => {
+              const ok = a.guess === byId[a.word].answer;
+              return `<span class="att mono ${ok ? "ok" : a.guess ? "miss" : "pass"}" title="${esc(a.word)}: ${esc(a.guess || "PASS")}">${esc(a.word)} ${ok ? "✓" : a.guess ? "✗" : "—"}</span>`;
+            }).join("")}
+          </div>
+        `;
+        grid.appendChild(card);
+      }
+
+      const rows = p.plays.map((pl) => {
+        const steps = pl.attempts.map((a) => {
+          const w = byId[a.word];
+          const ok = a.guess === w.answer;
+          return `<span class="att mono ${ok ? "ok" : a.guess ? "miss" : "pass"}">${esc(a.word)}(${esc(w.topic.slice(0,2))}): ${esc(a.guess || "PASS")}</span>`;
+        }).join(" ");
+        return `<tr><td style="font-weight:600; white-space:nowrap;">${esc(PERSONA_LABELS[pl.persona])}</td><td>${steps}</td><td class="num mono">${pl.words_solved}/8</td></tr>`;
+      }).join("");
+      trace.innerHTML = `<table><thead><tr><th>Persona</th><th>Recorded Guess Sequence</th><th class="num">Solved</th></tr></thead><tbody>${rows}</tbody></table>`;
+    }
+
+    function renderOptimizerLog() {
+      const container = $("optimizerLogView");
+      if (!state.log.length) {
+        container.innerHTML = `<div class="empty-state">No improvement_log.json entries loaded yet.</div>`;
+        return;
+      }
+      container.innerHTML = state.log.map((e) => {
+        const sc = e.metrics.scores;
+        const sf = e.smoothed_feedback;
+        const isBest = state.bestMeta && state.bestMeta.best_round === e.round_number;
+        const diffRows = (e.policy_diff || []).slice(0, 12).map((d) => {
+          return `<tr><td class="mono">${esc(d.path)}</td>${formatDiffCells(d.before, d.after)}</tr>`;
+        }).join("");
+        return `
+          <div class="opt-card">
+            <div class="opt-card-head">
+              <div>
+                <strong>Round ${e.round_number}</strong> <span class="mono hint">(${esc(e.news_date)})</span>
+                <span class="badge mono">v${e.policy_version_before} → v${e.policy_version_after}</span>
+                ${isBest ? `<span class="badge warn">★ BEST POLICY (v${e.policy_version_before})</span>` : ""}
+              </div>
+              <div class="mono" style="font-size:12px;">
+                ${sc.sports_fan}/${sc.entertainment_fan}/${sc.current_affairs_fan} · err=<strong>${e.metrics.total_band_error}</strong> · decay=${e.round_decay ?? "—"} · EMA=${sf?.smoothed_avg_signed_err ?? "—"}
+              </div>
+            </div>
+            <div style="font-size:12.5px; color:var(--ink-2); margin-bottom:8px;">${esc(e.diagnosis)}</div>
+            ${diffRows ? `<table><thead><tr><th>Policy Field</th><th>Before</th><th>After</th></tr></thead><tbody>${diffRows}</tbody></table>` : `<div class="hint">Hold decision — zero policy field changes.</div>`}
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function computeAblationTable() {
+      const specs = [
+        ["Run 1: baseline_v1 (undamped)", "outputs/baseline_v1"],
+        ["Run 2: damped_v2 (EMA + best)", "outputs/damped_v2"],
+        ["Run 3: calibrated_v3 (Option B)", "outputs"],
+      ];
+      const files = ["round-1","round-2","round-3","round-4","round-5","final-1","final-2"];
+      const out = [];
+      for (const [label, dir] of specs) {
+        let tIn = 0, tTot = 0, tErr = 0, tR = 0, fIn = 0, fTot = 0, fErr = 0, fR = 0, quits = 0, pol = "—";
+        for (const f of files) {
+          try {
+            const resp = await fetch(`${dir}/${f}.json`);
+            if (!resp.ok) continue;
+            const d = await resp.json();
+            const m = d.metadata.round_metrics;
+            quits += d.plays.filter((pl) => pl.gave_up).length;
+            if (f.startsWith("round-")) { tIn += m.personas_in_band; tTot += 3; tErr += m.total_band_error; tR++; }
+            else { fIn += m.personas_in_band; fTot += 3; fErr += m.total_band_error; fR++; pol = `v${d.metadata.policy_version}`; }
+          } catch {}
+        }
+        if (tR || fR) {
+          out.push({
+            label, pol,
+            tAcc: `${tIn}/${tTot} (${(100 * tIn / Math.max(1, tTot)).toFixed(1)}%)`,
+            tErr: (tErr / Math.max(1, tR)).toFixed(2),
+            fAcc: `${fIn}/${fTot} (${(100 * fIn / Math.max(1, fTot)).toFixed(1)}%)`,
+            fErr: (fErr / Math.max(1, fR)).toFixed(2),
+            quits,
+          });
+        }
+      }
+      state.ablationRows = out;
+      const el = $("ablationTableView");
+      if (!out.length) {
+        el.innerHTML = `<div class="hint">Serve over HTTP (<code>python -m http.server 8090</code>) to load all 3 runs.</div>`;
+        return;
+      }
+      el.innerHTML = `
+        <table>
+          <thead><tr><th>Run</th><th>Pol</th><th>Train [5,6]</th><th class="num">Train Err</th><th>Final [5,6]</th><th class="num">Final Err</th><th class="num">Quits</th></tr></thead>
+          <tbody>
+            ${out.map((r, idx) => `<tr style="${idx === out.length - 1 ? "background:#f0fdf4;font-weight:600;" : ""}"><td>${r.label}</td><td class="mono">${r.pol}</td><td class="mono">${r.tAcc}</td><td class="num mono">${r.tErr}</td><td class="mono">${r.fAcc}</td><td class="num mono">${r.fErr}</td><td class="num mono">${r.quits}</td></tr>`).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderAll() {
+      renderRoundStrip();
+      renderHeader();
+      renderBoard();
+      renderClues();
+      renderEvidence();
+      renderPersonas();
+      renderOptimizerLog();
+    }
+
+    // Event bindings
+    $("modeSeg").querySelectorAll("button").forEach((btn) => {
+      btn.onclick = () => {
+        stopAutoReplay();
+        $("modeSeg").querySelectorAll("button").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.mode = btn.dataset.mode;
+        state.checkedState = {};
+        if (state.mode === "replay") state.replayStep = 0;
+        renderBoard();
+        renderClues();
+      };
+    });
+
+    $("personaSeg").querySelectorAll("button").forEach((btn) => {
+      btn.onclick = () => {
+        stopAutoReplay();
+        $("personaSeg").querySelectorAll("button").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.replayPersona = btn.dataset.persona;
+        state.replayStep = 0;
+        renderBoard();
+      };
+    });
+
+    $("btnReset").onclick = () => { stopAutoReplay(); state.replayStep = 0; renderBoard(); };
+    $("btnPrev").onclick = () => { stopAutoReplay(); state.replayStep = Math.max(0, state.replayStep - 1); renderBoard(); };
+    $("btnNext").onclick = () => {
+      stopAutoReplay();
+      const p = currentPuzzle();
+      const play = p?.plays.find((x) => x.persona === state.replayPersona);
+      if (play && state.replayStep < play.attempts.length) { state.replayStep += 1; renderBoard(); }
+    };
+    $("btnAuto").onclick = () => {
+      if (state.replayTimer) { stopAutoReplay(); return; }
+      const p = currentPuzzle();
+      const play = p?.plays.find((x) => x.persona === state.replayPersona);
+      if (!play) return;
+      if (state.replayStep >= play.attempts.length) state.replayStep = 0;
+      $("btnAuto").textContent = "⏸ Pause";
+      state.replayTimer = setInterval(() => {
+        if (state.replayStep >= play.attempts.length) { stopAutoReplay(); return; }
+        state.replayStep += 1;
+        renderBoard();
+      }, 650);
+    };
+
+    $("btnCheck").onclick = () => {
+      const p = currentPuzzle();
+      if (!p) return;
+      state.checkedState = {};
+      for (let r = 0; r < 9; r++) {
+        for (let c = 0; c < 9; c++) {
+          if (p.grid[r][c] === "#") continue;
+          const k = `${r},${c}`;
+          const val = state.userEntries[k];
+          if (val) state.checkedState[k] = val === p.grid[r][c] ? "ok" : "bad";
+        }
+      }
+      renderBoard();
+    };
+    $("btnClear").onclick = () => { state.userEntries = {}; state.checkedState = {}; renderBoard(); };
+
+    $("rightTabs").querySelectorAll("button").forEach((btn) => {
+      btn.onclick = () => {
+        $("rightTabs").querySelectorAll("button").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.querySelectorAll(".tab-pane").forEach((pane) => pane.classList.remove("active"));
+        $(`tab-${btn.dataset.tab}`).classList.add("active");
+      };
+    });
+
+    // Keyboard input for Playable mode
+    document.addEventListener("keydown", (ev) => {
+      if (state.mode !== "play" || !state.selectedCell) return;
+      const p = currentPuzzle();
+      const w = p?.words.find((x) => x.id === state.selectedWordId);
+      if (!p || !w) return;
+      const [r, c] = state.selectedCell;
+      const cells = wordCells(w);
+      const pos = cells.findIndex(([wr, wc]) => wr === r && wc === c);
+
+      if (/^[a-zA-Z]$/.test(ev.key)) {
+        ev.preventDefault();
+        state.userEntries[`${r},${c}`] = ev.key.toUpperCase();
+        delete state.checkedState[`${r},${c}`];
+        if (pos >= 0 && pos < cells.length - 1) state.selectedCell = cells[pos + 1];
+        renderBoard();
+      } else if (ev.key === "Backspace") {
+        ev.preventDefault();
+        if (state.userEntries[`${r},${c}`]) {
+          delete state.userEntries[`${r},${c}`];
+        } else if (pos > 0) {
+          state.selectedCell = cells[pos - 1];
+          delete state.userEntries[`${state.selectedCell[0]},${state.selectedCell[1]}`];
+        }
+        delete state.checkedState[`${r},${c}`];
+        renderBoard();
+      } else if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(ev.key)) {
+        ev.preventDefault();
+        const delta = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[ev.key];
+        const nr = r + delta[0], nc = c + delta[1];
+        if (nr >= 0 && nr < 9 && nc >= 0 && nc < 9 && p.grid[nr][nc] !== "#") {
+          const here = wordsAtCell(p, nr, nc);
+          const prefer = here.find((x) => x.id === state.selectedWordId) || here[0];
+          if (prefer) selectWord(prefer.id, [nr, nc]);
+        }
+      }
+    });
+
+    // Manual JSON upload fallback (works even from file://)
+    $("fileInput").onchange = async (ev) => {
+      const files = Array.from(ev.target.files || []);
+      const loaded = [];
+      for (const f of files) {
+        try {
+          const parsed = JSON.parse(await f.text());
+          if (parsed.grid && parsed.words && parsed.plays) loaded.push(parsed);
+        } catch {}
+      }
+      if (loaded.length) {
+        state.puzzles = loaded;
+        switchRound(0);
+      }
+    };
+
+    async function boot() {
+      const loaded = [];
+      for (const path of CANDIDATE_FILES) {
+        try {
+          const r = await fetch(path);
+          if (r.ok) loaded.push(await r.json());
+        } catch {}
+      }
+      try {
+        const lr = await fetch("outputs/improvement_log.json");
+        if (lr.ok) state.log = await lr.json();
+      } catch {}
+      try {
+        const bm = await fetch("state/best_policy_meta.json");
+        if (bm.ok) state.bestMeta = await bm.json();
+      } catch {}
+
+      if (loaded.length) {
+        state.puzzles = loaded;
+        // Default to final-1 so reviewers see the frozen unseen result right away.
+        const f1Idx = loaded.findIndex((p) => p.puzzle_id === "final-1");
+        switchRound(f1Idx >= 0 ? f1Idx : 0);
+      } else {
+        $("board").innerHTML = `<div style="grid-column:1/-1;padding:36px;color:#fff;text-align:center;font-size:13px;">Run <code>python -m http.server 8090</code> or use <strong>Load JSON</strong> above.</div>`;
+      }
+      computeAblationTable();
+    }
+
+    boot();
+  </script>
+</body>
+</html>

@@ -64,7 +64,7 @@ crossword-engine/
 ### 1. Requirements
 
 - Python **3.11+** (tested on Python 3.12)
-- A Google Gemini API key with access to `gemini-helium` and `gemini-3.8-flash`
+- A Google Gemini API key (default `.env.example` targets `gemini-helium` / `gemini-3.8-flash`; live runs used `gemini-3.5-flash-lite` + `gemini-3.1-flash-lite` failover via `.env` due to free-tier limits)
 
 ### 2. Install Dependencies
 
@@ -140,16 +140,18 @@ python -m pytest -v
 
 ## Bounded Policy Mutation Limits
 
-Every round update applied by `optimizer.py` is clamped deterministically in Python:
+Every round update applied by `optimizer.py` is damped (2-round EMA `0.60 × curr + 0.40 × prev`, round decay `0.85^(r−1)`, deadband `0.35`) and clamped deterministically in Python (`config.py`):
 
 | Parameter | Range | Max Δ / Round |
 | --- | --- | --- |
-| `difficulty_by_topic[t]` | `[1.0, 5.0]` | `±0.75` |
-| `clue_scaffolding_by_topic[t]` | `[0.0, 1.0]` | `±0.25` |
+| `difficulty_by_topic[t]` | `[1.0, 5.0]` | `±0.35` |
+| `clue_scaffolding_by_topic[t]` | `[0.0, 0.85]` *(`0.80` for `other`)* | `±0.12` |
 | `topic_quotas[t]` (sum always = `8`) | `[0, 4]` | `±1` |
 | `max_obscure_proper_nouns` | `[0, 8]` | `±1` |
 | `target_word_length_min` / `max` | `[3, 5]` / `[5, 9]` | `±1` |
-| `min_intersections` | `[7, 12]` | `±1` |
+| `min_intersections` | `[7, 8]` | `±1` |
+
+See [ONE_PAGE.md](ONE_PAGE.md) for the concise one-page engineering report covering key choices, rejected approaches, learned policy evolution, 3-run improvement analysis, and player-vs-human limitations.
 
 When all three personas land in `[5, 6]`, the optimizer can emit `should_hold=True` to stabilize the converged policy before freezing for `final-1..3`.
 
